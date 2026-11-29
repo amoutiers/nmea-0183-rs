@@ -2,12 +2,14 @@
 
 All notable changes to nmea-0183-rs are documented here.
 
-## [Unreleased]
+## [0.9.9] - 2026-11-29
 
 ### Added
 
-- ABK acknowledges addressed or broadcast AIS messages. ACS reports the source of AIS channel management information.
-- AIR requests AIS messages from one or two stations. SSD carries a ship's static AIS data.
+- ABK (AIS addressed and binary broadcast acknowledgement) carries the target MMSI, radio channel, message and sequence identifiers, and acknowledgement code.
+- ACS (AIS channel management information source) carries the linked assignment sequence, source MMSI, and UTC receipt date and time.
+- AIR (AIS interrogation request) carries the MMSIs, requested message identifiers, and optional subsections for up to two stations.
+- SSD (AIS ship static data) carries the ship name, call sign, dimensions, equipment status, and source identifier.
 - All four support parsing and encoding through `NmeaSentence` and are available via `nmea`, `ais`, and their individual features.
 
 NMEA sentence coverage: 113 → 117 types.
@@ -545,6 +547,7 @@ AIS coverage expanded from 9 to 16 message types.
 - Zero external dependencies
 - CI: tests, clippy, rustfmt, doc checks on stable + MSRV 1.85.0
 
+[0.9.9]: https://github.com/amoutiers/nmea-0183-rs/releases/tag/v0.9.9
 [0.9.8]: https://github.com/amoutiers/nmea-0183-rs/releases/tag/v0.9.8
 [0.9.7]: https://github.com/amoutiers/nmea-0183-rs/releases/tag/v0.9.7
 [0.9.6]: https://github.com/amoutiers/nmea-0183-rs/releases/tag/v0.9.6

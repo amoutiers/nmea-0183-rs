@@ -1,10 +1,10 @@
 # nmea-0183-rs
 
-## Release 0.9.8 snapshot
+## Release 0.9.9 snapshot
 
-- 113 NMEA formatters (97 standard and 16 proprietary), plus two AIS application sentences.
-- 1266 tests passed across the all-features unit, integration, and doctest targets.
-- HTC, HTD, PRC, and TRC were added in 0.9.8.
+- 117 NMEA formatters (101 standard and 16 proprietary), plus two AIS application sentences.
+- 1290 tests passed across the all-features unit, integration, and doctest targets.
+- ABK, ACS, AIR, and SSD were added in 0.9.9.
 
 ## Agent instructions
 

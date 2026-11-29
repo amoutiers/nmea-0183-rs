@@ -82,9 +82,9 @@
 //! - Release 0.9.8 adds HTC, HTD, PRC, and TRC through `steering`,
 //!   bringing coverage to 113 NMEA formatters (97 standard, 16 proprietary)
 //!   and 1266 passing all-features tests, including doctests
-//! - Unreleased ABK, ACS, AIR, and SSD bring coverage to 117 NMEA formatters
-//!   (101 standard, 16 proprietary) and 1290 passing all-features tests,
-//!   including doctests
+//! - Release 0.9.9 adds ABK, ACS, AIR, and SSD through `nmea` and `ais`,
+//!   bringing coverage to 117 NMEA formatters (101 standard, 16 proprietary)
+//!   and 1290 passing all-features tests, including doctests
 //! - `dbs`, `dbt`, `dpt`, … — individual sentence types
 
 mod compliance;

@@ -8,6 +8,7 @@
 Bidirectional NMEA 0183 parser/encoder with AIS decoding and transponder-message encoding, written in Rust.
 
 This repository is a continuation of [nmea-kit](https://github.com/amoutiers/nmea-kit).
+Version 0.9.9 adds support for ABK, ACS, AIR, and SSD.
 Version 0.9.8 adds support for HTC, HTD, PRC, and TRC.
 Version 0.9.7 adds support for HRM, NAK, ROR, and SPW.
 Version 0.9.6 adds support for ALM, FSI, MSK, and MSS.
@@ -18,12 +19,12 @@ Historical `nmea-kit` releases remain available in the original repository.
 | | |
 | --- | --- |
 | **Crate** | `nmea-0183-rs` |
-| **Latest release** | 0.9.8 |
+| **Version** | 0.9.9 |
 | **MSRV** | 1.85.0 |
 | **Edition** | 2024 |
 | **Dependencies** | 0 |
 | **License** | MIT OR Apache-2.0 |
-| **NMEA sentences** | 117 (bidirectional, including unreleased additions) |
+| **NMEA sentences** | 117 (bidirectional: parse + encode) |
 | **AIS application sentences** | 2 (bidirectional: parse + encode) |
 | **All-features tests** | 1290 passed, including doctests |
 | **AIS message types** | All numeric Types 1-27 decoded; Types 1/2/3, 4, 5, 9, 11, 12, 14, 18, 19, 21, 24 and 27 also encoded |
@@ -340,7 +341,7 @@ The 0.9.7 additions are HRM (`heading`), NAK (`safety_alarms`), ROR (`steering`)
 
 Version 0.9.8 adds HTC, HTD, PRC, and TRC. Each has its own lowercase feature and is enabled by `steering`.
 
-Unreleased support adds ABK, ACS, AIR, and SSD with individual lowercase
+Version 0.9.9 adds ABK, ACS, AIR, and SSD with individual lowercase
 features. Both `nmea` and `ais` enable all four.
 
 The default feature set enables `nmea`, `nmea_proprietary`, and `ais`: 117
