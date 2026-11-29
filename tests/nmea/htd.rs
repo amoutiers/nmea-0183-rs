@@ -23,10 +23,15 @@ fn dispatch() {
 #[test]
 fn roundtrip() {
     let original = NmeaSentence::Htd(Htd {
+        override_status: Some('V'),
+        rudder_status: Some('A'),
+        off_track_status: Some('V'),
         vessel_heading: Some(130.0),
         ..Default::default()
     });
     let encoded = original.to_sentence("HE").expect("encode HTD");
+    let (body, _) = encoded.split_once('*').expect("checksum");
+    assert_eq!(body, "$HEHTD,V,,,,,,,,,,,,,A,,V,130");
     let frame = parse_frame(&encoded).expect("decode HTD");
     assert_eq!(NmeaSentence::parse(&frame), original);
 }
