@@ -1,6 +1,6 @@
 use crate::nmea::field::{FieldReader, FieldWriter, NmeaEncodable};
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct Epv {
     pub status: Option<char>,
     pub equipment_type: Option<String>,
@@ -10,15 +10,15 @@ pub struct Epv {
 }
 
 impl Epv {
-    pub fn parse(fields: &[&str]) -> Option<Self> {
+    pub fn parse(fields: &[&str]) -> Self {
         let mut r = FieldReader::new(fields);
-        Some(Self {
+        Self {
             status: r.char(),
             equipment_type: r.string(),
             equipment_id: r.string(),
             property_id: r.string(),
             value: r.string(),
-        })
+        }
     }
 }
 

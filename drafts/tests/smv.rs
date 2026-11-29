@@ -18,7 +18,7 @@ fn smv_iec_61162_1_2024_multipart_fixture_values_and_checksum() {
     );
 
     let frame = parse_frame(FIXTURE).expect("valid IEC SMV frame");
-    let smv = Smv::parse(&frame.fields).expect("parse SMV");
+    let smv = Smv::parse(&frame.fields);
 
     assert_eq!(smv.total_sentences, Some(2));
     assert_eq!(smv.sentence_number, Some(1));
@@ -39,12 +39,7 @@ fn smv_iec_61162_1_2024_multipart_fixture_values_and_checksum() {
 
     let cancelled = parse_frame("$CSSMV,1,,5,12,123456789,,,,,,,,,,,C*2D")
         .expect("valid IEC SMV cancellation frame");
-    assert_eq!(
-        Smv::parse(&cancelled.fields)
-            .expect("parse cancelled SMV")
-            .status,
-        Some('C')
-    );
+    assert_eq!(Smv::parse(&cancelled.fields).status, Some('C'));
 }
 
 #[test]
@@ -52,9 +47,9 @@ fn smv_roundtrip() {
     let frame =
         parse_frame("$CSSMV,2,1,5,12,123456789,,1234.5678,N,12345.6789,W,2018,01,23,12,34,D*37")
             .expect("valid SMV");
-    let original = Smv::parse(&frame.fields).expect("parse SMV");
+    let original = Smv::parse(&frame.fields);
 
     let sentence = original.to_sentence("CS").expect("encode SMV");
     let frame = parse_frame(sentence.trim()).expect("re-parse SMV");
-    assert_eq!(Smv::parse(&frame.fields), Some(original));
+    assert_eq!(Smv::parse(&frame.fields), original);
 }

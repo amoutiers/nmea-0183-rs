@@ -14,7 +14,7 @@ fn tut_nmea_301_ascii_fixture_values_and_roundtrip() {
     );
 
     let frame = parse_frame(FIXTURE).expect("valid NMEA 3.01 TUT frame");
-    let tut = Tut::parse(&frame.fields).expect("parse TUT");
+    let tut = Tut::parse(&frame.fields);
 
     assert_eq!(tut.source_identifier.as_deref(), Some("SD"));
     assert_eq!(tut.total_sentences.as_deref(), Some("01"));
@@ -29,5 +29,5 @@ fn tut_nmea_301_ascii_fixture_values_and_roundtrip() {
     let sentence = tut.to_sentence("IN").expect("encode TUT");
     assert_eq!(sentence.trim(), FIXTURE);
     let frame = parse_frame(sentence.trim()).expect("re-parse TUT");
-    assert_eq!(Tut::parse(&frame.fields), Some(tut));
+    assert_eq!(Tut::parse(&frame.fields), tut);
 }

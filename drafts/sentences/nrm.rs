@@ -1,6 +1,6 @@
 use crate::nmea::field::{FieldReader, FieldWriter, NmeaEncodable};
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct Nrm {
     pub function: Option<char>,
     pub frequency_table: Option<char>,
@@ -10,15 +10,15 @@ pub struct Nrm {
 }
 
 impl Nrm {
-    pub fn parse(fields: &[&str]) -> Option<Self> {
+    pub fn parse(fields: &[&str]) -> Self {
         let mut r = FieldReader::new(fields);
-        Some(Self {
+        Self {
             function: r.char(),
             frequency_table: r.char(),
             transmit_coverage_mask: r.string(),
             message_type_mask: r.string(),
             status: r.char(),
-        })
+        }
     }
 }
 

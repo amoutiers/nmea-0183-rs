@@ -14,7 +14,7 @@ fn trl_tuv_ocean_signal_fixture_values_and_checksum() {
     );
 
     let frame = parse_frame(FIXTURE).expect("valid TÜV/Ocean Signal TRL frame");
-    let trl = Trl::parse(&frame.fields).expect("parse TRL");
+    let trl = Trl::parse(&frame.fields);
 
     assert_eq!(trl.total_log_entries, Some(10));
     assert_eq!(trl.log_entry_number, Some(2));
@@ -30,9 +30,9 @@ fn trl_tuv_ocean_signal_fixture_values_and_checksum() {
 fn trl_roundtrip() {
     let frame =
         parse_frame("$AITRL,10,2,2,12122019,153000,12122019,155100,1*75").expect("valid TRL");
-    let original = Trl::parse(&frame.fields).expect("parse TRL");
+    let original = Trl::parse(&frame.fields);
 
     let sentence = original.to_sentence("AI").expect("encode TRL");
     let frame = parse_frame(sentence.trim()).expect("re-parse TRL");
-    assert_eq!(Trl::parse(&frame.fields), Some(original));
+    assert_eq!(Trl::parse(&frame.fields), original);
 }

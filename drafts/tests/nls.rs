@@ -14,7 +14,7 @@ fn nls_iec_61162_1_2024_fixture_values_and_checksum() {
     );
 
     let frame = parse_frame(FIXTURE).expect("valid IEC NLS frame");
-    let nls = Nls::parse(&frame.fields).expect("parse NLS");
+    let nls = Nls::parse(&frame.fields);
 
     assert_eq!(nls.total_sentences, Some(2));
     assert_eq!(nls.sentence_number, Some(1));
@@ -50,9 +50,9 @@ fn nls_iec_61162_1_2024_fixture_values_and_checksum() {
 #[test]
 fn nls_roundtrip() {
     let frame = parse_frame("$NLNLS,2,1,96,4,12,2,,3,1,,471,3,4,6,3,*68").expect("valid NLS");
-    let original = Nls::parse(&frame.fields).expect("parse NLS");
+    let original = Nls::parse(&frame.fields);
 
     let sentence = original.to_sentence("NL").expect("encode NLS");
     let frame = parse_frame(sentence.trim()).expect("re-parse NLS");
-    assert_eq!(Nls::parse(&frame.fields), Some(original));
+    assert_eq!(Nls::parse(&frame.fields), original);
 }

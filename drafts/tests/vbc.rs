@@ -26,7 +26,7 @@ fn vbc_maritime_dissector_fixture_values_checksums_and_roundtrip() {
 
     let frame = parse_frame(FIXTURE).expect("valid maritime-dissector VBC frame");
     assert_eq!(frame.tag_block, Some("s:IN0001,n:884,c:1683881316755"));
-    let vbc = Vbc::parse(&frame.fields).expect("parse VBC");
+    let vbc = Vbc::parse(&frame.fields);
 
     assert_eq!(vbc.longitudinal_water_speed, Some(0.0));
     assert_eq!(vbc.bow_transverse_water_speed, Some(-0.0));
@@ -41,5 +41,5 @@ fn vbc_maritime_dissector_fixture_values_checksums_and_roundtrip() {
 
     let encoded = vbc.to_sentence("IN").expect("encode VBC");
     let frame = parse_frame(encoded.trim()).expect("re-parse VBC");
-    assert_eq!(Vbc::parse(&frame.fields), Some(vbc));
+    assert_eq!(Vbc::parse(&frame.fields), vbc);
 }

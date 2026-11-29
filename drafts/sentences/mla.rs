@@ -3,7 +3,7 @@ use crate::nmea::field::{FieldReader, FieldWriter, NmeaEncodable};
 /// MLA — GLONASS L1 C/A almanac data.
 ///
 /// Wire: `#alm,alm#,slot,N,hlth_freq,ecc,delta_t_dot,w,t_16_msb,delta_t,t_pi,l,delta_i,t_12_lsb,t`
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct Mla {
     /// Number of almanac messages in the set.
     pub almanac_count: Option<u8>,
@@ -39,10 +39,10 @@ pub struct Mla {
 
 impl Mla {
     /// Parse fields from a decoded NMEA frame.
-    /// Always returns `Some`; missing or malformed fields become `None`.
-    pub fn parse(fields: &[&str]) -> Option<Self> {
+    /// Missing or malformed fields become `None`.
+    pub fn parse(fields: &[&str]) -> Self {
         let mut r = FieldReader::new(fields);
-        Some(Self {
+        Self {
             almanac_count: r.u8(),
             almanac_number: r.string(),
             slot: r.u8(),
@@ -58,7 +58,7 @@ impl Mla {
             delta_i: r.string(),
             t_12_lsb: r.string(),
             time_scale_shift: r.string(),
-        })
+        }
     }
 }
 

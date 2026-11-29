@@ -3,7 +3,7 @@ use crate::nmea::field::{FieldReader, FieldWriter, NmeaEncodable};
 /// GLC — Loran-C Position.
 ///
 /// Wire: `gri,master_toa,master_status,td1,td1_status,...,td5,td5_status`
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct Glc {
     /// Loran-C chain group repetition interval.
     pub gri: Option<u16>,
@@ -35,10 +35,10 @@ pub struct Glc {
 
 impl Glc {
     /// Parse fields from a decoded NMEA frame.
-    /// Always returns `Some`; missing or malformed fields become `None`.
-    pub fn parse(fields: &[&str]) -> Option<Self> {
+    /// Missing or malformed fields become `None`.
+    pub fn parse(fields: &[&str]) -> Self {
         let mut r = FieldReader::new(fields);
-        Some(Self {
+        Self {
             gri: r.u16(),
             master_toa: r.f32(),
             master_status: r.char(),
@@ -52,7 +52,7 @@ impl Glc {
             td4_status: r.char(),
             td5: r.f32(),
             td5_status: r.char(),
-        })
+        }
     }
 }
 

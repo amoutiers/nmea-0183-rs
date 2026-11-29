@@ -4,7 +4,7 @@ use crate::nmea::field::{FieldReader, FieldWriter, NmeaEncodable};
 ///
 /// Wire: `sequence,NE lat,NS,NE lon,EW,SW lat,NS,SW lon,EW,transition zone,
 /// channel A,A bandwidth,channel B,B bandwidth,TX/RX mode,power,source,in use,time`
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct Aca {
     pub sequence: Option<u8>,
     /// Northeast latitude in raw NMEA `DDMM.MMMM` form.
@@ -34,10 +34,10 @@ pub struct Aca {
 
 impl Aca {
     /// Parse fields from a decoded NMEA frame.
-    /// Always returns `Some`; missing or malformed fields become `None`.
-    pub fn parse(fields: &[&str]) -> Option<Self> {
+    /// Missing or malformed fields become `None`.
+    pub fn parse(fields: &[&str]) -> Self {
         let mut r = FieldReader::new(fields);
-        Some(Self {
+        Self {
             sequence: r.u8(),
             ne_lat: r.f64(),
             ne_ns: r.char(),
@@ -57,7 +57,7 @@ impl Aca {
             information_source: r.char(),
             in_use_flag: r.u8(),
             in_use_change_time: r.string(),
-        })
+        }
     }
 }
 

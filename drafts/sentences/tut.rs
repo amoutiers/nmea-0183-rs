@@ -3,7 +3,7 @@ use crate::nmea::field::{FieldReader, FieldWriter, NmeaEncodable};
 /// TUT — Transmission of Multi-language Text.
 ///
 /// Wire: `source,total,sentence,sequence,translation_code,text_body`
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct Tut {
     /// Talker ID of the equipment that originated the text.
     pub source_identifier: Option<String>,
@@ -21,17 +21,17 @@ pub struct Tut {
 
 impl Tut {
     /// Parse fields from a decoded NMEA frame.
-    /// Always returns `Some`; missing or malformed fields become `None`.
-    pub fn parse(fields: &[&str]) -> Option<Self> {
+    /// Missing or malformed fields become `None`.
+    pub fn parse(fields: &[&str]) -> Self {
         let mut r = FieldReader::new(fields);
-        Some(Self {
+        Self {
             source_identifier: r.string(),
             total_sentences: r.string(),
             sentence_number: r.string(),
             sequential_message_identifier: r.u8(),
             translation_code: r.string(),
             text_body: r.string(),
-        })
+        }
     }
 }
 

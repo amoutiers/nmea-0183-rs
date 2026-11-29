@@ -1,6 +1,6 @@
 use crate::nmea::field::{FieldReader, FieldWriter, NmeaEncodable};
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct Mob {
     pub emitter_id: Option<String>,
     pub status: Option<char>,
@@ -19,9 +19,9 @@ pub struct Mob {
 }
 
 impl Mob {
-    pub fn parse(fields: &[&str]) -> Option<Self> {
+    pub fn parse(fields: &[&str]) -> Self {
         let mut r = FieldReader::new(fields);
-        Some(Self {
+        Self {
             emitter_id: r.string(),
             status: r.char(),
             activation_time: r.string(),
@@ -36,7 +36,7 @@ impl Mob {
             sog: r.f32(),
             mmsi: r.string(),
             battery_status: r.char(),
-        })
+        }
     }
 }
 

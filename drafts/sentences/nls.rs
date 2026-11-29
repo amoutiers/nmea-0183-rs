@@ -14,7 +14,7 @@ pub struct NavigationLightStatus {
 /// NLS — Navigation light status.
 ///
 /// Wire: `total,sentence,sequence,count,(light,status,remaining_hours)...`
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct Nls {
     pub total_sentences: Option<u8>,
     pub sentence_number: Option<u8>,
@@ -27,8 +27,8 @@ pub struct Nls {
 
 impl Nls {
     /// Parse fields from a decoded NMEA frame.
-    /// Always returns `Some`; missing or malformed fields become `None`.
-    pub fn parse(fields: &[&str]) -> Option<Self> {
+    /// Missing or malformed fields become `None`.
+    pub fn parse(fields: &[&str]) -> Self {
         let mut r = FieldReader::new(fields);
         let total_sentences = r.u8();
         let sentence_number = r.u8();
@@ -42,13 +42,13 @@ impl Nls {
             })
             .collect();
 
-        Some(Self {
+        Self {
             total_sentences,
             sentence_number,
             sequential_message_id,
             light_count,
             lights,
-        })
+        }
     }
 }
 

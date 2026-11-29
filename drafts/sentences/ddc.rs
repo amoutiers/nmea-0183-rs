@@ -3,7 +3,7 @@ use crate::nmea::field::{FieldReader, FieldWriter, NmeaEncodable};
 /// DDC — Display dimming control.
 ///
 /// Wire: `preset,brightness,palette,sentence_status[,command_mode]`
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct Ddc {
     /// Display dimming preset (D = day, K = dusk, N = night, O = off).
     pub preset: Option<char>,
@@ -19,21 +19,21 @@ pub struct Ddc {
 
 impl Ddc {
     /// Parse fields from a decoded NMEA frame.
-    /// Always returns `Some`; missing or malformed fields become `None`.
-    pub fn parse(fields: &[&str]) -> Option<Self> {
+    /// Missing or malformed fields become `None`.
+    pub fn parse(fields: &[&str]) -> Self {
         let mut r = FieldReader::new(fields);
         let preset = r.char();
         let brightness = r.u8();
         let palette = r.char();
         let sentence_status = r.char();
-        let command_mode = if fields.len() > 4 { r.char() } else { None };
-        Some(Self {
+        let command_mode = r.char();
+        Self {
             preset,
             brightness,
             palette,
             sentence_status,
             command_mode,
-        })
+        }
     }
 }
 

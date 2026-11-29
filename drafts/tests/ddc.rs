@@ -18,7 +18,7 @@ fn ddc_iec_pas_fixture_values_checksum_and_roundtrip() {
     );
 
     let frame = parse_frame(FIXTURE).expect("valid IEC DDC frame");
-    let ddc = Ddc::parse(&frame.fields).expect("parse DDC");
+    let ddc = Ddc::parse(&frame.fields);
 
     assert_eq!(ddc.preset, Some('D'));
     assert_eq!(ddc.brightness, Some(75));
@@ -29,7 +29,7 @@ fn ddc_iec_pas_fixture_values_checksum_and_roundtrip() {
     let sentence = ddc.to_sentence("II").expect("encode DDC");
     assert_eq!(sentence.trim(), FIXTURE);
     let roundtrip = parse_frame(sentence.trim()).expect("re-parse DDC");
-    assert_eq!(Ddc::parse(&roundtrip.fields), Some(ddc));
+    assert_eq!(Ddc::parse(&roundtrip.fields), ddc);
 }
 
 #[test]
@@ -45,5 +45,5 @@ fn ddc_legacy_encoding_omits_command_mode() {
     let sentence = ddc.to_sentence("II").expect("encode legacy DDC");
     let frame = parse_frame(sentence.trim()).expect("parse legacy DDC");
     assert_eq!(frame.fields.as_slice(), ["N", "05", "N", "C"]);
-    assert_eq!(Ddc::parse(&frame.fields), Some(ddc));
+    assert_eq!(Ddc::parse(&frame.fields), ddc);
 }

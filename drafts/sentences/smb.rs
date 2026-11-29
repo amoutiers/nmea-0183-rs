@@ -1,6 +1,6 @@
 use crate::nmea::field::{FieldReader, FieldWriter, NmeaEncodable};
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct Smb {
     pub total_sentences: Option<u8>,
     pub sentence_number: Option<u8>,
@@ -10,15 +10,15 @@ pub struct Smb {
 }
 
 impl Smb {
-    pub fn parse(fields: &[&str]) -> Option<Self> {
+    pub fn parse(fields: &[&str]) -> Self {
         let mut r = FieldReader::new(fields);
-        Some(Self {
+        Self {
             total_sentences: r.u8(),
             sentence_number: r.u8(),
             sequence_id: r.u8(),
             message_number: r.u32(),
             body: r.string(),
-        })
+        }
     }
 }
 

@@ -3,7 +3,7 @@ use crate::nmea::field::{FieldReader, FieldWriter, NmeaEncodable};
 /// UID — User identification code transmission.
 ///
 /// Wire: `uid1[,uid2]`
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct Uid {
     /// Primary user identification code.
     pub uid1: Option<String>,
@@ -13,13 +13,13 @@ pub struct Uid {
 
 impl Uid {
     /// Parse fields from a decoded NMEA frame.
-    /// Always returns `Some`; missing or malformed fields become `None`.
-    pub fn parse(fields: &[&str]) -> Option<Self> {
+    /// Missing or malformed fields become `None`.
+    pub fn parse(fields: &[&str]) -> Self {
         let mut r = FieldReader::new(fields);
-        Some(Self {
+        Self {
             uid1: r.string(),
             uid2: r.string(),
-        })
+        }
     }
 }
 

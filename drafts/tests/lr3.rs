@@ -16,7 +16,7 @@ fn lr3_ocean_signal_ata100_values_and_checksum() {
     );
 
     let frame = parse_frame(FIXTURE).expect("valid Ocean Signal ATA100 LR3 frame");
-    let lr3 = Lr3::parse(&frame.fields).expect("parse LR3");
+    let lr3 = Lr3::parse(&frame.fields);
 
     assert_eq!(lr3.sequence.as_deref(), Some("6"));
     assert_eq!(lr3.mmsi.as_deref(), Some("777888999"));
@@ -36,9 +36,9 @@ fn lr3_roundtrip() {
     let frame =
         parse_frame("$AILR3,6,777888999,SOUTHAMPTON,111219,140000.00,8.0,52,50.0,10.0,52.0,90*40")
             .expect("valid LR3");
-    let original = Lr3::parse(&frame.fields).expect("parse LR3");
+    let original = Lr3::parse(&frame.fields);
 
     let sentence = original.to_sentence("AI").expect("encode LR3");
     let frame = parse_frame(sentence.trim()).expect("re-parse LR3");
-    assert_eq!(Lr3::parse(&frame.fields), Some(original));
+    assert_eq!(Lr3::parse(&frame.fields), original);
 }

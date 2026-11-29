@@ -6,7 +6,7 @@ use crate::nmea::field::{FieldReader, FieldWriter, NmeaEncodable};
 /// parts using the multipart fields when required.
 ///
 /// Wire: `total,sentence,sequence,message,mmsi,name,lat,N/S,lon,E/W,year,month,day,hour,minute,status`
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct Smv {
     /// Number of sentences in the message.
     pub total_sentences: Option<u8>,
@@ -44,10 +44,10 @@ pub struct Smv {
 
 impl Smv {
     /// Parse fields from a decoded NMEA frame.
-    /// Always returns `Some`; missing or malformed fields become `None`.
-    pub fn parse(fields: &[&str]) -> Option<Self> {
+    /// Missing or malformed fields become `None`.
+    pub fn parse(fields: &[&str]) -> Self {
         let mut r = FieldReader::new(fields);
-        Some(Self {
+        Self {
             total_sentences: r.u8(),
             sentence_number: r.u8(),
             sequential_message_id: r.u8(),
@@ -64,7 +64,7 @@ impl Smv {
             hour: r.string(),
             minute: r.string(),
             status: r.char(),
-        })
+        }
     }
 }
 

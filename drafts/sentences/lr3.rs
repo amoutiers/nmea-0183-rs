@@ -3,7 +3,7 @@ use crate::nmea::field::{FieldReader, FieldWriter, NmeaEncodable};
 /// LR3 - AIS long-range reply sentence 3.
 ///
 /// Wire: `sequence,mmsi,destination,eta_date,eta_time,draught,ship_cargo_type,ship_length,ship_breadth,ship_type,persons`
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct Lr3 {
     /// Sequence number, retained as text to preserve its wire representation.
     pub sequence: Option<String>,
@@ -31,10 +31,10 @@ pub struct Lr3 {
 
 impl Lr3 {
     /// Parse fields from a decoded NMEA frame.
-    /// Always returns `Some`; missing or malformed fields become `None`.
-    pub fn parse(fields: &[&str]) -> Option<Self> {
+    /// Missing or malformed fields become `None`.
+    pub fn parse(fields: &[&str]) -> Self {
         let mut r = FieldReader::new(fields);
-        Some(Self {
+        Self {
             sequence: r.string(),
             mmsi: r.string(),
             destination: r.string(),
@@ -46,7 +46,7 @@ impl Lr3 {
             ship_breadth: r.f32(),
             ship_type: r.f32(),
             persons: r.u16(),
-        })
+        }
     }
 }
 

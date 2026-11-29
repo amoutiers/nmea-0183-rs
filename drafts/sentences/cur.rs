@@ -6,7 +6,7 @@ use crate::nmea::field::{FieldReader, FieldWriter, NmeaEncodable};
 ///
 /// Some specification templates show a terminal comma after `speed_reference`.
 /// Parsing ignores that extra empty field; encoding emits the eleven defined fields.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct Cur {
     /// `A` = valid, `V` = invalid.
     pub validity: Option<char>,
@@ -34,10 +34,10 @@ pub struct Cur {
 
 impl Cur {
     /// Parse fields from a decoded NMEA frame.
-    /// Always returns `Some`; missing or malformed fields become `None`.
-    pub fn parse(fields: &[&str]) -> Option<Self> {
+    /// Missing or malformed fields become `None`.
+    pub fn parse(fields: &[&str]) -> Self {
         let mut r = FieldReader::new(fields);
-        Some(Self {
+        Self {
             validity: r.char(),
             data_set_number: r.u8(),
             layer_number: r.u8(),
@@ -49,7 +49,7 @@ impl Cur {
             heading: r.f32(),
             heading_reference: r.char(),
             speed_reference: r.char(),
-        })
+        }
     }
 }
 

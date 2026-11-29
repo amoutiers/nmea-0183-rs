@@ -1,6 +1,6 @@
 use crate::nmea::field::{FieldReader, FieldWriter, NmeaEncodable};
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct Sfi {
     pub total_sentences: Option<u8>,
     pub sentence_number: Option<u8>,
@@ -8,7 +8,7 @@ pub struct Sfi {
 }
 
 impl Sfi {
-    pub fn parse(fields: &[&str]) -> Option<Self> {
+    pub fn parse(fields: &[&str]) -> Self {
         let mut r = FieldReader::new(fields);
         let total_sentences = r.u8();
         let sentence_number = r.u8();
@@ -26,11 +26,11 @@ impl Sfi {
                 )
             })
             .collect();
-        Some(Self {
+        Self {
             total_sentences,
             sentence_number,
             frequencies,
-        })
+        }
     }
 }
 

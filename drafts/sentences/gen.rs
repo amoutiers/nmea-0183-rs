@@ -1,7 +1,7 @@
 use crate::nmea::field::{FieldReader, FieldWriter, NmeaEncodable};
 
 // Edition 2024 reserves `gen`; wire this file with `mod r#gen;`.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct Gen {
     pub index: Option<String>,
     pub time: Option<String>,
@@ -9,7 +9,7 @@ pub struct Gen {
 }
 
 impl Gen {
-    pub fn parse(fields: &[&str]) -> Option<Self> {
+    pub fn parse(fields: &[&str]) -> Self {
         let mut r = FieldReader::new(fields);
         let index = r.string();
         let time = r.string();
@@ -19,7 +19,7 @@ impl Gen {
             .filter(|field| !field.is_empty())
             .map(|field| (*field).to_string())
             .collect();
-        Some(Self { index, time, data })
+        Self { index, time, data }
     }
 }
 

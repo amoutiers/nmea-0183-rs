@@ -17,23 +17,23 @@ fn glc_ion_fixture_roundtrip() {
     assert_eq!(checksum, 0x08);
 
     let frame = parse_frame(FIXTURE).expect("valid ION GLC frame");
-    let glc = Glc::parse(&frame.fields).expect("parse GLC");
+    let glc = Glc::parse(&frame.fields);
 
     assert_eq!(glc.gri, Some(9610));
     assert!((glc.master_toa.expect("master TOA") - 0.0).abs() < 0.000_1);
     assert_eq!(glc.master_status, Some('A'));
     assert_eq!(glc.td1, None);
     assert_eq!(glc.td1_status, None);
-    assert!((glc.td2.expect("TD2") - 29658.0232).abs() < 0.001);
+    assert!((glc.td2.expect("TD2") - 29_658.023).abs() < 0.001);
     assert_eq!(glc.td2_status, Some('A'));
-    assert!((glc.td3.expect("TD3") - 41180.0079).abs() < 0.001);
+    assert!((glc.td3.expect("TD3") - 41_180.008).abs() < 0.001);
     assert_eq!(glc.td3_status, Some('A'));
-    assert!((glc.td4.expect("TD4") - 58421.9709).abs() < 0.001);
+    assert!((glc.td4.expect("TD4") - 58_421.973).abs() < 0.001);
     assert_eq!(glc.td4_status, Some('A'));
-    assert!((glc.td5.expect("TD5") - 72894.2738).abs() < 0.001);
+    assert!((glc.td5.expect("TD5") - 72_894.27).abs() < 0.001);
     assert_eq!(glc.td5_status, Some('A'));
 
     let sentence = glc.to_sentence("LC").expect("encode GLC");
     let frame = parse_frame(sentence.trim()).expect("re-parse GLC");
-    assert_eq!(Glc::parse(&frame.fields), Some(glc));
+    assert_eq!(Glc::parse(&frame.fields), glc);
 }

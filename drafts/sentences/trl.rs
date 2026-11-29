@@ -3,7 +3,7 @@ use crate::nmea::field::{FieldReader, FieldWriter, NmeaEncodable};
 /// TRL — AIS transmitter non-functioning log.
 ///
 /// Wire: `total,entry,sequence,switch_off_date,switch_off_time,switch_on_date,switch_on_time,reason`
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct Trl {
     /// Total number of log entries; the wire format permits values such as 10.
     pub total_log_entries: Option<u8>,
@@ -24,10 +24,10 @@ pub struct Trl {
 
 impl Trl {
     /// Parse fields from a decoded NMEA frame.
-    /// Always returns `Some`; missing or malformed fields become `None`.
-    pub fn parse(fields: &[&str]) -> Option<Self> {
+    /// Missing or malformed fields become `None`.
+    pub fn parse(fields: &[&str]) -> Self {
         let mut r = FieldReader::new(fields);
-        Some(Self {
+        Self {
             total_log_entries: r.u8(),
             log_entry_number: r.u8(),
             sequence_id: r.string(),
@@ -36,7 +36,7 @@ impl Trl {
             switch_on_date: r.string(),
             switch_on_time: r.string(),
             reason_code: r.u8(),
-        })
+        }
     }
 }
 

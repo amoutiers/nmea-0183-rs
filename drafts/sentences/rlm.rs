@@ -1,6 +1,6 @@
 use crate::nmea::field::{FieldReader, FieldWriter, NmeaEncodable};
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct Rlm {
     pub beacon: Option<String>,
     pub time: Option<String>,
@@ -9,14 +9,14 @@ pub struct Rlm {
 }
 
 impl Rlm {
-    pub fn parse(fields: &[&str]) -> Option<Self> {
+    pub fn parse(fields: &[&str]) -> Self {
         let mut r = FieldReader::new(fields);
-        Some(Self {
+        Self {
             beacon: r.string(),
             time: r.string(),
             code: r.char(),
             body: r.string(),
-        })
+        }
     }
 }
 

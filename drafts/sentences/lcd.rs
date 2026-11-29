@@ -3,7 +3,7 @@ use crate::nmea::field::{FieldReader, FieldWriter, NmeaEncodable};
 /// LCD — Loran-C Signal Data.
 ///
 /// Wire: `gri,master_snr,master_ecd,s1_snr,s1_ecd,...,s5_snr,s5_ecd`
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct Lcd {
     /// Loran-C chain group repetition interval, in tens of microseconds.
     pub gri: Option<u16>,
@@ -35,10 +35,10 @@ pub struct Lcd {
 
 impl Lcd {
     /// Parse fields from a decoded NMEA frame.
-    /// Always returns `Some`; missing or malformed fields become `None`.
-    pub fn parse(fields: &[&str]) -> Option<Self> {
+    /// Missing or malformed fields become `None`.
+    pub fn parse(fields: &[&str]) -> Self {
         let mut r = FieldReader::new(fields);
-        Some(Self {
+        Self {
             gri: r.u16(),
             master_snr: r.u16(),
             master_ecd: r.i16(),
@@ -52,7 +52,7 @@ impl Lcd {
             secondary_4_ecd: r.i16(),
             secondary_5_snr: r.u16(),
             secondary_5_ecd: r.i16(),
-        })
+        }
     }
 }
 

@@ -5,7 +5,7 @@ use crate::nmea::field::{FieldReader, FieldWriter, NmeaEncodable};
 /// Wire: `longitudinal water,bow transverse water,CCRP transverse water,
 /// stern transverse water,water status,longitudinal ground,bow transverse ground,
 /// CCRP transverse ground,stern transverse ground,ground status`
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct Vbc {
     /// Longitudinal water speed at the consistent common reference point (CCRP), in knots.
     pub longitudinal_water_speed: Option<f32>,
@@ -31,10 +31,10 @@ pub struct Vbc {
 
 impl Vbc {
     /// Parse fields from a decoded NMEA frame.
-    /// Always returns `Some`; missing or malformed fields become `None`.
-    pub fn parse(fields: &[&str]) -> Option<Self> {
+    /// Missing or malformed fields become `None`.
+    pub fn parse(fields: &[&str]) -> Self {
         let mut r = FieldReader::new(fields);
-        Some(Self {
+        Self {
             longitudinal_water_speed: r.f32(),
             bow_transverse_water_speed: r.f32(),
             ccrp_transverse_water_speed: r.f32(),
@@ -45,7 +45,7 @@ impl Vbc {
             ccrp_transverse_ground_speed: r.f32(),
             stern_transverse_ground_speed: r.f32(),
             ground_speed_status: r.char(),
-        })
+        }
     }
 }
 

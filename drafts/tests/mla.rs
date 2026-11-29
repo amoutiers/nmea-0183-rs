@@ -16,7 +16,7 @@ fn mla_novatel_oem7_values_and_roundtrip() {
     assert_eq!(checksum, 0x60);
 
     let frame = parse_frame(FIXTURE).expect("valid NovAtel OEM7 MLA frame");
-    let mla = Mla::parse(&frame.fields).expect("parse MLA");
+    let mla = Mla::parse(&frame.fields);
 
     assert_eq!(mla.almanac_count, Some(23));
     assert_eq!(mla.almanac_number.as_deref(), Some("01"));
@@ -37,5 +37,5 @@ fn mla_novatel_oem7_values_and_roundtrip() {
     let sentence = mla.to_sentence("GL").expect("encode MLA");
     assert_eq!(sentence.trim(), FIXTURE);
     let frame = parse_frame(sentence.trim()).expect("re-parse MLA");
-    assert_eq!(Mla::parse(&frame.fields), Some(mla));
+    assert_eq!(Mla::parse(&frame.fields), mla);
 }

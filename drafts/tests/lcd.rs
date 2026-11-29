@@ -16,7 +16,7 @@ fn lcd_ion_fixture_roundtrip() {
     assert_eq!(checksum, 0x61);
 
     let frame = parse_frame(FIXTURE).expect("valid ION LCD frame");
-    let lcd = Lcd::parse(&frame.fields).expect("parse LCD");
+    let lcd = Lcd::parse(&frame.fields);
 
     assert_eq!(lcd.gri, Some(9610));
     assert_eq!(lcd.master_snr, Some(129));
@@ -34,5 +34,5 @@ fn lcd_ion_fixture_roundtrip() {
 
     let sentence = lcd.to_sentence("LC").expect("encode LCD");
     let frame = parse_frame(sentence.trim()).expect("re-parse LCD");
-    assert_eq!(Lcd::parse(&frame.fields), Some(lcd));
+    assert_eq!(Lcd::parse(&frame.fields), lcd);
 }

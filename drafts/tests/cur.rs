@@ -15,13 +15,13 @@ fn cur_aanderaa_seaguardii_fixture_roundtrip() {
     assert_eq!(checksum, 0x6F);
 
     let frame = parse_frame(FIXTURE).expect("valid SeaGuardII CUR frame");
-    let cur = Cur::parse(&frame.fields).expect("parse CUR");
+    let cur = Cur::parse(&frame.fields);
 
     assert_eq!(cur.validity, Some('A'));
     assert_eq!(cur.data_set_number, Some(0));
     assert_eq!(cur.layer_number, Some(0));
     assert!((cur.depth.expect("depth") - 0.0).abs() < 0.000_1);
-    assert!((cur.direction.expect("direction") - 295.695587).abs() < 0.000_1);
+    assert!((cur.direction.expect("direction") - 295.695_6).abs() < 0.000_1);
     assert_eq!(cur.direction_reference, Some('T'));
     assert!((cur.speed.expect("speed") - 5.222386).abs() < 0.000_1);
     assert!((cur.reference_depth.expect("reference depth") - 0.0).abs() < 0.000_1);
@@ -31,7 +31,7 @@ fn cur_aanderaa_seaguardii_fixture_roundtrip() {
 
     let sentence = cur.to_sentence("WI").expect("encode CUR");
     let frame = parse_frame(sentence.trim()).expect("re-parse CUR");
-    let reparsed = Cur::parse(&frame.fields).expect("parse re-encoded CUR");
+    let reparsed = Cur::parse(&frame.fields);
 
     assert_eq!(reparsed.validity, cur.validity);
     assert_eq!(reparsed.data_set_number, cur.data_set_number);
