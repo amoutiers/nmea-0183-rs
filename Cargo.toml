@@ -38,18 +38,22 @@ communication    = ["fsi", "msk", "mss", "spw", "txt", "ver"]
 nmea = [
     "position", "satellites", "heading", "course_speed", "wind", "depth",
     "steering", "waypoints_routes", "environment", "time", "targets",
-    "safety_alarms", "vessel_systems", "communication", "vsd",
+    "safety_alarms", "vessel_systems", "communication",
+    "abk", "acs", "air", "ssd", "vsd",
 ]
 nmea_proprietary = [
     "pashr", "pcdin", "pgrme", "pgrmt", "phtro", "pklid", "pklds", "pklsh",
     "pknds", "pknid", "pknsh", "pkwdwpl", "pmtk", "prdid", "psoncms", "pskpdpt",
 ]
-ais = ["abm", "bbm", "vsd"]
+ais = ["abk", "abm", "acs", "air", "bbm", "ssd", "vsd"]
 
 # Individual NMEA sentence types
 aam = []
+abk = []
 ack = []
 acn = []
+acs = []
+air = []
 ala = []
 alc = []
 alf = []
@@ -131,6 +135,7 @@ rte = []
 rsa = []
 rsd = []
 spw = []
+ssd = []
 stn = []
 ths = []
 trc = []

@@ -1,11 +1,17 @@
 //! NMEA 0183 sentence type definitions.
 
-#[cfg(feature = "ack")]
-mod ack;
 #[cfg(feature = "aam")]
 mod aam;
+#[cfg(feature = "abk")]
+mod abk;
+#[cfg(feature = "ack")]
+mod ack;
 #[cfg(feature = "acn")]
 mod acn;
+#[cfg(feature = "acs")]
+mod acs;
+#[cfg(feature = "air")]
+mod air;
 #[cfg(feature = "ala")]
 mod ala;
 #[cfg(feature = "alc")]
@@ -168,6 +174,8 @@ mod rsa;
 mod rte;
 #[cfg(feature = "spw")]
 mod spw;
+#[cfg(feature = "ssd")]
+mod ssd;
 #[cfg(feature = "stn")]
 mod stn;
 #[cfg(feature = "ths")]
@@ -227,12 +235,18 @@ mod zfo;
 #[cfg(feature = "ztg")]
 mod ztg;
 
-#[cfg(feature = "ack")]
-pub use ack::*;
 #[cfg(feature = "aam")]
 pub use aam::*;
+#[cfg(feature = "abk")]
+pub use abk::*;
+#[cfg(feature = "ack")]
+pub use ack::*;
 #[cfg(feature = "acn")]
 pub use acn::*;
+#[cfg(feature = "acs")]
+pub use acs::*;
+#[cfg(feature = "air")]
+pub use air::*;
 #[cfg(feature = "ala")]
 pub use ala::*;
 #[cfg(feature = "alc")]
@@ -395,6 +409,8 @@ pub use rsd::*;
 pub use rte::*;
 #[cfg(feature = "spw")]
 pub use spw::*;
+#[cfg(feature = "ssd")]
+pub use ssd::*;
 #[cfg(feature = "stn")]
 pub use stn::*;
 #[cfg(feature = "ths")]

@@ -67,9 +67,9 @@
 //!
 //! ## Features
 //!
-//! - `nmea` (default): all 97 standard NMEA sentence types
+//! - `nmea` (default): all 101 standard NMEA sentence types
 //! - `nmea_proprietary` (default) — all 16 proprietary NMEA sentence types
-//! - `ais` (default) — decoding for all numeric AIS Types 1-27, encoder support for Types 1/2/3, 4, 5, 9, 11, 12, 14, 18, 19, 21, 24 and 27, plus ABM, BBM and VSD sentences
+//! - `ais` (default) — decoding for all numeric AIS Types 1-27, encoder support for Types 1/2/3, 4, 5, 9, 11, 12, 14, 18, 19, 21, 24 and 27, plus ABK, ABM, ACS, AIR, BBM, SSD and VSD sentences
 //! - Release 0.9.5 adds STN, XTR, ZDL, and ZFO: 101 NMEA formatters
 //!   (85 standard, 16 proprietary) and 1076 passing all-features tests,
 //!   including doctests
@@ -82,6 +82,9 @@
 //! - Release 0.9.8 adds HTC, HTD, PRC, and TRC through `steering`,
 //!   bringing coverage to 113 NMEA formatters (97 standard, 16 proprietary)
 //!   and 1266 passing all-features tests, including doctests
+//! - Unreleased ABK, ACS, AIR, and SSD bring coverage to 117 NMEA formatters
+//!   (101 standard, 16 proprietary) and 1290 passing all-features tests,
+//!   including doctests
 //! - `dbs`, `dbt`, `dpt`, … — individual sentence types
 
 mod compliance;
@@ -95,8 +98,11 @@ macro_rules! nmea_item {
         #[cfg(any(
             feature = "nmea",
             feature = "aam",
+            feature = "abk",
             feature = "ack",
             feature = "acn",
+            feature = "acs",
+            feature = "air",
             feature = "ala",
             feature = "alc",
             feature = "alf",
@@ -178,6 +184,7 @@ macro_rules! nmea_item {
             feature = "rsd",
             feature = "rte",
             feature = "spw",
+            feature = "ssd",
             feature = "stn",
             feature = "ths",
             feature = "trc",

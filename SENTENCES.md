@@ -18,8 +18,8 @@ La validation stricte de la crate porte sur l’enveloppe commune. Elle ne certi
 
 ## Current status
 
-- **90** des **133** formatters IEC 61162-1:2024 de cette matrice sont supportés, dont les quatre formatters AIS `ABM`, `BBM`, `VDM` et `VDO`.
-- **43** formatters IEC 61162-1:2024 restent à intégrer.
+- **94** des **133** formatters IEC 61162-1:2024 de cette matrice sont supportés.
+- **39** formatters IEC 61162-1:2024 restent à intégrer.
 - **11** formatters supplémentaires sont supportés hors de la liste IEC 2024.
 - La version 0.9.3 comprenait 93 formatters NMEA, dont 77 standard et 16 propriétaires.
 - La version 0.9.4 ajoute DSI, DSR, HMR et HMS, soit 97 formatters NMEA, dont 81 standard et 16 propriétaires.
@@ -27,15 +27,16 @@ La validation stricte de la crate porte sur l’enveloppe commune. Elle ne certi
 - La version 0.9.6 ajoute ALM, FSI, MSK et MSS, soit 105 formatters NMEA, dont 89 standard et 16 propriétaires.
 - La version 0.9.7 ajoute HRM, NAK, ROR et SPW et porte le total à 109 formatters NMEA, dont 93 standard et 16 propriétaires.
 - La version 0.9.8 ajoute HTC, HTD, PRC et TRC, soit 113 formatters NMEA, dont 97 standard et 16 propriétaires.
-- La suite all-features actuelle compte 1266 tests réussis, doctests inclus.
+- Les ajouts non publiés ABK, ACS, AIR et SSD portent le total à 117 formatters NMEA, dont 101 standard et 16 propriétaires.
+- La suite all-features actuelle compte 1290 tests réussis, doctests inclus.
 - Les features Cargo individuelles sont toutes représentées dans les tableaux ci-dessous.
 
 **Features Cargo**
 
 - `default` active `nmea`, `nmea_proprietary` et `ais`.
-- `nmea` regroupe les 97 formatters NMEA standard supportés.
+- `nmea` regroupe les 101 formatters NMEA standard supportés.
 - `nmea_proprietary` regroupe les 16 formatters propriétaires supportés.
-- `ais` active le décodage et l’encodage AIS, ainsi que `ABM`, `BBM` et `VSD`.
+- `ais` active le décodage et l’encodage AIS, ainsi que `ABK`, `ABM`, `ACS`, `AIR`, `BBM`, `SSD` et `VSD`.
 
 Chaque feature de catégorie ci-dessous active uniquement les formatters marqués ✓. Chaque formatter supporté conserve aussi sa feature individuelle en minuscules.
 
@@ -204,7 +205,7 @@ Feature Cargo : `time`.
 
 ### AIS Interface
 
-Feature Cargo : `ais`. `VSD` est aussi activé par `nmea`.
+Feature Cargo : `ais`. `ABK`, `ACS`, `AIR`, `SSD` et `VSD` sont aussi activés par `nmea`.
 
 | Formatter | Description | Support | Première version NMEA<br>(année) | Dernière version NMEA<br>(année) |
 | --- | --- | :---: | :---: | :---: |
@@ -213,16 +214,16 @@ Feature Cargo : `ais`. `VSD` est aussi activé par `nmea`.
 | `VDM` | AIS VHF data-link message | ✓ | 3.01<br>(2002) | 4.30<br>(2023) |
 | `VDO` | AIS VHF data-link own-vessel report | ✓ | 3.01<br>(2002) | 4.30<br>(2023) |
 | `VSD` | AIS voyage static data | ✓ | 3.01<br>(2002) | 4.30<br>(2023) |
-| `ABK` | AIS addressed and binary broadcast acknowledgement |   | 3.01<br>(2002) | 4.30<br>(2023) |
+| `ABK` | AIS addressed and binary broadcast acknowledgement | ✓ | 3.01<br>(2002) | 4.30<br>(2023) |
 | `ACA` | AIS channel assignment |   | 3.01<br>(2002) | 4.30<br>(2023) |
-| `ACS` | AIS channel management information source |   | 3.01<br>(2002) | 4.30<br>(2023) |
-| `AIR` | AIS interrogation request |   | 3.01<br>(2002) | 4.30<br>(2023) |
+| `ACS` | AIS channel management information source | ✓ | 3.01<br>(2002) | 4.30<br>(2023) |
+| `AIR` | AIS interrogation request | ✓ | 3.01<br>(2002) | 4.30<br>(2023) |
 | `LR1` | AIS long-range reply sentence 1 |   | 3.01<br>(2002) | 4.30<br>(2023) |
 | `LR2` | AIS long-range reply sentence 2 |   | 3.01<br>(2002) | 4.30<br>(2023) |
 | `LR3` | AIS long-range reply sentence 3 |   | 3.01<br>(2002) | 4.30<br>(2023) |
 | `LRF` | AIS long-range function |   | 3.01<br>(2002) | 4.30<br>(2023) |
 | `LRI` | AIS long-range interrogation |   | 3.01<br>(2002) | 4.30<br>(2023) |
-| `SSD` | AIS ship static data |   | 3.01<br>(2002) | 4.30<br>(2023) |
+| `SSD` | AIS ship static data | ✓ | 3.01<br>(2002) | 4.30<br>(2023) |
 | `TRL` | AIS transmitter non-functioning log |   | 4.10<br>(2012) | 4.30<br>(2023) |
 
 ### Targets

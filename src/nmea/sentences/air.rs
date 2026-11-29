@@ -1,9 +1,9 @@
 use crate::nmea::field::{FieldReader, FieldWriter, NmeaEncodable};
 
-/// AIR — AIS interrogation request (NMEA 0183 3.01).
+/// AIR - AIS interrogation request (NMEA 0183 3.01).
 ///
 /// Wire: `station_1_mmsi,message_1_1,subsection_1_1,message_1_2,subsection_1_2,station_2_mmsi,message_2_1,subsection_2_1`
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct Air {
     /// MMSI of the first interrogated station, retained as text to preserve leading zeroes.
     pub station_1_mmsi: Option<String>,
@@ -25,10 +25,10 @@ pub struct Air {
 
 impl Air {
     /// Parse fields from a decoded NMEA frame.
-    /// Always returns `Some`; missing or malformed fields become `None`.
-    pub fn parse(fields: &[&str]) -> Option<Self> {
+    /// Missing or malformed fields become `None` in the returned value.
+    pub fn parse(fields: &[&str]) -> Self {
         let mut r = FieldReader::new(fields);
-        Some(Self {
+        Self {
             station_1_mmsi: r.string(),
             station_1_message_1: r.string(),
             station_1_message_1_subsection: r.string(),
@@ -37,7 +37,7 @@ impl Air {
             station_2_mmsi: r.string(),
             station_2_message_1: r.string(),
             station_2_message_1_subsection: r.string(),
-        })
+        }
     }
 }
 
@@ -55,5 +55,51 @@ impl NmeaEncodable for Air {
         w.string(self.station_2_message_1.as_deref());
         w.string(self.station_2_message_1_subsection.as_deref());
         w.finish()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::parse_frame;
+
+    #[test]
+    fn air_empty() {
+        assert_eq!(Air::parse(&[""; 8]), Air::default());
+        assert_eq!(Air::parse(&[]), Air::default());
+    }
+
+    #[test]
+    fn air_encode_roundtrip() {
+        let original = Air {
+            station_1_mmsi: Some("000005002".into()),
+            station_1_message_1: Some("3".into()),
+            station_1_message_1_subsection: Some("1".into()),
+            station_1_message_2: Some("5".into()),
+            station_1_message_2_subsection: Some("2".into()),
+            station_2_mmsi: Some("000007001".into()),
+            station_2_message_1: Some("15".into()),
+            station_2_message_1_subsection: Some("3".into()),
+        };
+        let sentence = original.to_sentence("AI").expect("encode AIR");
+        let frame = parse_frame(&sentence).expect("re-parse AIR");
+        assert_eq!(Air::parse(&frame.fields), original);
+    }
+
+    #[test]
+    fn air_values_bsh() {
+        // BSH AIS test report 734.2/0048-1/2003, test AIAIR_35_5.sst.
+        // https://fccid.io/Q8Z13EAQ8Z/Test-Report/X-Pack-DS-BSH-Report-346124
+        // The report includes an extra trailing empty field. The checksum was recomputed.
+        let frame = parse_frame("$AIAIR,000005002,3,,5,,000007001,5,,*4C").expect("valid AIR frame");
+        let air = Air::parse(&frame.fields);
+        assert_eq!(air.station_1_mmsi.as_deref(), Some("000005002"));
+        assert_eq!(air.station_1_message_1.as_deref(), Some("3"));
+        assert_eq!(air.station_1_message_1_subsection, None);
+        assert_eq!(air.station_1_message_2.as_deref(), Some("5"));
+        assert_eq!(air.station_1_message_2_subsection, None);
+        assert_eq!(air.station_2_mmsi.as_deref(), Some("000007001"));
+        assert_eq!(air.station_2_message_1.as_deref(), Some("5"));
+        assert_eq!(air.station_2_message_1_subsection, None);
     }
 }

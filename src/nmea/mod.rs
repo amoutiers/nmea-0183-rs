@@ -179,6 +179,10 @@ nmea_sentences![
         ["vwr", Vwr, "VWR"],
         ["vwt", Vwt, "VWT"],
         // AIS interface
+        ["abk", Abk, "ABK"],
+        ["acs", Acs, "ACS"],
+        ["air", Air, "AIR"],
+        ["ssd", Ssd, "SSD"],
         ["vsd", Vsd, "VSD"],
         // Heading
         ["hdt", Hdt, "HDT"],

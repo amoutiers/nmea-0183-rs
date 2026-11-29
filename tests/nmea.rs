@@ -1,9 +1,15 @@
 #[path = "nmea/aam.rs"]
 mod aam;
+#[path = "nmea/abk.rs"]
+mod abk;
 #[path = "nmea/ack.rs"]
 mod ack;
 #[path = "nmea/acn.rs"]
 mod acn;
+#[path = "nmea/acs.rs"]
+mod acs;
+#[path = "nmea/air.rs"]
+mod air;
 #[path = "nmea/ala.rs"]
 mod ala;
 #[path = "nmea/alc.rs"]
@@ -166,6 +172,8 @@ mod rsd;
 mod rte;
 #[path = "nmea/spw.rs"]
 mod spw;
+#[path = "nmea/ssd.rs"]
+mod ssd;
 #[path = "nmea/stn.rs"]
 mod stn;
 #[path = "nmea/ths.rs"]

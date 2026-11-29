@@ -2,6 +2,16 @@
 
 All notable changes to nmea-0183-rs are documented here.
 
+## [Unreleased]
+
+### Added
+
+- ABK acknowledges addressed or broadcast AIS messages. ACS reports the source of AIS channel management information.
+- AIR requests AIS messages from one or two stations. SSD carries a ship's static AIS data.
+- All four support parsing and encoding through `NmeaSentence` and are available via `nmea`, `ais`, and their individual features.
+
+NMEA sentence coverage: 113 → 117 types.
+
 ## [0.9.8] - 2026-11-26
 
 ### Added

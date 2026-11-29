@@ -18,14 +18,14 @@ Historical `nmea-kit` releases remain available in the original repository.
 | | |
 | --- | --- |
 | **Crate** | `nmea-0183-rs` |
-| **Version** | 0.9.8 |
+| **Latest release** | 0.9.8 |
 | **MSRV** | 1.85.0 |
 | **Edition** | 2024 |
 | **Dependencies** | 0 |
 | **License** | MIT OR Apache-2.0 |
-| **NMEA sentences** | 113 (bidirectional: parse + encode) |
+| **NMEA sentences** | 117 (bidirectional, including unreleased additions) |
 | **AIS application sentences** | 2 (bidirectional: parse + encode) |
-| **All-features tests** | 1266 passed, including doctests |
+| **All-features tests** | 1290 passed, including doctests |
 | **AIS message types** | All numeric Types 1-27 decoded; Types 1/2/3, 4, 5, 9, 11, 12, 14, 18, 19, 21, 24 and 27 also encoded |
 
 - **Shared frame layer** — handles `$` parametric and `!` encapsulated framing, IEC 61162-450 tag blocks
@@ -319,7 +319,7 @@ such as RTE, TXT, ALC, ALF, TUT, and SMV.
 
 **NMEA content** uses `FieldReader`/`FieldWriter` for sequential field parsing and encoding. Each sentence type is a standalone struct with `parse()`, `encode()`, and `to_sentence()`. Parsing is infallible and lenient: `parse()` returns the sentence struct directly, mapping missing or malformed fields to `None`. This is intentional for marine instruments that often produce partial data.
 
-**AIS content** decodes AIVDM/AIVDO 6-bit ASCII armor into a bitstream, handles multi-fragment reassembly, and extracts typed fields. `ais::transmit` encodes complete `!AIVDM` or `!AIVDO` lines for Types 1/2/3, 4, 5, 9, 11, 12, 14, 18, 19, 21, 24 and 27. It owns sentence fragmentation, while the simulator remains responsible for choosing its emission cadence. The `!`-prefixed AIS application sentences ABM and BBM live under `ais::sentences`. VSD is a conventional NMEA sentence (`$--VSD`) exposed under `nmea::sentences`.
+**AIS content** decodes AIVDM/AIVDO 6-bit ASCII armor into a bitstream, handles multi-fragment reassembly, and extracts typed fields. `ais::transmit` encodes complete `!AIVDM` or `!AIVDO` lines for Types 1/2/3, 4, 5, 9, 11, 12, 14, 18, 19, 21, 24 and 27. It owns sentence fragmentation, while the simulator remains responsible for choosing its emission cadence. The `!`-prefixed AIS application sentences ABM and BBM live under `ais::sentences`. ABK, ACS, AIR, SSD, and VSD use conventional `$` framing and are exposed under `nmea::sentences`.
 
 ## Supported types
 
@@ -340,7 +340,10 @@ The 0.9.7 additions are HRM (`heading`), NAK (`safety_alarms`), ROR (`steering`)
 
 Version 0.9.8 adds HTC, HTD, PRC, and TRC. Each has its own lowercase feature and is enabled by `steering`.
 
-The default feature set enables `nmea`, `nmea_proprietary`, and `ais`: 113
+Unreleased support adds ABK, ACS, AIR, and SSD with individual lowercase
+features. Both `nmea` and `ais` enable all four.
+
+The default feature set enables `nmea`, `nmea_proprietary`, and `ais`: 117
 bidirectional NMEA formatters, two AIS application sentences, and AIS message
 Types 1-27 decoding. [`SENTENCES.md`](SENTENCES.md) is the complete coverage
 matrix, including categories, proprietary formatters, and protocol references.
@@ -388,7 +391,7 @@ NMEA line limit.
 
 | Issue                  | `nmea` 0.7.0 / `ais` 0.12.0         | `nmea-0183-rs`                               |
 | ---------------------- | ----------------------------------- | ---------------------------------------- |
-| NMEA sentence coverage | 29 typed sentence variants          | 113 NMEA types + 2 AIS application sentences |
+| NMEA sentence coverage | 29 typed sentence variants          | 117 NMEA types + 2 AIS application sentences |
 | AIS message coverage   | 23 numeric Types: 1-21, 24, 27      | All numeric Types 1-27                    |
 | Encoding               | Read-only                           | All NMEA + Types 1/2/3, 4, 5, 9, 11, 12, 14, 18, 19, 21, 24, 27 |
 | Error distinction      | Can't tell unsupported vs malformed | Frame errors vs content errors           |
@@ -408,9 +411,9 @@ nmea-0183-rs = "0.9"
 
 | Feature | Default | Enables |
 | --- | --- | --- |
-| `nmea` | yes | All 97 standard NMEA sentence types |
+| `nmea` | yes | All 101 standard NMEA sentence types |
 | `nmea_proprietary` | yes | All 16 proprietary NMEA sentence types |
-| `ais` | yes | 24 AIS message decoders, transponder encoding, ABM/BBM, and VSD |
+| `ais` | yes | 24 AIS message decoders, transponder encoding, and ABK, ABM, ACS, AIR, BBM, SSD, VSD |
 
 Every supported formatter also has an individual lowercase feature. `abm` and
 `bbm` are enabled through `ais`; proprietary formatter features are enabled
