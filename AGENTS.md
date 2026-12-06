@@ -1,10 +1,10 @@
 # nmea-0183-rs
 
-## Release 0.9.9 snapshot
+## Release 0.9.10 snapshot
 
-- 117 NMEA formatters (101 standard and 16 proprietary), plus two AIS application sentences.
-- 1290 tests passed across the all-features unit, integration, and doctest targets.
-- ABK, ACS, AIR, and SSD were added in 0.9.9.
+- 121 NMEA formatters (105 standard and 16 proprietary), plus two AIS application sentences.
+- 1316 tests passed across the all-features unit, integration, and doctest targets.
+- ACA, AGL, AKD, and CUR were added in 0.9.10.
 
 ## Agent instructions
 

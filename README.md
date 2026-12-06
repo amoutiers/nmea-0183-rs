@@ -8,7 +8,7 @@
 Bidirectional NMEA 0183 parser/encoder with AIS decoding and transponder-message encoding, written in Rust.
 
 This repository is a continuation of [nmea-kit](https://github.com/amoutiers/nmea-kit).
-Unreleased adds support for ACA, AGL, AKD, and CUR.
+Version 0.9.10 adds support for ACA, AGL, AKD, and CUR.
 Version 0.9.9 adds support for ABK, ACS, AIR, and SSD.
 Version 0.9.8 adds support for HTC, HTD, PRC, and TRC.
 Version 0.9.7 adds support for HRM, NAK, ROR, and SPW.
@@ -20,7 +20,7 @@ Historical `nmea-kit` releases remain available in the original repository.
 | | |
 | --- | --- |
 | **Crate** | `nmea-0183-rs` |
-| **Version** | 0.9.9 |
+| **Version** | 0.9.10 |
 | **MSRV** | 1.85.0 |
 | **Edition** | 2024 |
 | **Dependencies** | 0 |
@@ -345,7 +345,7 @@ Version 0.9.8 adds HTC, HTD, PRC, and TRC. Each has its own lowercase feature an
 Version 0.9.9 adds ABK, ACS, AIR, and SSD with individual lowercase
 features. Both `nmea` and `ais` enable all four.
 
-Unreleased adds ACA (`ais` and `nmea`), AGL and AKD (`safety_alarms`),
+Version 0.9.10 adds ACA (`ais` and `nmea`), AGL and AKD (`safety_alarms`),
 and CUR (`environment`). Each also has an individual lowercase feature.
 
 The default feature set enables `nmea`, `nmea_proprietary`, and `ais`: 121

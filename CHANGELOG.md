@@ -2,14 +2,14 @@
 
 All notable changes to nmea-0183-rs are documented here.
 
-## [Unreleased]
+## [0.9.10] - 2026-12-06
 
 ### Added
 
-- ACA carries AIS regional channel assignments and the sequence number linking them to ACS. Available through `nmea`, `ais`, and `aca`.
-- AGL carries functional alert group entries with source IDs and fragment numbers. Callers handle multipart assembly.
-- AKD carries the ALA alarm identifiers and optional information about the acknowledging device. AGL and AKD are available through `safety_alarms` and their individual features.
-- CUR carries the direction, speed and reference for a water current layer. Available through `environment` and `cur`.
+- ACA (AIS channel assignment) carries AIS regional channel assignments and the sequence number linking them to ACS. Available through `nmea`, `ais`, and `aca`.
+- AGL (Alert group list) carries functional alert group entries with source IDs and fragment numbers. Callers handle multipart assembly.
+- AKD (Acknowledge detail alarm condition) carries the ALA alarm identifiers and optional information about the acknowledging device. AGL and AKD are available through `safety_alarms` and their individual features.
+- CUR (Water current layer) carries the direction, speed and reference for a water current layer. Available through `environment` and `cur`.
 
 NMEA sentence coverage increases from 117 to 121 formatters.
 
@@ -558,6 +558,7 @@ AIS coverage expanded from 9 to 16 message types.
 - Zero external dependencies
 - CI: tests, clippy, rustfmt, doc checks on stable + MSRV 1.85.0
 
+[0.9.10]: https://github.com/amoutiers/nmea-0183-rs/releases/tag/v0.9.10
 [0.9.9]: https://github.com/amoutiers/nmea-0183-rs/releases/tag/v0.9.9
 [0.9.8]: https://github.com/amoutiers/nmea-0183-rs/releases/tag/v0.9.8
 [0.9.7]: https://github.com/amoutiers/nmea-0183-rs/releases/tag/v0.9.7

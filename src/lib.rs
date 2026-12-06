@@ -85,8 +85,9 @@
 //! - Release 0.9.9 adds ABK, ACS, AIR, and SSD through `nmea` and `ais`,
 //!   bringing coverage to 117 NMEA formatters (101 standard, 16 proprietary)
 //!   and 1290 passing all-features tests, including doctests
-//! - Unreleased adds ACA, AGL, AKD, and CUR, bringing coverage to 121 NMEA
-//!   formatters (105 standard, 16 proprietary).
+//! - Release 0.9.10 adds ACA, AGL, AKD, and CUR, bringing coverage to 121 NMEA
+//!   formatters (105 standard, 16 proprietary) and 1316 passing all-features
+//!   tests, including doctests
 //! - `dbs`, `dbt`, `dpt`, … — individual sentence types
 
 mod compliance;

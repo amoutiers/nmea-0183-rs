@@ -17,8 +17,8 @@ that does not exist yet.
    repository `amoutiers/nmea-0183-rs`, workflow `publish.yml`, with no
    environment configured.
 6. Verify the published crate and docs.rs page.
-7. Ensure `master` and `v0.9.0` point to the release commit, then push both with
-   `git push --atomic origin master v0.9.0`. CI will run, skip the duplicate
+7. Ensure `main` and `v0.9.0` point to the release commit, then push both with
+   `git push --atomic origin main v0.9.0`. CI will run, skip the duplicate
    crates.io upload for this first release, and create the GitHub Release.
 
 Publication is permanent. Never commit, paste into an issue, or store a crates.io
@@ -31,10 +31,10 @@ token in the repository.
    - Bump version in `Cargo.toml`.
    - Rename `[Unreleased]` → `[X.Y.Z] — YYYY-MM-DD` (date = day you actually publish, not when you wrote the bullets).
    - Add the version link footnote at the bottom.
-   - Commit and tag `vX.Y.Z`; ensure `master` and the tag point to the same release commit.
-   - Push both together with `git push --atomic origin master vX.Y.Z`.
+   - Commit and tag `vX.Y.Z`; ensure `main` and the tag point to the same release commit.
+   - Push both together with `git push --atomic origin main vX.Y.Z`.
    - If rejected, resolve the cause before retrying the atomic push. Never push the tag separately.
-   - Verify that remote `master` and the dereferenced tag both point to the release commit.
+   - Verify that remote `main` and the dereferenced tag both point to the release commit.
 3. For versions after the first publication, do not run `cargo publish` locally.
    The tag validates its version and dated CHANGELOG section, then the workflow
    publishes to crates.io and creates the GitHub Release. Monitor the GitHub
@@ -87,7 +87,7 @@ NMEA sentence coverage: <prev> → <new> types.
 
 ---
 
-📜 [Full changelog](https://github.com/amoutiers/nmea-0183-rs/blob/master/CHANGELOG.md#xyz--YYYY-MM-DD)
+📜 [Full changelog](https://github.com/amoutiers/nmea-0183-rs/blob/main/CHANGELOG.md#xyz--YYYY-MM-DD)
 📦 [crates.io](https://crates.io/crates/nmea-0183-rs/X.Y.Z)
 ```
 
@@ -137,6 +137,6 @@ GitHub release body:
 
 ---
 
-📜 [Full changelog](https://github.com/amoutiers/nmea-0183-rs/blob/master/CHANGELOG.md#057--2026-05-01)
+📜 [Full changelog](https://github.com/amoutiers/nmea-0183-rs/blob/main/CHANGELOG.md#057--2026-05-01)
 📦 [crates.io](https://crates.io/crates/nmea-0183-rs/0.5.7)
 ```
