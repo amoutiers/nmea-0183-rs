@@ -2,6 +2,17 @@
 
 All notable changes to nmea-0183-rs are documented here.
 
+## [Unreleased]
+
+### Added
+
+- ACA carries AIS regional channel assignments and the sequence number linking them to ACS. Available through `nmea`, `ais`, and `aca`.
+- AGL carries functional alert group entries with source IDs and fragment numbers. Callers handle multipart assembly.
+- AKD carries the ALA alarm identifiers and optional information about the acknowledging device. AGL and AKD are available through `safety_alarms` and their individual features.
+- CUR carries the direction, speed and reference for a water current layer. Available through `environment` and `cur`.
+
+NMEA sentence coverage increases from 117 to 121 formatters.
+
 ## [0.9.9] - 2026-11-29
 
 ### Added

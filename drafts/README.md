@@ -18,12 +18,10 @@ Run `python3 drafts/check.py --mutations` from the repository root with Python 3
 
 ## Format sources and checks before integration
 
-The 24 drafts below use the crate's lenient field parsing and encode individual sentences. They preserve the fragment and correlation fields so callers can assemble messages. Exact wire tests cover checksums, field order and padding, and a separate parse of the encoded sentence. Test comments identify published examples and synthetic fixtures. Hardware interoperability remains to be checked.
+The drafts below use the crate's lenient field parsing and encode individual sentences. They preserve the fragment and correlation fields so callers can assemble messages. Exact wire tests cover checksums, field order and padding, and a separate parse of the encoded sentence. Test comments identify published examples and synthetic fixtures. Hardware interoperability remains to be checked.
 
 | Formatter | Definition used | Checks to carry forward |
 | --- | --- | --- |
-| AGL | [IEC 2024][iec24] §8.3.9 | Verify header entries and multi-source group association with an alert manager. The header is the first entry of the message. IEC 62923-1 defines functional grouping. |
-| AKD | [IEC 2024][iec24] §8.3.11 | Verify acknowledgement against an actual ALA, including systems that omit the acknowledging device fields. |
 | DCN | [IEC 2007][iec07] p. 37 | Check equipment-specific variants and empty fields against a Decca capture. The distance field is position uncertainty in nautical miles. |
 | EPM | [IEC 2024][iec24] §8.3.32 | Check property identifiers against the equipment standard. Exercise ordering, reassembly and wire escape decoding if adding message-level support. The tests include both fragments of the published command example. |
 | ETL | [IEC 2024][iec24] §8.3.34 | Verify the order and answer-back variants against a telegraph capture, including installations with several engines. |

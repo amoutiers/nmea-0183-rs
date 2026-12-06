@@ -180,6 +180,7 @@ nmea_sentences![
         ["vwt", Vwt, "VWT"],
         // AIS interface
         ["abk", Abk, "ABK"],
+        ["aca", Aca, "ACA"],
         ["acs", Acs, "ACS"],
         ["air", Air, "AIR"],
         ["ssd", Ssd, "SSD"],
@@ -234,6 +235,7 @@ nmea_sentences![
         ["dbs", Dbs, "DBS"],
         ["dbk", Dbk, "DBK"],
         // Environment
+        ["cur", Cur, "CUR"],
         ["mda", Mda, "MDA"],
         ["mta", Mta, "MTA"],
         ["mtw", Mtw, "MTW"],
@@ -247,6 +249,8 @@ nmea_sentences![
         // Alert
         ["ack", Ack, "ACK"],
         ["acn", Acn, "ACN"],
+        ["agl", Agl, "AGL"],
+        ["akd", Akd, "AKD"],
         ["ala", Ala, "ALA"],
         ["alc", Alc, "ALC"],
         ["alf", Alf, "ALF"],

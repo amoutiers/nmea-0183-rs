@@ -14,12 +14,12 @@ Chronologie NMEA secondaire : 2.00 (1992), 2.01 (1994), 2.10 (1995), 2.20 (1997)
 - [IEC 61162-1:2024](https://webstore.iec.ch/en/publication/72729) est l’édition IEC courante citée pour la couverture des formatters.
 - Le document de travail local `docs/nmea-missing-sentences-research.md`, lorsqu’il est présent, sert uniquement d’inventaire de recherche. Ce n’est pas une source normative.
 
-La validation stricte de la crate porte sur l’enveloppe commune. Elle ne certifie pas la sémantique propre à chaque formatter, les caractéristiques électriques ou le débit série, la cadence, les délais d’expiration, ni le réassemblage multipart des formatters non AIS tels que RTE, TXT, ALC, ALF, TUT et SMV. Les tag blocks relèvent de l’IEC 61162-450 et conservent leur validation existante.
+La validation stricte de la crate porte sur l’enveloppe commune. Elle ne certifie pas la sémantique propre à chaque formatter, les caractéristiques électriques ou le débit série, la cadence, les délais d’expiration, ni le réassemblage multipart des formatters non AIS tels que RTE, TXT, AGL, ALC, ALF, TUT et SMV. Les tag blocks relèvent de l’IEC 61162-450 et conservent leur validation existante.
 
 ## Current status
 
-- **94** des **133** formatters IEC 61162-1:2024 de cette matrice sont supportés.
-- **39** formatters IEC 61162-1:2024 restent à intégrer.
+- **98** des **133** formatters IEC 61162-1:2024 de cette matrice sont supportés.
+- **35** formatters IEC 61162-1:2024 restent à intégrer.
 - **11** formatters supplémentaires sont supportés hors de la liste IEC 2024.
 - La version 0.9.3 comprenait 93 formatters NMEA, dont 77 standard et 16 propriétaires.
 - La version 0.9.4 ajoute DSI, DSR, HMR et HMS, soit 97 formatters NMEA, dont 81 standard et 16 propriétaires.
@@ -28,15 +28,16 @@ La validation stricte de la crate porte sur l’enveloppe commune. Elle ne certi
 - La version 0.9.7 ajoute HRM, NAK, ROR et SPW et porte le total à 109 formatters NMEA, dont 93 standard et 16 propriétaires.
 - La version 0.9.8 ajoute HTC, HTD, PRC et TRC, soit 113 formatters NMEA, dont 97 standard et 16 propriétaires.
 - La version 0.9.9 ajoute ABK, ACS, AIR et SSD et porte le total à 117 formatters NMEA, dont 101 standard et 16 propriétaires.
-- La suite all-features actuelle compte 1290 tests réussis, doctests inclus.
+- La version en cours de développement ajoute ACA, AGL, AKD et CUR, soit 121 formatters NMEA, dont 105 standard et 16 propriétaires.
+- La suite all-features actuelle compte 1316 tests réussis, doctests inclus.
 - Les features Cargo individuelles sont toutes représentées dans les tableaux ci-dessous.
 
 **Features Cargo**
 
 - `default` active `nmea`, `nmea_proprietary` et `ais`.
-- `nmea` regroupe les 101 formatters NMEA standard supportés.
+- `nmea` regroupe les 105 formatters NMEA standard supportés.
 - `nmea_proprietary` regroupe les 16 formatters propriétaires supportés.
-- `ais` active le décodage et l’encodage AIS, ainsi que `ABK`, `ABM`, `ACS`, `AIR`, `BBM`, `SSD` et `VSD`.
+- `ais` active le décodage et l’encodage AIS, ainsi que `ABK`, `ABM`, `ACA`, `ACS`, `AIR`, `BBM`, `SSD` et `VSD`.
 
 Chaque feature de catégorie ci-dessous active uniquement les formatters marqués ✓. Chaque formatter supporté conserve aussi sa feature individuelle en minuscules.
 
@@ -192,7 +193,7 @@ Feature Cargo : `environment`.
 | `MTA` | Air temperature | ✓ | Hors TOC IEC | Hors TOC IEC |
 | `MTW` | Water temperature | ✓ | 2.10<br>(1995) | 4.30<br>(2023) |
 | `XDR` | Transducer measurements | ✓ | 2.10<br>(1995) | 4.30<br>(2023) |
-| `CUR` | Water current layer, multi-layer water current data |   | 3.01<br>(2002) | 4.30<br>(2023) |
+| `CUR` | Water current layer, multi-layer water current data | ✓ | 3.01<br>(2002) | 4.30<br>(2023) |
 | `WAT` | Water level detection |   | 3.01<br>(2002) | 4.30<br>(2023) |
 
 ### Time
@@ -205,7 +206,7 @@ Feature Cargo : `time`.
 
 ### AIS Interface
 
-Feature Cargo : `ais`. `ABK`, `ACS`, `AIR`, `SSD` et `VSD` sont aussi activés par `nmea`.
+Feature Cargo : `ais`. `ABK`, `ACA`, `ACS`, `AIR`, `SSD` et `VSD` sont aussi activés par `nmea`.
 
 | Formatter | Description | Support | Première version NMEA<br>(année) | Dernière version NMEA<br>(année) |
 | --- | --- | :---: | :---: | :---: |
@@ -215,7 +216,7 @@ Feature Cargo : `ais`. `ABK`, `ACS`, `AIR`, `SSD` et `VSD` sont aussi activés p
 | `VDO` | AIS VHF data-link own-vessel report | ✓ | 3.01<br>(2002) | 4.30<br>(2023) |
 | `VSD` | AIS voyage static data | ✓ | 3.01<br>(2002) | 4.30<br>(2023) |
 | `ABK` | AIS addressed and binary broadcast acknowledgement | ✓ | 3.01<br>(2002) | 4.30<br>(2023) |
-| `ACA` | AIS channel assignment |   | 3.01<br>(2002) | 4.30<br>(2023) |
+| `ACA` | AIS channel assignment | ✓ | 3.01<br>(2002) | 4.30<br>(2023) |
 | `ACS` | AIS channel management information source | ✓ | 3.01<br>(2002) | 4.30<br>(2023) |
 | `AIR` | AIS interrogation request | ✓ | 3.01<br>(2002) | 4.30<br>(2023) |
 | `LR1` | AIS long-range reply sentence 1 |   | 3.01<br>(2002) | 4.30<br>(2023) |
@@ -257,8 +258,8 @@ Feature Cargo : `safety_alarms`.
 | `EVE` | General event message | ✓ | 3.01<br>(2002) | 4.30<br>(2023) |
 | `FIR` | Fire detection | ✓ | 3.01<br>(2002) | 4.30<br>(2023) |
 | `HBT` | Heartbeat supervision sentence | ✓ | 4.00<br>(2008) | 4.30<br>(2023) |
-| `AGL` | Alert group list |   | 4.30<br>(2023) | 4.30<br>(2023) |
-| `AKD` | Acknowledge detail alarm condition |   | 3.01<br>(2002) | 4.30<br>(2023) |
+| `AGL` | Alert group list | ✓ | 4.30<br>(2023) | 4.30<br>(2023) |
+| `AKD` | Acknowledge detail alarm condition | ✓ | 3.01<br>(2002) | 4.30<br>(2023) |
 | `MOB` | Man over board notification |   | 4.10<br>(2012) | 4.30<br>(2023) |
 | `NAK` | Negative acknowledgement | ✓ | 4.00<br>(2008) | 4.30<br>(2023) |
 | `NSR` | Navigation status report |   | 4.10<br>(2012) | 4.30<br>(2023) |

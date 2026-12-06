@@ -67,9 +67,9 @@
 //!
 //! ## Features
 //!
-//! - `nmea` (default): all 101 standard NMEA sentence types
+//! - `nmea` (default): all 105 standard NMEA sentence types
 //! - `nmea_proprietary` (default) — all 16 proprietary NMEA sentence types
-//! - `ais` (default) — decoding for all numeric AIS Types 1-27, encoder support for Types 1/2/3, 4, 5, 9, 11, 12, 14, 18, 19, 21, 24 and 27, plus ABK, ABM, ACS, AIR, BBM, SSD and VSD sentences
+//! - `ais` (default) — decoding for all numeric AIS Types 1-27, encoder support for Types 1/2/3, 4, 5, 9, 11, 12, 14, 18, 19, 21, 24 and 27, plus ABK, ABM, ACA, ACS, AIR, BBM, SSD and VSD sentences
 //! - Release 0.9.5 adds STN, XTR, ZDL, and ZFO: 101 NMEA formatters
 //!   (85 standard, 16 proprietary) and 1076 passing all-features tests,
 //!   including doctests
@@ -85,6 +85,8 @@
 //! - Release 0.9.9 adds ABK, ACS, AIR, and SSD through `nmea` and `ais`,
 //!   bringing coverage to 117 NMEA formatters (101 standard, 16 proprietary)
 //!   and 1290 passing all-features tests, including doctests
+//! - Unreleased adds ACA, AGL, AKD, and CUR, bringing coverage to 121 NMEA
+//!   formatters (105 standard, 16 proprietary).
 //! - `dbs`, `dbt`, `dpt`, … — individual sentence types
 
 mod compliance;
@@ -99,10 +101,13 @@ macro_rules! nmea_item {
             feature = "nmea",
             feature = "aam",
             feature = "abk",
+            feature = "aca",
             feature = "ack",
             feature = "acn",
             feature = "acs",
+            feature = "agl",
             feature = "air",
+            feature = "akd",
             feature = "ala",
             feature = "alc",
             feature = "alf",
@@ -115,6 +120,7 @@ macro_rules! nmea_item {
             feature = "bwc",
             feature = "bwr",
             feature = "bww",
+            feature = "cur",
             feature = "dbk",
             feature = "dbs",
             feature = "dbt",

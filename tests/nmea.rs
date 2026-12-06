@@ -2,14 +2,20 @@
 mod aam;
 #[path = "nmea/abk.rs"]
 mod abk;
+#[path = "nmea/aca.rs"]
+mod aca;
 #[path = "nmea/ack.rs"]
 mod ack;
 #[path = "nmea/acn.rs"]
 mod acn;
 #[path = "nmea/acs.rs"]
 mod acs;
+#[path = "nmea/agl.rs"]
+mod agl;
 #[path = "nmea/air.rs"]
 mod air;
+#[path = "nmea/akd.rs"]
+mod akd;
 #[path = "nmea/ala.rs"]
 mod ala;
 #[path = "nmea/alc.rs"]
@@ -34,6 +40,8 @@ mod bwc;
 mod bwr;
 #[path = "nmea/bww.rs"]
 mod bww;
+#[path = "nmea/cur.rs"]
+mod cur;
 #[path = "nmea/dbk.rs"]
 mod dbk;
 #[path = "nmea/dbs.rs"]

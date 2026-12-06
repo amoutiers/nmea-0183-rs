@@ -2,6 +2,9 @@ use crate::nmea::field::{FieldReader, FieldWriter, NmeaEncodable};
 
 /// ACA — AIS Regional Channel Assignment Message.
 ///
+/// Layout from IEC 61162-1:2024, §8.3.5.
+/// The sequence number associates an ACA with its following ACS, when present.
+///
 /// Wire: `sequence,NE lat,NS,NE lon,EW,SW lat,NS,SW lon,EW,transition zone,
 /// channel A,A bandwidth,channel B,B bandwidth,TX/RX mode,power,source,in use,time`
 #[derive(Debug, Clone, PartialEq, Default)]
@@ -76,9 +79,9 @@ impl NmeaEncodable for Aca {
         w.lon(self.sw_lon);
         w.char(self.sw_ew);
         w.u8(self.transition_zone_size);
-        w.u16(self.channel_a);
+        w.string(self.channel_a.map(|value| format!("{value:04}")).as_deref());
         w.u8(self.channel_a_bandwidth);
-        w.u16(self.channel_b);
+        w.string(self.channel_b.map(|value| format!("{value:04}")).as_deref());
         w.u8(self.channel_b_bandwidth);
         w.u8(self.tx_rx_mode);
         w.u8(self.power_level);
@@ -86,5 +89,76 @@ impl NmeaEncodable for Aca {
         w.u8(self.in_use_flag);
         w.string(self.in_use_change_time.as_deref());
         w.finish()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::parse_frame;
+
+    #[test]
+    fn aca_empty() {
+        assert_eq!(Aca::parse(&[]), Aca::default());
+        assert_eq!(Aca::parse(&[""; 19]), Aca::default());
+    }
+
+    #[test]
+    fn aca_encode_roundtrip() {
+        let original = Aca {
+            sequence: Some(3),
+            ne_lat: Some(5200.0),
+            ne_ns: Some('N'),
+            ne_lon: Some(200.0),
+            ne_ew: Some('W'),
+            sw_lat: Some(5000.0),
+            sw_ns: Some('N'),
+            sw_lon: Some(300.0),
+            sw_ew: Some('W'),
+            channel_a: Some(87),
+            channel_b: Some(88),
+            ..Aca::default()
+        };
+        let sentence = original.to_sentence("AI").expect("encode ACA");
+        let frame = parse_frame(&sentence).expect("re-parse ACA");
+        assert_eq!(frame.fields[10], "0087");
+        assert_eq!(frame.fields[12], "0088");
+        assert_eq!(Aca::parse(&frame.fields), original);
+    }
+
+    #[test]
+    fn aca_values_jrc_jhs_183() {
+        // Fixture published in JRC JHS-183 test report 75918046, p. 36:
+        // https://fcc.report/FCC-ID/CKEJHS-183/1846406.pdf
+        const FIXTURE: &str =
+            "$AIACA,8,5200.0,N,00200.0,W,5000.0,N,00300.0,W,1,2088,0,2060,0,0,1,B,1,103300.00*36";
+
+        let frame = parse_frame(FIXTURE).expect("valid JRC JHS-183 ACA frame");
+        let aca = Aca::parse(&frame.fields);
+
+        assert_eq!(aca.sequence, Some(8));
+        assert_eq!(aca.ne_lat, Some(5200.0));
+        assert_eq!(aca.ne_ns, Some('N'));
+        assert_eq!(aca.ne_lon, Some(200.0));
+        assert_eq!(aca.ne_ew, Some('W'));
+        assert_eq!(aca.sw_lat, Some(5000.0));
+        assert_eq!(aca.sw_ns, Some('N'));
+        assert_eq!(aca.sw_lon, Some(300.0));
+        assert_eq!(aca.sw_ew, Some('W'));
+        assert_eq!(aca.transition_zone_size, Some(1));
+        assert_eq!(aca.channel_a, Some(2088));
+        assert_eq!(aca.channel_a_bandwidth, Some(0));
+        assert_eq!(aca.channel_b, Some(2060));
+        assert_eq!(aca.channel_b_bandwidth, Some(0));
+        assert_eq!(aca.tx_rx_mode, Some(0));
+        assert_eq!(aca.power_level, Some(1));
+        assert_eq!(aca.information_source, Some('B'));
+        assert_eq!(aca.in_use_flag, Some(1));
+        assert_eq!(aca.in_use_change_time.as_deref(), Some("103300.00"));
+
+        let sentence = aca.to_sentence("AI").expect("encode ACA");
+        assert_eq!(sentence.trim(), FIXTURE);
+        let frame = parse_frame(sentence.trim()).expect("re-parse ACA");
+        assert_eq!(Aca::parse(&frame.fields), aca);
     }
 }
