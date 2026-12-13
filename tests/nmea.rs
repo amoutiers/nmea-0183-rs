@@ -48,6 +48,10 @@ mod dbk;
 mod dbs;
 #[path = "nmea/dbt.rs"]
 mod dbt;
+#[path = "nmea/dcn.rs"]
+mod dcn;
+#[path = "nmea/ddc.rs"]
+mod ddc;
 #[path = "nmea/dor.rs"]
 mod dor;
 #[path = "nmea/dpt.rs"]
@@ -62,6 +66,10 @@ mod dsi;
 mod dsr;
 #[path = "nmea/dtm.rs"]
 mod dtm;
+#[path = "nmea/epm.rs"]
+mod epm;
+#[path = "nmea/epv.rs"]
+mod epv;
 #[path = "nmea/eve.rs"]
 mod eve;
 #[path = "nmea/fir.rs"]

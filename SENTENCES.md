@@ -14,13 +14,13 @@ Chronologie NMEA secondaire : 2.00 (1992), 2.01 (1994), 2.10 (1995), 2.20 (1997)
 - [IEC 61162-1:2024](https://webstore.iec.ch/en/publication/72729) est l’édition IEC courante citée pour la couverture des formatters.
 - Le document de travail local `docs/nmea-missing-sentences-research.md`, lorsqu’il est présent, sert uniquement d’inventaire de recherche. Ce n’est pas une source normative.
 
-La validation stricte de la crate porte sur l’enveloppe commune. Elle ne certifie pas la sémantique propre à chaque formatter, les caractéristiques électriques ou le débit série, la cadence, les délais d’expiration, ni le réassemblage multipart des formatters non AIS tels que RTE, TXT, AGL, ALC, ALF, TUT et SMV. Les tag blocks relèvent de l’IEC 61162-450 et conservent leur validation existante.
+La validation stricte de la crate porte sur l’enveloppe commune. Elle ne certifie pas la sémantique propre à chaque formatter, les caractéristiques électriques ou le débit série, la cadence, les délais d’expiration, ni le réassemblage multipart des formatters non AIS tels que RTE, TXT, AGL, ALC, ALF, EPM, TUT et SMV. Les tag blocks relèvent de l’IEC 61162-450 et conservent leur validation existante.
 
 ## Current status
 
-- **98** des **133** formatters IEC 61162-1:2024 de cette matrice sont supportés.
-- **35** formatters IEC 61162-1:2024 restent à intégrer.
-- **11** formatters supplémentaires sont supportés hors de la liste IEC 2024.
+- **101** des **133** formatters IEC 61162-1:2024 de cette matrice sont supportés.
+- **32** formatters IEC 61162-1:2024 restent à intégrer.
+- **12** formatters supplémentaires sont supportés hors de la liste IEC 2024.
 - La version 0.9.3 comprenait 93 formatters NMEA, dont 77 standard et 16 propriétaires.
 - La version 0.9.4 ajoute DSI, DSR, HMR et HMS, soit 97 formatters NMEA, dont 81 standard et 16 propriétaires.
 - La version 0.9.5 ajoute STN, XTR, ZDL et ZFO, soit 101 formatters NMEA, dont 85 standard et 16 propriétaires.
@@ -29,13 +29,14 @@ La validation stricte de la crate porte sur l’enveloppe commune. Elle ne certi
 - La version 0.9.8 ajoute HTC, HTD, PRC et TRC, soit 113 formatters NMEA, dont 97 standard et 16 propriétaires.
 - La version 0.9.9 ajoute ABK, ACS, AIR et SSD et porte le total à 117 formatters NMEA, dont 101 standard et 16 propriétaires.
 - La version 0.9.10 ajoute ACA, AGL, AKD et CUR, soit 121 formatters NMEA, dont 105 standard et 16 propriétaires.
-- La suite all-features actuelle compte 1316 tests réussis, doctests inclus.
+- La version en cours de développement ajoute DCN, DDC, EPM et EPV, soit 125 formatters NMEA, dont 109 standard et 16 propriétaires.
+- La suite all-features actuelle compte 1343 tests réussis, doctests inclus.
 - Les features Cargo individuelles sont toutes représentées dans les tableaux ci-dessous.
 
 **Features Cargo**
 
 - `default` active `nmea`, `nmea_proprietary` et `ais`.
-- `nmea` regroupe les 105 formatters NMEA standard supportés.
+- `nmea` regroupe les 109 formatters NMEA standard supportés.
 - `nmea_proprietary` regroupe les 16 formatters propriétaires supportés.
 - `ais` active le décodage et l’encodage AIS, ainsi que `ABK`, `ABM`, `ACA`, `ACS`, `AIR`, `BBM`, `SSD` et `VSD`.
 
@@ -63,7 +64,7 @@ Feature Cargo : `position`.
 | `RMC` | Recommended minimum specific GNSS data | ✓ | 2.10<br>(1995) | 4.30<br>(2023) |
 | `POS` | Device position and ship dimensions report or configuration command |   | 4.00<br>(2008) | 4.30<br>(2023) |
 | `RMA` | Recommended minimum specific LORAN-C data | ✓ | 2.10<br>(1995) | 4.30<br>(2023) |
-| `DCN` | Decca position |   | 2.10<br>(1995) | 3.01<br>(2002) |
+| `DCN` | Decca position | ✓ | 2.10<br>(1995) | 3.01<br>(2002) |
 | `GLC` | Geographic position, LORAN-C |   | 2.10<br>(1995) | 3.01<br>(2002) |
 | `GMP` | GNSS map projection fix data | ✓ | 3.01<br>(2002) | 3.01<br>(2002) |
 | `GXA` | TRANSIT position |   | 2.10<br>(1995) | 2.10<br>(1995) |
@@ -143,15 +144,15 @@ Feature Cargo : `depth`.
 
 ### Steering
 
-La feature Cargo `steering` active `APB`, `HTC`, `HTD`, `PRC`, `ROR`, `RPM`, `RSA` et `TRC`. La feature `heading` active `TRD`.
+La feature Cargo `steering` active `APB`, `EPM`, `EPV`, `HTC`, `HTD`, `PRC`, `ROR`, `RPM`, `RSA` et `TRC`. La feature `heading` active `TRD`.
 
 | Formatter | Description | Support | Première version NMEA<br>(année) | Dernière version NMEA<br>(année) |
 | --- | --- | :---: | :---: | :---: |
 | `APB` | Heading/track controller (autopilot) sentence B | ✓ | 2.10<br>(1995) | 4.30<br>(2023) |
 | `RPM` | Revolutions | ✓ | 2.10<br>(1995) | 4.30<br>(2023) |
 | `RSA` | Rudder sensor angle | ✓ | 2.10<br>(1995) | 4.30<br>(2023) |
-| `EPM` | Command or report long equipment property value |   | 4.30<br>(2023) | 4.30<br>(2023) |
-| `EPV` | Command or report equipment property value |   | 4.10<br>(2012) | 4.30<br>(2023) |
+| `EPM` | Command or report long equipment property value | ✓ | 4.30<br>(2023) | 4.30<br>(2023) |
+| `EPV` | Command or report equipment property value | ✓ | 4.10<br>(2012) | 4.30<br>(2023) |
 | `ETL` | Engine telegraph operation status |   | 3.01<br>(2002) | 4.30<br>(2023) |
 | `HTC` | Heading/track control command | ✓ | 2.30<br>(1998) | 4.30<br>(2023) |
 | `HTD` | Heading/track control data | ✓ | 2.30<br>(1998) | 4.30<br>(2023) |
@@ -278,7 +279,7 @@ Feature Cargo : `vessel_systems`.
 
 | Formatter | Description | Support | Première version NMEA<br>(année) | Dernière version NMEA<br>(année) |
 | --- | --- | :---: | :---: | :---: |
-| `DDC` | Display dimming control |   | 3.01<br>(2002) | 4.30<br>(2023) |
+| `DDC` | Display dimming control | ✓ | 3.01<br>(2002) | 4.30<br>(2023) |
 | `GEN` | Generic binary information |   | 3.01<br>(2002) | 4.30<br>(2023) |
 | `HSS` | Hull stress surveillance systems |   | 3.01<br>(2002) | 4.30<br>(2023) |
 | `NLS` | Navigation light status |   | 4.30<br>(2023) | 4.30<br>(2023) |

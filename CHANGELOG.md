@@ -2,6 +2,17 @@
 
 All notable changes to nmea-0183-rs are documented here.
 
+## [Unreleased]
+
+### Added
+
+- DCN (Decca position) carries chain identifiers, lines of position and fix uncertainty.
+- DDC (Display dimming control) carries brightness, palette and preset settings, with support for the legacy four-field format.
+- EPM (Long equipment property value) carries property-value fragments with their sequence fields for assembly by callers.
+- EPV (Equipment property value) carries a configuration command or status report with its numeric property identifier.
+
+NMEA sentence coverage increases from 121 to 125 formatters.
+
 ## [0.9.10] - 2026-12-06
 
 ### Added

@@ -157,6 +157,7 @@ macro_rules! nmea_sentences {
 nmea_sentences![
     standard: [
         // Position
+        ["dcn", Dcn, "DCN"],
         ["dtm", Dtm, "DTM"],
         ["gmp", Gmp, "GMP"],
         ["rma", Rma, "RMA"],
@@ -216,6 +217,8 @@ nmea_sentences![
         ["zfo", Zfo, "ZFO"],
         ["ztg", Ztg, "ZTG"],
         // Steering and propulsion
+        ["epm", Epm, "EPM"],
+        ["epv", Epv, "EPV"],
         ["htc", Htc, "HTC"],
         ["htd", Htd, "HTD"],
         ["prc", Prc, "PRC"],
@@ -261,6 +264,7 @@ nmea_sentences![
         ["fir", Fir, "FIR"],
         ["nak", Nak, "NAK"],
         // Vessel systems
+        ["ddc", Ddc, "DDC"],
         ["stn", Stn, "STN"],
         // Communication
         ["dsc", Dsc, "DSC"],

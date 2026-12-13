@@ -22,8 +22,6 @@ The drafts below use the crate's lenient field parsing and encode individual sen
 
 | Formatter | Definition used | Checks to carry forward |
 | --- | --- | --- |
-| DCN | [IEC 2007][iec07] p. 37 | Check equipment-specific variants and empty fields against a Decca capture. The distance field is position uncertainty in nautical miles. |
-| EPM | [IEC 2024][iec24] §8.3.32 | Check property identifiers against the equipment standard. Exercise ordering, reassembly and wire escape decoding if adding message-level support. The tests include both fragments of the published command example. |
 | ETL | [IEC 2024][iec24] §8.3.34 | Verify the order and answer-back variants against a telegraph capture, including installations with several engines. |
 | GDC | [IEC 2024][iec24] §8.3.39 | Verify signal tables and time conversion by constellation. The NavIC epoch note in the consulted copy names GL, while the talker list names GI. The draft keeps the epoch as seconds without converting it. |
 | GXA | [NMEA historical formats][legacy] p. 5 | Confirm the satellite-number range and null-field behavior with a TRANSIT capture or an earlier edition. |

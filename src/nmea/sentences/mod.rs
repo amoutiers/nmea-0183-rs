@@ -50,6 +50,10 @@ mod dbk;
 mod dbs;
 #[cfg(feature = "dbt")]
 mod dbt;
+#[cfg(feature = "dcn")]
+mod dcn;
+#[cfg(feature = "ddc")]
+mod ddc;
 #[cfg(feature = "dor")]
 mod dor;
 #[cfg(feature = "dpt")]
@@ -64,6 +68,10 @@ mod dsi;
 mod dsr;
 #[cfg(feature = "dtm")]
 mod dtm;
+#[cfg(feature = "epm")]
+mod epm;
+#[cfg(feature = "epv")]
+mod epv;
 #[cfg(feature = "eve")]
 mod eve;
 #[cfg(feature = "fir")]
@@ -293,6 +301,10 @@ pub use dbk::*;
 pub use dbs::*;
 #[cfg(feature = "dbt")]
 pub use dbt::*;
+#[cfg(feature = "dcn")]
+pub use dcn::*;
+#[cfg(feature = "ddc")]
+pub use ddc::*;
 #[cfg(feature = "dor")]
 pub use dor::*;
 #[cfg(feature = "dpt")]
@@ -307,6 +319,10 @@ pub use dsi::*;
 pub use dsr::*;
 #[cfg(feature = "dtm")]
 pub use dtm::*;
+#[cfg(feature = "epm")]
+pub use epm::*;
+#[cfg(feature = "epv")]
+pub use epv::*;
 #[cfg(feature = "eve")]
 pub use eve::*;
 #[cfg(feature = "fir")]
