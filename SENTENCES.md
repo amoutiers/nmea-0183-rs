@@ -29,7 +29,7 @@ La validation stricte de la crate porte sur l’enveloppe commune. Elle ne certi
 - La version 0.9.8 ajoute HTC, HTD, PRC et TRC, soit 113 formatters NMEA, dont 97 standard et 16 propriétaires.
 - La version 0.9.9 ajoute ABK, ACS, AIR et SSD et porte le total à 117 formatters NMEA, dont 101 standard et 16 propriétaires.
 - La version 0.9.10 ajoute ACA, AGL, AKD et CUR, soit 121 formatters NMEA, dont 105 standard et 16 propriétaires.
-- La version en cours de développement ajoute DCN, DDC, EPM et EPV, soit 125 formatters NMEA, dont 109 standard et 16 propriétaires.
+- La version 0.9.11 ajoute DCN, DDC, EPM et EPV, soit 125 formatters NMEA, dont 109 standard et 16 propriétaires.
 - La suite all-features actuelle compte 1343 tests réussis, doctests inclus.
 - Les features Cargo individuelles sont toutes représentées dans les tableaux ci-dessous.
 

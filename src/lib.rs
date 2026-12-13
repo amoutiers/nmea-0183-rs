@@ -88,7 +88,7 @@
 //! - Release 0.9.10 adds ACA, AGL, AKD, and CUR, bringing coverage to 121 NMEA
 //!   formatters (105 standard, 16 proprietary) and 1316 passing all-features
 //!   tests, including doctests
-//! - Unreleased adds DCN, DDC, EPM, and EPV, bringing coverage to 125 NMEA
+//! - Release 0.9.11 adds DCN, DDC, EPM, and EPV, bringing coverage to 125 NMEA
 //!   formatters (109 standard, 16 proprietary) and 1343 passing all-features
 //!   tests, including doctests
 //! - `dbs`, `dbt`, `dpt`, … — individual sentence types

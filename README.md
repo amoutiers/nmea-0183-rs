@@ -8,7 +8,7 @@
 Bidirectional NMEA 0183 parser/encoder with AIS decoding and transponder-message encoding, written in Rust.
 
 This repository is a continuation of [nmea-kit](https://github.com/amoutiers/nmea-kit).
-Unreleased adds support for DCN, DDC, EPM, and EPV.
+Version 0.9.11 adds support for DCN, DDC, EPM, and EPV.
 Version 0.9.10 adds support for ACA, AGL, AKD, and CUR.
 Version 0.9.9 adds support for ABK, ACS, AIR, and SSD.
 Version 0.9.8 adds support for HTC, HTD, PRC, and TRC.
@@ -21,7 +21,7 @@ Historical `nmea-kit` releases remain available in the original repository.
 | | |
 | --- | --- |
 | **Crate** | `nmea-0183-rs` |
-| **Version** | 0.9.10 |
+| **Version** | 0.9.11 |
 | **MSRV** | 1.85.0 |
 | **Edition** | 2024 |
 | **Dependencies** | 0 |
@@ -349,7 +349,7 @@ features. Both `nmea` and `ais` enable all four.
 Version 0.9.10 adds ACA (`ais` and `nmea`), AGL and AKD (`safety_alarms`),
 and CUR (`environment`). Each also has an individual lowercase feature.
 
-Unreleased adds DCN (`position`), DDC (`vessel_systems`), and EPM and EPV
+Version 0.9.11 adds DCN (`position`), DDC (`vessel_systems`), and EPM and EPV
 (`steering`). Each also has an individual lowercase feature.
 
 The default feature set enables `nmea`, `nmea_proprietary`, and `ais`: 125
