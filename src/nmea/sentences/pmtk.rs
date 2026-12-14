@@ -25,15 +25,25 @@ impl Pmtk {
     }
 }
 
+impl Pmtk {
+    fn write_fields(&self, w: &mut FieldWriter) {
+        w.u32(self.cmd);
+        w.u8(self.flag);
+    }
+}
+
 impl NmeaEncodable for Pmtk {
     const SENTENCE_TYPE: &str = "PMTK001";
     const PROPRIETARY: bool = true;
 
     fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
         let mut w = FieldWriter::new();
-        w.u32(self.cmd);
-        w.u8(self.flag);
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

@@ -67,11 +67,8 @@ impl Hmr {
     }
 }
 
-impl NmeaEncodable for Hmr {
-    const SENTENCE_TYPE: &str = "HMR";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Hmr {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.string(self.sensor_1_id.as_deref());
         w.string(self.sensor_2_id.as_deref());
         w.f32(self.difference_limit);
@@ -89,7 +86,20 @@ impl NmeaEncodable for Hmr {
         w.char(self.sensor_2_deviation_ew);
         w.f32(self.variation);
         w.char(self.variation_ew);
+    }
+}
+
+impl NmeaEncodable for Hmr {
+    const SENTENCE_TYPE: &str = "HMR";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

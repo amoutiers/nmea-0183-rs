@@ -40,18 +40,28 @@ impl Ttd {
     }
 }
 
+impl Ttd {
+    fn write_fields(&self, w: &mut FieldWriter) {
+        w.string(self.num_frags.as_deref());
+        w.string(self.frag_num.as_deref());
+        w.u8(self.msg_id);
+        w.string(self.payload.as_deref());
+        w.u8(self.fill_bits);
+    }
+}
+
 impl NmeaEncodable for Ttd {
     const PREFIX: char = '!';
     const SENTENCE_TYPE: &str = "TTD";
 
     fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
         let mut w = FieldWriter::new();
-        w.string(self.num_frags.as_deref());
-        w.string(self.frag_num.as_deref());
-        w.u8(self.msg_id);
-        w.string(self.payload.as_deref());
-        w.u8(self.fill_bits);
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

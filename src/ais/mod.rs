@@ -47,7 +47,7 @@ pub use messages::*;
 pub use error::AisDecodeError;
 
 #[cfg(feature = "ais")]
-use armor::decode_armor;
+use armor::{BitSource, decode_armor_packed};
 #[cfg(feature = "ais")]
 use fragments::FragmentCollector;
 
@@ -178,23 +178,24 @@ impl AisParser {
         } else {
             &mut self.vdo_collector
         };
-        let Some(payload) = collector.process(&frame.fields)? else {
+        let Some(payload) = collector.process_cow(&frame.fields)? else {
             return Ok(AisDecodeOutcome::Pending);
         };
 
-        // Decode armor
-        let bits = decode_armor(&payload.payload, payload.fill_bits)
+        // Decode armor directly into stack-allocated packed bits
+        let bits = decode_armor_packed(&payload.payload, payload.fill_bits)
             .ok_or(AisDecodeError::InvalidArmor)?;
 
         // Extract message type (first 6 bits)
-        let msg_type = armor::extract_u32(&bits, 0, 6)
+        let msg_type = bits
+            .u32(0, 6)
             .ok_or(AisDecodeError::InvalidMessage { msg_type: None })? as u8;
 
         // Dispatch to message decoder
         match msg_type {
-            1..=3 => PositionReport::decode_class_a(&bits).map(AisMessage::Position),
+            1..=3 => PositionReport::decode_class_a_bits(&bits).map(AisMessage::Position),
             4 => BaseStationReport::decode(&bits).map(AisMessage::BaseStation),
-            5 => StaticVoyageData::decode(&bits).map(AisMessage::StaticVoyage),
+            5 => StaticVoyageData::decode_bits(&bits).map(AisMessage::StaticVoyage),
             6 => BinaryAddressed::decode(&bits).map(AisMessage::BinaryAddressed),
             7 | 13 => BinaryAck::decode(&bits).map(AisMessage::BinaryAck),
             8 => BinaryBroadcast::decode(&bits).map(AisMessage::BinaryBroadcast),
@@ -206,13 +207,13 @@ impl AisParser {
             15 => Interrogation::decode(&bits).map(AisMessage::Interrogation),
             16 => AssignmentModeCommand::decode(&bits).map(AisMessage::AssignmentMode),
             17 => DgnssBroadcast::decode(&bits).map(AisMessage::DgnssBroadcast),
-            18 => PositionReport::decode_class_b(&bits).map(AisMessage::Position),
-            19 => PositionReport::decode_class_b_extended(&bits).map(AisMessage::Position),
+            18 => PositionReport::decode_class_b_bits(&bits).map(AisMessage::Position),
+            19 => PositionReport::decode_class_b_extended_bits(&bits).map(AisMessage::Position),
             21 => AidToNavigation::decode(&bits).map(AisMessage::AidToNavigation),
             20 => DataLinkManagement::decode(&bits).map(AisMessage::DataLinkManagement),
             22 => ChannelManagement::decode(&bits).map(AisMessage::ChannelManagement),
             23 => GroupAssignment::decode(&bits).map(AisMessage::GroupAssignment),
-            24 => StaticDataReport::decode(&bits).map(AisMessage::StaticReport),
+            24 => StaticDataReport::decode_bits(&bits).map(AisMessage::StaticReport),
             25 => BinarySingleSlot::decode(&bits).map(AisMessage::BinarySingleSlot),
             26 => BinaryMultiSlot::decode(&bits).map(AisMessage::BinaryMultiSlot),
             27 => LongRangePosition::decode(&bits).map(AisMessage::LongRangePosition),

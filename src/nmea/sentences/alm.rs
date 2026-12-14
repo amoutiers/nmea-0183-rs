@@ -49,11 +49,8 @@ impl Alm {
     }
 }
 
-impl NmeaEncodable for Alm {
-    const SENTENCE_TYPE: &str = "ALM";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Alm {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.u8(self.total_messages);
         w.u8(self.message_number);
         w.u8(self.prn);
@@ -69,7 +66,20 @@ impl NmeaEncodable for Alm {
         w.string(self.mean_anomaly.as_deref());
         w.string(self.clock_parameter_af0.as_deref());
         w.string(self.clock_parameter_af1.as_deref());
+    }
+}
+
+impl NmeaEncodable for Alm {
+    const SENTENCE_TYPE: &str = "ALM";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

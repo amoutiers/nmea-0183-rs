@@ -29,16 +29,26 @@ impl Rsa {
     }
 }
 
+impl Rsa {
+    fn write_fields(&self, w: &mut FieldWriter) {
+        w.f32(self.starboard_angle);
+        w.char(self.starboard_status);
+        w.f32(self.port_angle);
+        w.char(self.port_status);
+    }
+}
+
 impl NmeaEncodable for Rsa {
     const SENTENCE_TYPE: &str = "RSA";
 
     fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
         let mut w = FieldWriter::new();
-        w.f32(self.starboard_angle);
-        w.char(self.starboard_status);
-        w.f32(self.port_angle);
-        w.char(self.port_status);
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

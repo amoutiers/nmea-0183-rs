@@ -63,11 +63,8 @@ impl Alc {
     }
 }
 
-impl NmeaEncodable for Alc {
-    const SENTENCE_TYPE: &str = "ALC";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Alc {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.u8(self.num_frags);
         w.u8(self.frag_num);
         w.u8(self.msg_id);
@@ -78,7 +75,20 @@ impl NmeaEncodable for Alc {
             w.u8(entry.instance);
             w.u8(entry.revision);
         }
+    }
+}
+
+impl NmeaEncodable for Alc {
+    const SENTENCE_TYPE: &str = "ALC";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

@@ -55,11 +55,8 @@ impl Dor {
     }
 }
 
-impl NmeaEncodable for Dor {
-    const SENTENCE_TYPE: &str = "DOR";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Dor {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.char(self.door_type);
         w.string(self.time.as_deref());
         w.string(self.system.as_deref());
@@ -69,7 +66,20 @@ impl NmeaEncodable for Dor {
         w.char(self.door_status);
         w.char(self.switch_setting);
         w.string(self.message.as_deref());
+    }
+}
+
+impl NmeaEncodable for Dor {
+    const SENTENCE_TYPE: &str = "DOR";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

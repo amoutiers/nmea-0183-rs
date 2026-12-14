@@ -44,11 +44,8 @@ impl Vsd {
     }
 }
 
-impl NmeaEncodable for Vsd {
-    const SENTENCE_TYPE: &str = "VSD";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Vsd {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.u8(self.type_of_ship);
         w.f32(self.draught);
         w.u16(self.persons);
@@ -58,7 +55,20 @@ impl NmeaEncodable for Vsd {
         w.u8(self.arrival_month);
         w.u8(self.nav_status);
         w.u8(self.regional);
+    }
+}
+
+impl NmeaEncodable for Vsd {
+    const SENTENCE_TYPE: &str = "VSD";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

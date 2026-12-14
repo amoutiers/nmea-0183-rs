@@ -23,15 +23,25 @@ impl Nak {
     }
 }
 
-impl NmeaEncodable for Nak {
-    const SENTENCE_TYPE: &'static str = "NAK";
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Nak {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.string(self.talker_id.as_deref());
         w.string(self.formatter.as_deref());
         w.string(self.identifier.as_deref());
         w.string(self.reason.as_deref());
         w.string(self.text.as_deref());
+    }
+}
+
+impl NmeaEncodable for Nak {
+    const SENTENCE_TYPE: &'static str = "NAK";
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }

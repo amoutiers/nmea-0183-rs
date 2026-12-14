@@ -53,11 +53,8 @@ impl Gmp {
     }
 }
 
-impl NmeaEncodable for Gmp {
-    const SENTENCE_TYPE: &str = "GMP";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Gmp {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.string(self.time.as_deref());
         w.string(self.map_projection.as_deref());
         w.string(self.map_zone.as_deref());
@@ -70,7 +67,20 @@ impl NmeaEncodable for Gmp {
         w.f32(self.geoid_sep);
         w.f32(self.dgps_age);
         w.string(self.dgps_station.as_deref());
+    }
+}
+
+impl NmeaEncodable for Gmp {
+    const SENTENCE_TYPE: &str = "GMP";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

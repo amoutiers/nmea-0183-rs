@@ -35,16 +35,26 @@ impl Txt {
     }
 }
 
+impl Txt {
+    fn write_fields(&self, w: &mut FieldWriter) {
+        w.u8(self.num_msg);
+        w.u8(self.msg_num);
+        w.u8(self.msg_type);
+        w.string(self.text.as_deref());
+    }
+}
+
 impl NmeaEncodable for Txt {
     const SENTENCE_TYPE: &str = "TXT";
 
     fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
         let mut w = FieldWriter::new();
-        w.u8(self.num_msg);
-        w.u8(self.msg_num);
-        w.u8(self.msg_type);
-        w.string(self.text.as_deref());
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

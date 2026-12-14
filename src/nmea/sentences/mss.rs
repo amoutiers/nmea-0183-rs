@@ -30,16 +30,26 @@ impl Mss {
     }
 }
 
-impl NmeaEncodable for Mss {
-    const SENTENCE_TYPE: &str = "MSS";
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Mss {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.f32(self.strength);
         w.f32(self.snr);
         w.f32(self.frequency);
         w.u16(self.beacon_bps);
         w.char(self.channel);
+    }
+}
+
+impl NmeaEncodable for Mss {
+    const SENTENCE_TYPE: &str = "MSS";
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

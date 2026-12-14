@@ -26,16 +26,26 @@ impl Wcv {
     }
 }
 
+impl Wcv {
+    fn write_fields(&self, w: &mut FieldWriter) {
+        w.f32(self.vel);
+        w.fixed('N');
+        w.string(self.wpt.as_deref());
+        w.char(self.mode);
+    }
+}
+
 impl NmeaEncodable for Wcv {
     const SENTENCE_TYPE: &str = "WCV";
 
     fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
         let mut w = FieldWriter::new();
-        w.f32(self.vel);
-        w.fixed('N');
-        w.string(self.wpt.as_deref());
-        w.char(self.mode);
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

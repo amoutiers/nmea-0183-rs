@@ -35,18 +35,28 @@ impl Trd {
     }
 }
 
-impl NmeaEncodable for Trd {
-    const SENTENCE_TYPE: &str = "TRD";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Trd {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.string(self.thruster_number.as_deref());
         w.f32(self.rpm_response);
         w.char(self.rpm_mode);
         w.f32(self.pitch_response);
         w.char(self.pitch_mode);
         w.f32(self.azimuth_response);
+    }
+}
+
+impl NmeaEncodable for Trd {
+    const SENTENCE_TYPE: &str = "TRD";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

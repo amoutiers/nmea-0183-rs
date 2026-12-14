@@ -37,11 +37,8 @@ impl Rte {
     }
 }
 
-impl NmeaEncodable for Rte {
-    const SENTENCE_TYPE: &str = "RTE";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Rte {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.u8(self.num_sentences);
         w.u8(self.sentence_num);
         w.char(self.mode);
@@ -49,7 +46,20 @@ impl NmeaEncodable for Rte {
         for ident in &self.idents {
             w.string(Some(ident.as_str()));
         }
+    }
+}
+
+impl NmeaEncodable for Rte {
+    const SENTENCE_TYPE: &str = "RTE";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

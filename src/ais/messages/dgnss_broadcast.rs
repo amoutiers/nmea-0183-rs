@@ -1,6 +1,6 @@
 //! AIS Type 17 — DGNSS broadcast binary message.
 
-use crate::ais::armor::{extract_i32, extract_u32};
+use crate::ais::armor::BitSource;
 
 /// AIS Type 17 DGNSS correction broadcast.
 #[derive(Debug, Clone, PartialEq)]
@@ -16,18 +16,18 @@ pub struct DgnssBroadcast {
 }
 
 impl DgnssBroadcast {
-    pub(crate) fn decode(bits: &[u8]) -> Option<Self> {
-        if bits.len() < 80 {
+    pub(crate) fn decode<B: BitSource + ?Sized>(bits: &B) -> Option<Self> {
+        if bits.bit_len() < 80 {
             return None;
         }
-        let longitude_raw = extract_i32(bits, 40, 18)?;
-        let latitude_raw = extract_i32(bits, 58, 17)?;
+        let longitude_raw = bits.i32(40, 18)?;
+        let latitude_raw = bits.i32(58, 17)?;
         Some(Self {
-            repeat_indicator: extract_u32(bits, 6, 2)? as u8,
-            mmsi: extract_u32(bits, 8, 30)?,
+            repeat_indicator: bits.u32(6, 2)? as u8,
+            mmsi: bits.u32(8, 30)?,
             longitude: decode_longitude(longitude_raw),
             latitude: decode_latitude(latitude_raw),
-            data: bits[80..].to_vec(),
+            data: bits.to_bit_vec(80, bits.bit_len()),
         })
     }
 }

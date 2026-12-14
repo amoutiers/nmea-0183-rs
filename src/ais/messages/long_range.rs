@@ -4,7 +4,7 @@
 //! vessels with long-range AIS. Position precision is 1/10 minute (vs 1/10000' for Type 1),
 //! suited for the reduced bandwidth of satellite uplinks.
 
-use crate::ais::armor::{extract_i32, extract_u32};
+use crate::ais::armor::BitSource;
 
 use super::common::NavigationStatus;
 
@@ -46,21 +46,21 @@ pub struct LongRangePosition {
 
 impl LongRangePosition {
     /// Decode a Type 27 Long Range Position Report from AIS bits.
-    pub(crate) fn decode(bits: &[u8]) -> Option<Self> {
-        if bits.len() < 96 {
+    pub(crate) fn decode<B: BitSource + ?Sized>(bits: &B) -> Option<Self> {
+        if bits.bit_len() < 96 {
             return None;
         }
 
-        let repeat_indicator = extract_u32(bits, 6, 2)? as u8;
-        let mmsi = extract_u32(bits, 8, 30)?;
-        let accuracy = extract_u32(bits, 38, 1)? == 1;
-        let raim = extract_u32(bits, 39, 1)? == 1;
-        let nav_raw = extract_u32(bits, 40, 4)? as u8;
-        let lon_raw = extract_i32(bits, 44, 18)?;
-        let lat_raw = extract_i32(bits, 62, 17)?;
-        let sog_raw = extract_u32(bits, 79, 6)? as u8;
-        let cog_raw = extract_u32(bits, 85, 9)? as u16;
-        let gnss = extract_u32(bits, 94, 1)? == 1;
+        let repeat_indicator = bits.u32(6, 2)? as u8;
+        let mmsi = bits.u32(8, 30)?;
+        let accuracy = bits.u32(38, 1)? == 1;
+        let raim = bits.u32(39, 1)? == 1;
+        let nav_raw = bits.u32(40, 4)? as u8;
+        let lon_raw = bits.i32(44, 18)?;
+        let lat_raw = bits.i32(62, 17)?;
+        let sog_raw = bits.u32(79, 6)? as u8;
+        let cog_raw = bits.u32(85, 9)? as u16;
+        let gnss = bits.u32(94, 1)? == 1;
 
         // Type 27 stores position in 1/10 minute (1/600 degree).
         let longitude = {

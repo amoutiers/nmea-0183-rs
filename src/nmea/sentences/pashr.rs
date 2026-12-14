@@ -61,12 +61,8 @@ impl Pashr {
     }
 }
 
-impl NmeaEncodable for Pashr {
-    const SENTENCE_TYPE: &str = "PASHR";
-    const PROPRIETARY: bool = true;
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Pashr {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.string(self.time.as_deref());
         w.f32(self.heading);
         w.fixed('T');
@@ -78,7 +74,21 @@ impl NmeaEncodable for Pashr {
         w.f32(self.heading_accuracy);
         w.u8(self.gnss_quality);
         w.u8(self.imu_alignment);
+    }
+}
+
+impl NmeaEncodable for Pashr {
+    const SENTENCE_TYPE: &str = "PASHR";
+    const PROPRIETARY: bool = true;
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

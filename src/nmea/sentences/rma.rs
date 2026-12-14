@@ -50,11 +50,8 @@ impl Rma {
     }
 }
 
-impl NmeaEncodable for Rma {
-    const SENTENCE_TYPE: &str = "RMA";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Rma {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.char(self.status);
         w.lat(self.lat);
         w.char(self.ns);
@@ -66,7 +63,20 @@ impl NmeaEncodable for Rma {
         w.f32(self.cog);
         w.f32(self.mag_var);
         w.char(self.mag_var_ew);
+    }
+}
+
+impl NmeaEncodable for Rma {
+    const SENTENCE_TYPE: &str = "RMA";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

@@ -63,11 +63,8 @@ impl Dsc {
     }
 }
 
-impl NmeaEncodable for Dsc {
-    const SENTENCE_TYPE: &str = "DSC";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Dsc {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.string(self.format_specifier.as_deref());
         w.string(self.address.as_deref());
         w.string(self.category.as_deref());
@@ -79,7 +76,20 @@ impl NmeaEncodable for Dsc {
         w.string(self.distress_cause.as_deref());
         w.char(self.ack);
         w.char(self.expansion);
+    }
+}
+
+impl NmeaEncodable for Dsc {
+    const SENTENCE_TYPE: &str = "DSC";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

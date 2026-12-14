@@ -23,14 +23,24 @@ impl Rot {
     }
 }
 
+impl Rot {
+    fn write_fields(&self, w: &mut FieldWriter) {
+        w.f32(self.rate_of_turn);
+        w.char(self.valid);
+    }
+}
+
 impl NmeaEncodable for Rot {
     const SENTENCE_TYPE: &str = "ROT";
 
     fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
         let mut w = FieldWriter::new();
-        w.f32(self.rate_of_turn);
-        w.char(self.valid);
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

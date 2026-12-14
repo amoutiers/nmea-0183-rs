@@ -4,7 +4,16 @@
 //! The reassembler collects fragments by message ID (0-9) and returns
 //! the complete payload when the last fragment arrives.
 
+use std::borrow::Cow;
+
 use super::AisDecodeError;
+
+/// Internal zero-clone payload for single-fragment AIS messages.
+pub(crate) struct CowAisPayload<'a> {
+    pub payload: Cow<'a, str>,
+    pub fill_bits: u8,
+    pub channel: char,
+}
 
 /// Assembled AIS payload ready for decoding.
 #[derive(Debug, Clone)]
@@ -41,6 +50,19 @@ const MAX_PAYLOAD_SIZE: usize = 256;
 /// but ITU-R M.1371-5 limits transmissions to 5 TDMA slots. 5 fragments is
 /// sufficient for the 1152-bit maximum.
 const MAX_FRAGMENTS: u8 = 5;
+
+/// Parse a single ASCII digit (`"0"`..=`"9"`).
+#[inline]
+fn parse_single_digit(s: &str) -> Option<u8> {
+    let [b] = *s.as_bytes() else {
+        return None;
+    };
+    if b.is_ascii_digit() {
+        Some(b - b'0')
+    } else {
+        None
+    }
+}
 
 /// Map a valid AIS channel field to a slot row (A/1 → 0, B/2 → 1).
 fn channel_index(channel: &str) -> Option<usize> {
@@ -86,20 +108,29 @@ impl FragmentCollector {
     /// retained. Field validation errors and oversized first fragments leave
     /// assemblies unchanged.
     pub fn process(&mut self, fields: &[&str]) -> Result<Option<AisPayload>, AisDecodeError> {
+        Ok(self.process_cow(fields)?.map(|p| AisPayload {
+            payload: p.payload.into_owned(),
+            fill_bits: p.fill_bits,
+            channel: p.channel,
+        }))
+    }
+
+    /// Process one AIS NMEA frame's fields without cloning single-fragment payloads.
+    pub(crate) fn process_cow<'a>(
+        &mut self,
+        fields: &[&'a str],
+    ) -> Result<Option<CowAisPayload<'a>>, AisDecodeError> {
         if fields.len() < 6 {
             return Err(AisDecodeError::MissingFragmentFields {
                 actual: fields.len(),
             });
         }
 
-        let total: u8 = fields[0]
-            .parse()
-            .map_err(|_| AisDecodeError::InvalidFragmentField {
-                field: "total_fragments",
-            })?;
-        let frag_num: u8 = fields[1]
-            .parse()
-            .map_err(|_| AisDecodeError::InvalidFragmentField {
+        let total = parse_single_digit(fields[0]).ok_or(AisDecodeError::InvalidFragmentField {
+            field: "total_fragments",
+        })?;
+        let frag_num =
+            parse_single_digit(fields[1]).ok_or(AisDecodeError::InvalidFragmentField {
                 field: "fragment_number",
             })?;
         let msg_id_str = fields[2];
@@ -108,9 +139,7 @@ impl FragmentCollector {
             .ok_or(AisDecodeError::InvalidFragmentField { field: "channel" })?;
         let channel = if channel_index == 0 { 'A' } else { 'B' };
         let payload = fields[4];
-        let fill_bits: u8 = fields[5]
-            .parse()
-            .ok()
+        let fill_bits = parse_single_digit(fields[5])
             .filter(|&n| n <= 5)
             .ok_or(AisDecodeError::InvalidFragmentField { field: "fill_bits" })?;
 
@@ -125,7 +154,7 @@ impl FragmentCollector {
             });
         }
 
-        // Single-fragment message — return immediately
+        // Single-fragment message — return immediately without allocating
         if total == 1 {
             if payload.len() > MAX_PAYLOAD_SIZE {
                 return Err(AisDecodeError::PayloadTooLong {
@@ -133,25 +162,19 @@ impl FragmentCollector {
                     maximum: MAX_PAYLOAD_SIZE,
                 });
             }
-            return Ok(Some(AisPayload {
-                payload: payload.to_string(),
+            return Ok(Some(CowAisPayload {
+                payload: Cow::Borrowed(payload),
                 fill_bits,
                 channel,
             }));
         }
 
-        // Multi-fragment — need a message ID
-        let msg_id: usize =
-            msg_id_str
-                .parse()
-                .map_err(|_| AisDecodeError::InvalidFragmentField {
-                    field: "message_id",
-                })?;
-        if msg_id > 9 {
-            return Err(AisDecodeError::InvalidFragmentField {
+        // Multi-fragment — need a message ID (0..=9)
+        let msg_id = usize::from(parse_single_digit(msg_id_str).ok_or(
+            AisDecodeError::InvalidFragmentField {
                 field: "message_id",
-            });
-        }
+            },
+        )?);
         let ch = channel_index;
 
         if frag_num == 1 {
@@ -162,10 +185,16 @@ impl FragmentCollector {
                     maximum: MAX_PAYLOAD_SIZE,
                 });
             }
+            let cap = payload
+                .len()
+                .saturating_mul(usize::from(total))
+                .min(MAX_PAYLOAD_SIZE);
+            let mut buf = String::with_capacity(cap);
+            buf.push_str(payload);
             self.slots[ch][msg_id] = Some(FragmentSlot {
                 total,
                 received: 1,
-                payload: payload.to_string(),
+                payload: buf,
             });
             Ok(None)
         } else {
@@ -200,8 +229,8 @@ impl FragmentCollector {
                 let completed = self.slots[ch][msg_id]
                     .take()
                     .ok_or(AisDecodeError::UnexpectedFragment)?;
-                Ok(Some(AisPayload {
-                    payload: completed.payload,
+                Ok(Some(CowAisPayload {
+                    payload: Cow::Owned(completed.payload),
                     fill_bits,
                     channel,
                 }))

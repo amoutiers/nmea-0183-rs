@@ -42,11 +42,8 @@ impl Epm {
     }
 }
 
-impl NmeaEncodable for Epm {
-    const SENTENCE_TYPE: &str = "EPM";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Epm {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.string(
             self.total_sentences
                 .map(|value| format!("{value:02}"))
@@ -67,7 +64,20 @@ impl NmeaEncodable for Epm {
         w.string(self.equipment_id.as_deref());
         w.u32(self.property_id);
         w.string(self.value_fragment.as_deref());
+    }
+}
+
+impl NmeaEncodable for Epm {
+    const SENTENCE_TYPE: &str = "EPM";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

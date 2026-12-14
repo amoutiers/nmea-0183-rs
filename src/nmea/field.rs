@@ -3,7 +3,10 @@
 //! [`FieldReader`] reads fields sequentially from a parsed frame.
 //! [`FieldWriter`] builds fields sequentially for encoding.
 
+use core::fmt::Write as _;
+
 use crate::EncodeError;
+use crate::frame::{push_hex_upper, validate_encode_address, xor_checksum};
 
 /// Sequential field reader for NMEA sentence parsing.
 ///
@@ -150,12 +153,51 @@ impl<'a> FieldReader<'a> {
     }
 }
 
+/// Tiny stack-allocated ASCII formatting buffer used for zero-allocation coordinate formatting.
+struct StackBuf {
+    buf: [u8; 48],
+    len: usize,
+}
+
+impl StackBuf {
+    fn new() -> Self {
+        Self {
+            buf: [0; 48],
+            len: 0,
+        }
+    }
+
+    fn as_str(&self) -> &str {
+        core::str::from_utf8(&self.buf[..self.len]).unwrap_or("")
+    }
+}
+
+impl core::fmt::Write for StackBuf {
+    fn write_str(&mut self, s: &str) -> core::fmt::Result {
+        let bytes = s.as_bytes();
+        let end = self.len.saturating_add(bytes.len());
+        if end > self.buf.len() {
+            return Err(core::fmt::Error);
+        }
+        self.buf[self.len..end].copy_from_slice(bytes);
+        self.len = end;
+        Ok(())
+    }
+}
+
+enum FieldSink {
+    Vec(Vec<String>),
+    Wire(String),
+}
+
 /// Sequential field writer for NMEA sentence encoding.
 ///
-/// Builds a `Vec<String>` of field values in wire order.
+/// Builds either a `Vec<String>` of field values (for [`NmeaEncodable::encode`])
+/// or writes directly into a single wire-format `String` buffer (for [`encode_wire`]).
 pub(crate) struct FieldWriter {
-    fields: Vec<String>,
+    sink: FieldSink,
     error: Option<EncodeError>,
+    wire_char_error: Option<EncodeError>,
 }
 
 #[cfg_attr(
@@ -168,8 +210,40 @@ pub(crate) struct FieldWriter {
 impl FieldWriter {
     pub(crate) fn new() -> Self {
         Self {
-            fields: Vec::new(),
+            sink: FieldSink::Vec(Vec::new()),
             error: None,
+            wire_char_error: None,
+        }
+    }
+
+    fn for_wire(prefix: char, talker: &str, sentence_type: &str) -> Self {
+        let mut buf = String::with_capacity(82);
+        buf.push(prefix);
+        buf.push_str(talker);
+        buf.push_str(sentence_type);
+        Self {
+            sink: FieldSink::Wire(buf),
+            error: None,
+            wire_char_error: None,
+        }
+    }
+
+    #[inline]
+    fn push_empty(&mut self) {
+        match &mut self.sink {
+            FieldSink::Vec(fields) => fields.push(String::new()),
+            FieldSink::Wire(buf) => buf.push(','),
+        }
+    }
+
+    #[inline]
+    fn push_display<T: core::fmt::Display>(&mut self, value: T) {
+        match &mut self.sink {
+            FieldSink::Vec(fields) => fields.push(value.to_string()),
+            FieldSink::Wire(buf) => {
+                buf.push(',');
+                let _ = write!(buf, "{value}");
+            }
         }
     }
 
@@ -178,71 +252,83 @@ impl FieldWriter {
     pub(crate) fn f32(&mut self, value: Option<f32>) {
         if value.is_some_and(|v| !v.is_finite()) {
             self.error.get_or_insert(EncodeError::NonFiniteNumber);
-            self.fields.push(String::new());
+            self.push_empty();
             return;
         }
-        self.fields.push(match value {
-            Some(v) => format!("{}", if v == 0.0 { 0.0 } else { v }),
-            None => String::new(),
-        });
+        match value {
+            Some(v) => self.push_display(if v == 0.0 { 0.0 } else { v }),
+            None => self.push_empty(),
+        }
     }
 
     /// Write an optional u8. `None` → empty field.
     pub(crate) fn u8(&mut self, value: Option<u8>) {
-        self.fields.push(match value {
-            Some(v) => v.to_string(),
-            None => String::new(),
-        });
+        match value {
+            Some(v) => self.push_display(v),
+            None => self.push_empty(),
+        }
     }
 
     /// Write an optional i8. `None` → empty field.
     pub(crate) fn i8(&mut self, value: Option<i8>) {
-        self.fields.push(match value {
-            Some(v) => v.to_string(),
-            None => String::new(),
-        });
+        match value {
+            Some(v) => self.push_display(v),
+            None => self.push_empty(),
+        }
     }
 
     /// Write an optional u32. `None` → empty field.
     pub(crate) fn u32(&mut self, value: Option<u32>) {
-        self.fields.push(match value {
-            Some(v) => v.to_string(),
-            None => String::new(),
-        });
+        match value {
+            Some(v) => self.push_display(v),
+            None => self.push_empty(),
+        }
     }
 
     /// Write an optional u16. `None` → empty field.
     pub(crate) fn u16(&mut self, value: Option<u16>) {
-        self.fields.push(match value {
-            Some(v) => v.to_string(),
-            None => String::new(),
-        });
+        match value {
+            Some(v) => self.push_display(v),
+            None => self.push_empty(),
+        }
     }
 
     /// Write an optional i16. `None` → empty field.
     #[expect(dead_code, reason = "reserved for future sentence types")]
     pub(crate) fn i16(&mut self, value: Option<i16>) {
-        self.fields.push(match value {
-            Some(v) => v.to_string(),
-            None => String::new(),
-        });
+        match value {
+            Some(v) => self.push_display(v),
+            None => self.push_empty(),
+        }
     }
 
     /// Write an optional i32. `None` → empty field.
     #[expect(dead_code, reason = "reserved for future sentence types")]
     pub(crate) fn i32(&mut self, value: Option<i32>) {
-        self.fields.push(match value {
-            Some(v) => v.to_string(),
-            None => String::new(),
-        });
+        match value {
+            Some(v) => self.push_display(v),
+            None => self.push_empty(),
+        }
     }
 
     /// Write an optional char. `None` → empty field.
     pub(crate) fn char(&mut self, value: Option<char>) {
-        self.fields.push(match value {
-            Some(c) => c.to_string(),
-            None => String::new(),
-        });
+        match value {
+            Some(c) => match &mut self.sink {
+                FieldSink::Vec(fields) => fields.push(c.to_string()),
+                FieldSink::Wire(buf) => {
+                    if !c.is_ascii() || matches!(c, ',' | '*' | '\r' | '\n') {
+                        self.wire_char_error
+                            .get_or_insert(EncodeError::InvalidFieldCharacter(c));
+                        buf.push(',');
+                    } else {
+                        buf.push(',');
+                        buf.push(c);
+                    }
+                }
+            },
+            None => self.push_empty(),
+        }
     }
 
     /// Write an optional latitude in NMEA `DDMM.MMMM` form (integer part zero-padded
@@ -269,25 +355,49 @@ impl FieldWriter {
                 if self.error.is_none() {
                     self.error = Some(EncodeError::InvalidCoordinate);
                 }
-                self.fields.push(String::new());
+                self.push_empty();
                 return;
             }
             None => {
-                self.fields.push(String::new());
+                self.push_empty();
                 return;
             }
         };
         let v = if v == 0.0 { 0.0 } else { v }; // normalize -0.0
-        let s = format!("{v}");
-        self.fields.push(match s.split_once('.') {
-            Some((int, frac)) => format!("{int:0>int_width$}.{frac}"),
-            None => format!("{s:0>int_width$}.0"),
-        });
+        let mut raw = StackBuf::new();
+        let _ = write!(raw, "{v}");
+        let s = raw.as_str();
+        let (int, frac) = match s.split_once('.') {
+            Some((int, frac)) => (int, frac),
+            None => (s, "0"),
+        };
+        let pad = int_width.saturating_sub(int.len());
+        match &mut self.sink {
+            FieldSink::Vec(fields) => {
+                let mut field = String::with_capacity(pad + int.len() + 1 + frac.len());
+                for _ in 0..pad {
+                    field.push('0');
+                }
+                field.push_str(int);
+                field.push('.');
+                field.push_str(frac);
+                fields.push(field);
+            }
+            FieldSink::Wire(buf) => {
+                buf.push(',');
+                for _ in 0..pad {
+                    buf.push('0');
+                }
+                buf.push_str(int);
+                buf.push('.');
+                buf.push_str(frac);
+            }
+        }
     }
 
     /// Write a fixed indicator character (always emitted).
     pub(crate) fn fixed(&mut self, c: char) {
-        self.fields.push(c.to_string());
+        self.char(Some(c));
     }
 
     /// Write an optional string. `None` → empty field. A value containing `,`, `*`,
@@ -296,29 +406,76 @@ impl FieldWriter {
     pub(crate) fn string(&mut self, value: Option<&str>) {
         match value {
             Some(s) => {
-                if let Some(c) = s
-                    .chars()
-                    .find(|&c| !c.is_ascii() || matches!(c, ',' | '*' | '\r' | '\n'))
+                if s.as_bytes()
+                    .iter()
+                    .any(|&b| !b.is_ascii() || matches!(b, b',' | b'*' | b'\r' | b'\n'))
                 {
-                    if self.error.is_none() {
-                        self.error = Some(EncodeError::InvalidFieldCharacter(c));
+                    if let Some(c) = s
+                        .chars()
+                        .find(|&c| !c.is_ascii() || matches!(c, ',' | '*' | '\r' | '\n'))
+                    {
+                        self.error
+                            .get_or_insert(EncodeError::InvalidFieldCharacter(c));
                     }
-                    self.fields.push(String::new());
+                    self.push_empty();
                 } else {
-                    self.fields.push(s.to_string());
+                    match &mut self.sink {
+                        FieldSink::Vec(fields) => fields.push(s.to_string()),
+                        FieldSink::Wire(buf) => {
+                            buf.push(',');
+                            buf.push_str(s);
+                        }
+                    }
                 }
             }
-            None => self.fields.push(String::new()),
+            None => self.push_empty(),
         }
     }
 
     /// Consume and return the built field list, or the first recorded encode error.
     pub(crate) fn finish(self) -> Result<Vec<String>, EncodeError> {
-        match self.error {
-            Some(e) => Err(e),
-            None => Ok(self.fields),
+        if let Some(e) = self.error {
+            return Err(e);
+        }
+        match self.sink {
+            FieldSink::Vec(fields) => Ok(fields),
+            FieldSink::Wire(_) => Ok(Vec::new()),
         }
     }
+
+    fn finish_wire(
+        self,
+        prefix: char,
+        talker: &str,
+        sentence_type: &str,
+    ) -> Result<String, EncodeError> {
+        if let Some(e) = self.error {
+            return Err(e);
+        }
+        validate_encode_address(prefix, talker, sentence_type)?;
+        if let Some(e) = self.wire_char_error {
+            return Err(e);
+        }
+        let FieldSink::Wire(mut buf) = self.sink else {
+            return Ok(String::new());
+        };
+        let checksum = xor_checksum(&buf.as_bytes()[1..]);
+        buf.push('*');
+        push_hex_upper(&mut buf, checksum);
+        buf.push_str("\r\n");
+        Ok(buf)
+    }
+}
+
+/// Encode a sentence directly into a single wire-format `String` buffer.
+pub(crate) fn encode_wire<T: NmeaEncodable + ?Sized>(
+    talker: &str,
+    write_fields: impl FnOnce(&mut FieldWriter),
+) -> Result<String, EncodeError> {
+    let talker = if T::PROPRIETARY { "" } else { talker };
+    let mut writer = FieldWriter::for_wire(T::PREFIX, talker, T::SENTENCE_TYPE);
+    write_fields(&mut writer);
+    writer.finish_wire(T::PREFIX, talker, T::SENTENCE_TYPE)
 }
 
 fn valid_ddmm(value: f64, max_degrees: f64) -> bool {
@@ -392,10 +549,9 @@ pub trait NmeaEncodable {
 
     /// Encode into a complete sentence and enforce the strict NMEA wire rules.
     fn to_sentence_strict(&self, talker: &str) -> Result<String, crate::StrictEncodeError> {
-        let fields = self.encode()?;
-        let field_refs: Vec<&str> = fields.iter().map(String::as_str).collect();
-        let talker = if Self::PROPRIETARY { "" } else { talker };
-        crate::encode_frame_strict(Self::PREFIX, talker, Self::SENTENCE_TYPE, &field_refs)
+        let sentence = self.to_sentence(talker)?;
+        crate::validate_sentence(&sentence)?;
+        Ok(sentence)
     }
 }
 

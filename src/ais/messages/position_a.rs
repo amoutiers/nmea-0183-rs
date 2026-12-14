@@ -1,7 +1,7 @@
 //! AIS position report — Types 1, 2, 3 (Class A).
 
 use super::common::PositionTimestamp;
-use crate::ais::armor::{extract_i32, extract_u32};
+use crate::ais::armor::BitSource;
 
 use super::common::{AisClass, NavigationStatus};
 use super::utils::{
@@ -72,25 +72,29 @@ impl PositionReport {
     /// Requires at least 168 bits; trailing bits are ignored.
     /// Consumed elements must be canonical bits (0 or 1), MSB first.
     pub fn decode_class_a(bits: &[u8]) -> Option<Self> {
-        if bits.len() < 168 {
+        Self::decode_class_a_bits(bits)
+    }
+
+    pub(crate) fn decode_class_a_bits<B: BitSource + ?Sized>(bits: &B) -> Option<Self> {
+        if bits.bit_len() < 168 {
             return None;
         }
 
-        let msg_type = extract_u32(bits, 0, 6)? as u8;
-        let repeat_indicator = extract_u32(bits, 6, 2)? as u8;
-        let mmsi = extract_u32(bits, 8, 30)?;
-        let nav_status_raw = extract_u32(bits, 38, 4)? as u8;
-        let rot_raw = extract_i32(bits, 42, 8)?;
-        let sog_raw = extract_u32(bits, 50, 10)?;
-        let accuracy = extract_u32(bits, 60, 1)? == 1;
-        let lon_raw = extract_i32(bits, 61, 28)?;
-        let lat_raw = extract_i32(bits, 89, 27)?;
-        let cog_raw = extract_u32(bits, 116, 12)?;
-        let hdg_raw = extract_u32(bits, 128, 9)?;
-        let ts_raw = extract_u32(bits, 137, 6)? as u8;
-        let maneuver_indicator = extract_u32(bits, 143, 2)? as u8;
-        let raim = extract_u32(bits, 148, 1)? == 1;
-        let communication_state = extract_u32(bits, 149, 19)?;
+        let msg_type = bits.u32(0, 6)? as u8;
+        let repeat_indicator = bits.u32(6, 2)? as u8;
+        let mmsi = bits.u32(8, 30)?;
+        let nav_status_raw = bits.u32(38, 4)? as u8;
+        let rot_raw = bits.i32(42, 8)?;
+        let sog_raw = bits.u32(50, 10)?;
+        let accuracy = bits.u32(60, 1)? == 1;
+        let lon_raw = bits.i32(61, 28)?;
+        let lat_raw = bits.i32(89, 27)?;
+        let cog_raw = bits.u32(116, 12)?;
+        let hdg_raw = bits.u32(128, 9)?;
+        let ts_raw = bits.u32(137, 6)? as u8;
+        let maneuver_indicator = bits.u32(143, 2)? as u8;
+        let raim = bits.u32(148, 1)? == 1;
+        let communication_state = bits.u32(149, 19)?;
 
         Some(Self {
             msg_type,

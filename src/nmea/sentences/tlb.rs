@@ -36,16 +36,26 @@ impl Tlb {
     }
 }
 
+impl Tlb {
+    fn write_fields(&self, w: &mut FieldWriter) {
+        for t in &self.targets {
+            w.u8(t.number);
+            w.string(t.label.as_deref());
+        }
+    }
+}
+
 impl NmeaEncodable for Tlb {
     const SENTENCE_TYPE: &str = "TLB";
 
     fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
         let mut w = FieldWriter::new();
-        for t in &self.targets {
-            w.u8(t.number);
-            w.string(t.label.as_deref());
-        }
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

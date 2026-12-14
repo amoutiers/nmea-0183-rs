@@ -50,11 +50,8 @@ impl Dsr {
     }
 }
 
-impl NmeaEncodable for Dsr {
-    const SENTENCE_TYPE: &str = "DSR";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Dsr {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.u8(self.total_sentences);
         w.u8(self.sentence_number);
         w.string(self.vessel_mmsi.as_deref());
@@ -63,7 +60,20 @@ impl NmeaEncodable for Dsr {
             w.string(information.as_deref());
         }
         w.char(self.expansion_indicator);
+    }
+}
+
+impl NmeaEncodable for Dsr {
+    const SENTENCE_TYPE: &str = "DSR";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

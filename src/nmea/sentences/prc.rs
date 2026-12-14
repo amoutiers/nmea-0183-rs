@@ -42,11 +42,8 @@ impl Prc {
     }
 }
 
-impl NmeaEncodable for Prc {
-    const SENTENCE_TYPE: &str = "PRC";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Prc {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.f32(self.lever_demand);
         w.char(self.lever_status);
         w.f32(self.rpm_demand);
@@ -55,7 +52,20 @@ impl NmeaEncodable for Prc {
         w.char(self.pitch_mode);
         w.char(self.operating_location);
         w.string(self.engine_or_shaft.as_deref());
+    }
+}
+
+impl NmeaEncodable for Prc {
+    const SENTENCE_TYPE: &str = "PRC";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

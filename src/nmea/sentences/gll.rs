@@ -38,11 +38,8 @@ impl Gll {
     }
 }
 
-impl NmeaEncodable for Gll {
-    const SENTENCE_TYPE: &str = "GLL";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Gll {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.lat(self.lat);
         w.char(self.ns);
         w.lon(self.lon);
@@ -50,7 +47,20 @@ impl NmeaEncodable for Gll {
         w.string(self.time.as_deref());
         w.char(self.status);
         w.char(self.mode);
+    }
+}
+
+impl NmeaEncodable for Gll {
+    const SENTENCE_TYPE: &str = "GLL";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

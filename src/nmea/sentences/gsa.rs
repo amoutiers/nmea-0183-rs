@@ -60,11 +60,8 @@ impl Gsa {
     }
 }
 
-impl NmeaEncodable for Gsa {
-    const SENTENCE_TYPE: &str = "GSA";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Gsa {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.char(self.mode);
         w.u8(self.fix_type);
         for prn in &self.prns {
@@ -74,7 +71,20 @@ impl NmeaEncodable for Gsa {
         w.f32(self.hdop);
         w.f32(self.vdop);
         w.char(self.system_id);
+    }
+}
+
+impl NmeaEncodable for Gsa {
+    const SENTENCE_TYPE: &str = "GSA";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

@@ -53,11 +53,8 @@ impl Tll {
     }
 }
 
-impl NmeaEncodable for Tll {
-    const SENTENCE_TYPE: &str = "TLL";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Tll {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.u8(self.target_num);
         w.lat(self.lat);
         w.char(self.ns);
@@ -67,7 +64,20 @@ impl NmeaEncodable for Tll {
         w.string(self.time.as_deref());
         w.char(self.status);
         w.char(self.ref_target);
+    }
+}
+
+impl NmeaEncodable for Tll {
+    const SENTENCE_TYPE: &str = "TLL";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

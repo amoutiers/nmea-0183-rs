@@ -71,11 +71,8 @@ impl Gsv {
     }
 }
 
-impl NmeaEncodable for Gsv {
-    const SENTENCE_TYPE: &str = "GSV";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Gsv {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.u8(self.total_msgs);
         w.u8(self.msg_num);
         w.u8(self.sats_in_view);
@@ -88,7 +85,20 @@ impl NmeaEncodable for Gsv {
         if self.signal_id.is_some() {
             w.char(self.signal_id);
         }
+    }
+}
+
+impl NmeaEncodable for Gsv {
+    const SENTENCE_TYPE: &str = "GSV";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

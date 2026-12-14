@@ -32,18 +32,28 @@ impl Vdr {
     }
 }
 
-impl NmeaEncodable for Vdr {
-    const SENTENCE_TYPE: &str = "VDR";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Vdr {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.f32(self.direction_true);
         w.fixed('T');
         w.f32(self.direction_mag);
         w.fixed('M');
         w.f32(self.speed_knots);
         w.fixed('N');
+    }
+}
+
+impl NmeaEncodable for Vdr {
+    const SENTENCE_TYPE: &str = "VDR";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

@@ -38,11 +38,8 @@ impl Ddc {
     }
 }
 
-impl NmeaEncodable for Ddc {
-    const SENTENCE_TYPE: &str = "DDC";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Ddc {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.char(self.preset);
         let brightness = self.brightness.map(|value| format!("{value:02}"));
         w.string(brightness.as_deref());
@@ -51,7 +48,20 @@ impl NmeaEncodable for Ddc {
         if self.command_mode.is_some() {
             w.char(self.command_mode);
         }
+    }
+}
+
+impl NmeaEncodable for Ddc {
+    const SENTENCE_TYPE: &str = "DDC";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

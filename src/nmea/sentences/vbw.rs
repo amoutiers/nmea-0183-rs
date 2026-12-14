@@ -45,11 +45,8 @@ impl Vbw {
     }
 }
 
-impl NmeaEncodable for Vbw {
-    const SENTENCE_TYPE: &str = "VBW";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Vbw {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.f32(self.long_water_spd);
         w.f32(self.trans_water_spd);
         w.char(self.water_spd_status);
@@ -60,7 +57,20 @@ impl NmeaEncodable for Vbw {
         w.char(self.stern_water_spd_status);
         w.f32(self.stern_trans_ground_spd);
         w.char(self.stern_ground_spd_status);
+    }
+}
+
+impl NmeaEncodable for Vbw {
+    const SENTENCE_TYPE: &str = "VBW";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

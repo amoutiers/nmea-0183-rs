@@ -60,11 +60,8 @@ impl Bwr {
     }
 }
 
-impl NmeaEncodable for Bwr {
-    const SENTENCE_TYPE: &str = "BWR";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Bwr {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.string(self.time.as_deref());
         w.lat(self.lat);
         w.char(self.ns);
@@ -78,7 +75,20 @@ impl NmeaEncodable for Bwr {
         w.fixed('N');
         w.string(self.wpt.as_deref());
         w.char(self.mode);
+    }
+}
+
+impl NmeaEncodable for Bwr {
+    const SENTENCE_TYPE: &str = "BWR";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

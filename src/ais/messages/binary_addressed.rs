@@ -1,6 +1,6 @@
 //! AIS Type 6 — Addressed Binary Message.
 
-use crate::ais::armor::extract_u32;
+use crate::ais::armor::BitSource;
 
 /// AIS Type 6 — Addressed Binary Message.
 ///
@@ -25,19 +25,19 @@ pub struct BinaryAddressed {
 }
 
 impl BinaryAddressed {
-    pub(crate) fn decode(bits: &[u8]) -> Option<Self> {
-        if bits.len() < 88 {
+    pub(crate) fn decode<B: BitSource + ?Sized>(bits: &B) -> Option<Self> {
+        if bits.bit_len() < 88 {
             return None;
         }
-        let repeat_indicator = extract_u32(bits, 6, 2)? as u8;
-        let mmsi = extract_u32(bits, 8, 30)?;
-        let sequence = extract_u32(bits, 38, 2)? as u8;
-        let dest_mmsi = extract_u32(bits, 40, 30)?;
-        let retransmit = extract_u32(bits, 70, 1)? == 1;
-        let dac = extract_u32(bits, 72, 10)? as u16;
-        let fid = extract_u32(bits, 82, 6)? as u8;
-        let data = if bits.len() > 88 {
-            bits[88..].to_vec()
+        let repeat_indicator = bits.u32(6, 2)? as u8;
+        let mmsi = bits.u32(8, 30)?;
+        let sequence = bits.u32(38, 2)? as u8;
+        let dest_mmsi = bits.u32(40, 30)?;
+        let retransmit = bits.u32(70, 1)? == 1;
+        let dac = bits.u32(72, 10)? as u16;
+        let fid = bits.u32(82, 6)? as u8;
+        let data = if bits.bit_len() > 88 {
+            bits.to_bit_vec(88, bits.bit_len())
         } else {
             Vec::new()
         };

@@ -1,13 +1,16 @@
 use crate::EncodeError;
+use crate::ais::armor::PackedBits;
 use crate::ais::messages::PositionTimestamp;
 
 pub(crate) struct BitWriter {
-    bits: Vec<u8>,
+    bits: PackedBits,
 }
 
 impl BitWriter {
     pub(crate) fn new() -> Self {
-        Self { bits: Vec::new() }
+        Self {
+            bits: PackedBits::new(),
+        }
     }
 
     pub(crate) fn push_u32(
@@ -19,8 +22,8 @@ impl BitWriter {
         if width == 0 || width > 32 || (width < 32 && value >= (1u32 << width)) {
             return Err(EncodeError::InvalidAisField(field));
         }
-        for shift in (0..width).rev() {
-            self.bits.push(((value >> shift) & 1) as u8);
+        if !self.bits.push_bits(value, width) {
+            return Err(EncodeError::TooManyAisFragments);
         }
         Ok(())
     }
@@ -49,11 +52,11 @@ impl BitWriter {
     }
 
     pub(crate) fn push_bool(&mut self, value: bool) {
-        self.bits.push(u8::from(value));
+        let _ = self.bits.push_bits(u32::from(value), 1);
     }
 
     pub(crate) fn push_spare(&mut self, width: usize) {
-        self.bits.extend(core::iter::repeat_n(0, width));
+        let _ = self.bits.push_zeros(width);
     }
 
     pub(crate) fn push_text(
@@ -80,8 +83,9 @@ impl BitWriter {
     }
 
     /// Finish a complete AIS message, adding zero spare bits to a byte boundary.
-    pub(crate) fn finish(mut self) -> Vec<u8> {
-        self.push_spare((8 - self.bits.len() % 8) % 8);
+    pub(crate) fn finish(mut self) -> PackedBits {
+        let pad = (8 - self.bits.bit_len() % 8) % 8;
+        self.push_spare(pad);
         self.bits
     }
 }

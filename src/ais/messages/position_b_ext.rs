@@ -1,7 +1,7 @@
 //! AIS position report — Type 19 (Class B+ extended).
 
 use super::common::PositionTimestamp;
-use crate::ais::armor::{extract_i32, extract_string, extract_u32};
+use crate::ais::armor::BitSource;
 
 use super::common::AisClass;
 use super::position_a::{ClassBExtendedData, PositionReport};
@@ -10,31 +10,35 @@ use super::utils::{decode_cog, decode_heading, decode_latitude, decode_longitude
 impl PositionReport {
     /// Decode a Type 19 Class B+ extended position report.
     pub fn decode_class_b_extended(bits: &[u8]) -> Option<Self> {
-        if bits.len() < 312 {
+        Self::decode_class_b_extended_bits(bits)
+    }
+
+    pub(crate) fn decode_class_b_extended_bits<B: BitSource + ?Sized>(bits: &B) -> Option<Self> {
+        if bits.bit_len() < 312 {
             return None;
         }
 
-        let msg_type = extract_u32(bits, 0, 6)? as u8;
-        let repeat_indicator = extract_u32(bits, 6, 2)? as u8;
-        let mmsi = extract_u32(bits, 8, 30)?;
-        let sog_raw = extract_u32(bits, 46, 10)?;
-        let accuracy = extract_u32(bits, 56, 1)? == 1;
-        let lon_raw = extract_i32(bits, 57, 28)?;
-        let lat_raw = extract_i32(bits, 85, 27)?;
-        let cog_raw = extract_u32(bits, 112, 12)?;
-        let hdg_raw = extract_u32(bits, 124, 9)?;
-        let ts_raw = extract_u32(bits, 133, 6)? as u8;
-        let raim = extract_u32(bits, 305, 1)? == 1;
+        let msg_type = bits.u32(0, 6)? as u8;
+        let repeat_indicator = bits.u32(6, 2)? as u8;
+        let mmsi = bits.u32(8, 30)?;
+        let sog_raw = bits.u32(46, 10)?;
+        let accuracy = bits.u32(56, 1)? == 1;
+        let lon_raw = bits.i32(57, 28)?;
+        let lat_raw = bits.i32(85, 27)?;
+        let cog_raw = bits.u32(112, 12)?;
+        let hdg_raw = bits.u32(124, 9)?;
+        let ts_raw = bits.u32(133, 6)? as u8;
+        let raim = bits.u32(305, 1)? == 1;
         let class_b_extended = ClassBExtendedData {
-            vessel_name: extract_string(bits, 143, 20)?,
-            ship_type: extract_u32(bits, 263, 8)? as u8,
-            dimension_to_bow: extract_u32(bits, 271, 9)? as u16,
-            dimension_to_stern: extract_u32(bits, 280, 9)? as u16,
-            dimension_to_port: extract_u32(bits, 289, 6)? as u8,
-            dimension_to_starboard: extract_u32(bits, 295, 6)? as u8,
-            position_fixing_device: extract_u32(bits, 301, 4)? as u8,
-            dte: extract_u32(bits, 306, 1)? == 1,
-            assigned_mode: extract_u32(bits, 307, 1)? == 1,
+            vessel_name: bits.string(143, 20)?,
+            ship_type: bits.u32(263, 8)? as u8,
+            dimension_to_bow: bits.u32(271, 9)? as u16,
+            dimension_to_stern: bits.u32(280, 9)? as u16,
+            dimension_to_port: bits.u32(289, 6)? as u8,
+            dimension_to_starboard: bits.u32(295, 6)? as u8,
+            position_fixing_device: bits.u32(301, 4)? as u8,
+            dte: bits.u32(306, 1)? == 1,
+            assigned_mode: bits.u32(307, 1)? == 1,
         };
 
         Some(Self {

@@ -41,11 +41,8 @@ impl Akd {
     }
 }
 
-impl NmeaEncodable for Akd {
-    const SENTENCE_TYPE: &str = "AKD";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Akd {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.string(self.time_utc.as_deref());
         w.string(self.alarm_system.as_deref());
         w.string(self.alarm_subsystem.as_deref());
@@ -66,7 +63,20 @@ impl NmeaEncodable for Akd {
                 .map(|value| format!("{value:02}"))
                 .as_deref(),
         );
+    }
+}
+
+impl NmeaEncodable for Akd {
+    const SENTENCE_TYPE: &str = "AKD";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

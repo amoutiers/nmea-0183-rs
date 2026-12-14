@@ -35,18 +35,28 @@ impl Bod {
     }
 }
 
-impl NmeaEncodable for Bod {
-    const SENTENCE_TYPE: &str = "BOD";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Bod {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.f32(self.bear_true);
         w.char(self.bear_true_type);
         w.f32(self.bear_mag);
         w.char(self.bear_mag_type);
         w.string(self.wpt_dest.as_deref());
         w.string(self.wpt_origin.as_deref());
+    }
+}
+
+impl NmeaEncodable for Bod {
+    const SENTENCE_TYPE: &str = "BOD";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

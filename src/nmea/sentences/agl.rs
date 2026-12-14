@@ -56,11 +56,8 @@ impl Agl {
     }
 }
 
-impl NmeaEncodable for Agl {
-    const SENTENCE_TYPE: &str = "AGL";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Agl {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.string(
             self.total_sentences
                 .map(|value| format!("{value:02}"))
@@ -82,7 +79,20 @@ impl NmeaEncodable for Agl {
             w.u32(entry.alert_id);
             w.u32(entry.instance);
         }
+    }
+}
+
+impl NmeaEncodable for Agl {
+    const SENTENCE_TYPE: &str = "AGL";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

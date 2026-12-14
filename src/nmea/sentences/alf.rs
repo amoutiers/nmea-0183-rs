@@ -71,11 +71,8 @@ impl Alf {
     }
 }
 
-impl NmeaEncodable for Alf {
-    const SENTENCE_TYPE: &str = "ALF";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Alf {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.u8(self.num_frags);
         w.u8(self.frag_num);
         w.u8(self.msg_id);
@@ -89,7 +86,20 @@ impl NmeaEncodable for Alf {
         w.u8(self.revision);
         w.u8(self.escalation);
         w.string(self.text.as_deref());
+    }
+}
+
+impl NmeaEncodable for Alf {
+    const SENTENCE_TYPE: &str = "ALF";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

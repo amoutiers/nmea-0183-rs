@@ -64,11 +64,8 @@ impl Aca {
     }
 }
 
-impl NmeaEncodable for Aca {
-    const SENTENCE_TYPE: &'static str = "ACA";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Aca {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.u8(self.sequence);
         w.lat(self.ne_lat);
         w.char(self.ne_ns);
@@ -88,7 +85,20 @@ impl NmeaEncodable for Aca {
         w.char(self.information_source);
         w.u8(self.in_use_flag);
         w.string(self.in_use_change_time.as_deref());
+    }
+}
+
+impl NmeaEncodable for Aca {
+    const SENTENCE_TYPE: &'static str = "ACA";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

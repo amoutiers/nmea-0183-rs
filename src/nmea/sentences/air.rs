@@ -41,11 +41,8 @@ impl Air {
     }
 }
 
-impl NmeaEncodable for Air {
-    const SENTENCE_TYPE: &str = "AIR";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Air {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.string(self.station_1_mmsi.as_deref());
         w.string(self.station_1_message_1.as_deref());
         w.string(self.station_1_message_1_subsection.as_deref());
@@ -54,7 +51,20 @@ impl NmeaEncodable for Air {
         w.string(self.station_2_mmsi.as_deref());
         w.string(self.station_2_message_1.as_deref());
         w.string(self.station_2_message_1_subsection.as_deref());
+    }
+}
+
+impl NmeaEncodable for Air {
+    const SENTENCE_TYPE: &str = "AIR";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

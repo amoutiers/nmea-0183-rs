@@ -36,17 +36,27 @@ impl Phtro {
     }
 }
 
+impl Phtro {
+    fn write_fields(&self, w: &mut FieldWriter) {
+        w.f32(self.pitch);
+        w.char(self.bow);
+        w.f32(self.roll);
+        w.char(self.port);
+    }
+}
+
 impl NmeaEncodable for Phtro {
     const SENTENCE_TYPE: &str = "PHTRO";
     const PROPRIETARY: bool = true;
 
     fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
         let mut w = FieldWriter::new();
-        w.f32(self.pitch);
-        w.char(self.bow);
-        w.f32(self.roll);
-        w.char(self.port);
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

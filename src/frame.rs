@@ -51,17 +51,30 @@ impl NmeaFrame<'_> {
     /// # Ok::<(), Box<dyn std::error::Error>>(())
     /// ```
     pub fn to_sentence(&self) -> Result<String, crate::EncodeError> {
-        let sentence = encode_frame(self.prefix, self.talker, self.sentence_type, &self.fields)?;
-        match self.tag_block {
-            None => Ok(sentence),
-            Some(tag) => {
-                if let Some(c) = invalid_tag_character(tag) {
-                    return Err(crate::EncodeError::InvalidTagBlockCharacter(c));
-                }
-                let checksum = tag.bytes().fold(0u8, |acc, byte| acc ^ byte);
-                Ok(format!("\\{tag}*{checksum:02X}\\{sentence}"))
-            }
+        let Some(tag) = self.tag_block else {
+            return encode_frame(self.prefix, self.talker, self.sentence_type, &self.fields);
+        };
+        validate_encode_inputs(self.prefix, self.talker, self.sentence_type, &self.fields)?;
+        if let Some(c) = invalid_tag_character(tag) {
+            return Err(crate::EncodeError::InvalidTagBlockCharacter(c));
         }
+        let tag_checksum = xor_checksum(tag.as_bytes());
+        let fields_len: usize = self.fields.iter().map(|f| f.len() + 1).sum();
+        let cap = 5 + tag.len() + 1 + self.talker.len() + self.sentence_type.len() + fields_len + 5;
+        let mut out = String::with_capacity(cap);
+        out.push('\\');
+        out.push_str(tag);
+        out.push('*');
+        push_hex_upper(&mut out, tag_checksum);
+        out.push('\\');
+        write_frame_into(
+            &mut out,
+            self.prefix,
+            self.talker,
+            self.sentence_type,
+            &self.fields,
+        );
+        Ok(out)
     }
 }
 
@@ -139,11 +152,8 @@ pub fn parse_frame(line: &str) -> Result<NmeaFrame<'_>, FrameError> {
     if let Some(cs_str) = checksum_str {
         // NMEA checksum is exactly two hex digits (either case). Reject malformed
         // forms ('+1F', single 'A', '1FA') that u8::from_str_radix would otherwise accept.
-        if cs_str.len() != 2 || !cs_str.bytes().all(|b| b.is_ascii_hexdigit()) {
-            return Err(FrameError::MalformedChecksum);
-        }
-        let expected = u8::from_str_radix(cs_str, 16).map_err(|_| FrameError::MalformedChecksum)?;
-        let computed = body.bytes().fold(0u8, |acc, b| acc ^ b);
+        let expected = parse_hex_u8(cs_str).ok_or(FrameError::MalformedChecksum)?;
+        let computed = xor_checksum(body.as_bytes());
         if expected != computed {
             return Err(FrameError::BadChecksum { expected, computed });
         }
@@ -188,7 +198,7 @@ pub fn parse_frame(line: &str) -> Result<NmeaFrame<'_>, FrameError> {
     // A present-but-empty remainder (address followed by a comma) is one empty
     // field; only the absence of any comma after the address means zero fields.
     let fields: Vec<&str> = if addr_end < body.len() {
-        fields_str.split(',').collect() // yields [""] when fields_str is ""
+        split_fields_preallocated(fields_str)
     } else {
         Vec::new()
     };
@@ -228,6 +238,18 @@ pub fn encode_frame(
     sentence_type: &str,
     fields: &[&str],
 ) -> Result<String, crate::EncodeError> {
+    validate_encode_inputs(prefix, talker, sentence_type, fields)?;
+    let fields_len: usize = fields.iter().map(|f| f.len() + 1).sum();
+    let mut out = String::with_capacity(1 + talker.len() + sentence_type.len() + fields_len + 5);
+    write_frame_into(&mut out, prefix, talker, sentence_type, fields);
+    Ok(out)
+}
+
+pub(crate) fn validate_encode_address(
+    prefix: char,
+    talker: &str,
+    sentence_type: &str,
+) -> Result<(), crate::EncodeError> {
     if prefix != '$' && prefix != '!' {
         return Err(crate::EncodeError::InvalidPrefix(prefix));
     }
@@ -239,42 +261,127 @@ pub fn encode_frame(
     }
     if !(prefix == '!' && talker == "**" && sentence_type == "TTD") {
         if let Some(c) = talker
-            .chars()
-            .chain(sentence_type.chars())
-            .find(|c| !c.is_ascii_alphanumeric())
+            .bytes()
+            .chain(sentence_type.bytes())
+            .find(|b| !b.is_ascii_alphanumeric())
         {
-            return Err(crate::EncodeError::InvalidAddressCharacter(c));
+            return Err(crate::EncodeError::InvalidAddressCharacter(char::from(c)));
         }
     }
+    let addr_len = talker.len() + sentence_type.len();
+    let starts_with_p = talker
+        .as_bytes()
+        .first()
+        .or_else(|| sentence_type.as_bytes().first())
+        == Some(&b'P');
+    if addr_len < 3 || (starts_with_p && addr_len < 4) {
+        return Err(crate::EncodeError::InvalidAddressLength { actual: addr_len });
+    }
+    Ok(())
+}
+
+fn validate_encode_inputs(
+    prefix: char,
+    talker: &str,
+    sentence_type: &str,
+    fields: &[&str],
+) -> Result<(), crate::EncodeError> {
+    validate_encode_address(prefix, talker, sentence_type)?;
     for field in fields {
         validate_field(field)?;
     }
+    Ok(())
+}
 
-    let address = format!("{talker}{sentence_type}");
-    if address.len() < 3 || (address.starts_with('P') && address.len() < 4) {
-        return Err(crate::EncodeError::InvalidAddressLength {
-            actual: address.len(),
-        });
+fn write_frame_into(
+    out: &mut String,
+    prefix: char,
+    talker: &str,
+    sentence_type: &str,
+    fields: &[&str],
+) {
+    out.push(prefix);
+    let body_start = out.len();
+    out.push_str(talker);
+    out.push_str(sentence_type);
+    for field in fields {
+        out.push(',');
+        out.push_str(field);
     }
-    let body = if fields.is_empty() {
-        address
-    } else {
-        format!("{address},{}", fields.join(","))
-    };
+    let checksum = xor_checksum(&out.as_bytes()[body_start..]);
+    out.push('*');
+    push_hex_upper(out, checksum);
+    out.push_str("\r\n");
+}
 
-    let checksum = body.bytes().fold(0u8, |acc, b| acc ^ b);
-    Ok(format!("{prefix}{body}*{checksum:02X}\r\n"))
+#[inline]
+pub(crate) fn xor_checksum(bytes: &[u8]) -> u8 {
+    bytes.iter().fold(0u8, |acc, &b| acc ^ b)
+}
+
+#[inline]
+pub(crate) fn push_hex_upper(out: &mut String, byte: u8) {
+    const HEX: &[u8; 16] = b"0123456789ABCDEF";
+    out.push(char::from(HEX[usize::from(byte >> 4)]));
+    out.push(char::from(HEX[usize::from(byte & 0x0f)]));
+}
+
+#[inline]
+pub(crate) fn parse_hex_u8(s: &str) -> Option<u8> {
+    let [hi, lo] = *s.as_bytes() else {
+        return None;
+    };
+    Some((hex_nibble(hi)? << 4) | hex_nibble(lo)?)
+}
+
+#[inline]
+fn hex_nibble(b: u8) -> Option<u8> {
+    match b {
+        b'0'..=b'9' => Some(b - b'0'),
+        b'A'..=b'F' => Some(b - b'A' + 10),
+        b'a'..=b'f' => Some(b - b'a' + 10),
+        _ => None,
+    }
+}
+
+pub(crate) fn split_fields_preallocated(fields_str: &str) -> Vec<&str> {
+    let comma_count = fields_str.as_bytes().iter().filter(|&&b| b == b',').count();
+    let mut fields = Vec::with_capacity(comma_count + 1);
+    fields.extend(fields_str.split(','));
+    fields
 }
 
 /// Validate a single NMEA field before it is placed on the wire.
 pub(crate) fn validate_field(field: &str) -> Result<(), crate::EncodeError> {
-    if let Some(c) = field
-        .chars()
-        .find(|&c| !c.is_ascii() || matches!(c, ',' | '*' | '\r' | '\n'))
+    if field
+        .as_bytes()
+        .iter()
+        .any(|&b| !b.is_ascii() || matches!(b, b',' | b'*' | b'\r' | b'\n'))
     {
-        return Err(crate::EncodeError::InvalidFieldCharacter(c));
+        if let Some(c) = field
+            .chars()
+            .find(|&c| !c.is_ascii() || matches!(c, ',' | '*' | '\r' | '\n'))
+        {
+            return Err(crate::EncodeError::InvalidFieldCharacter(c));
+        }
     }
     Ok(())
+}
+
+/// Validate a tag block's optional `*HH` checksum and return its content without checksum.
+pub(crate) fn validate_tag_checksum(tag: &str) -> Result<&str, FrameError> {
+    let (content, checksum) = match tag.find('*') {
+        Some(pos) => (&tag[..pos], Some(&tag[pos + 1..])),
+        None => (tag, None),
+    };
+    if let Some(checksum) = checksum {
+        let expected = parse_hex_u8(checksum).ok_or(FrameError::MalformedTagBlock)?;
+        let computed = xor_checksum(content.as_bytes());
+        if expected != computed {
+            return Err(FrameError::BadTagChecksum { expected, computed });
+        }
+    }
+    Ok(content)
 }
 
 /// Strip an optional IEC 61162-450 tag block from the beginning of the line.
@@ -290,22 +397,7 @@ fn strip_tag_block(line: &str) -> Result<(Option<&str>, &str), FrameError> {
             Some(close) => {
                 let tag = &rest[..close];
                 let remaining = &rest[close + 1..];
-                let (content, checksum) = match tag.find('*') {
-                    Some(pos) => (&tag[..pos], Some(&tag[pos + 1..])),
-                    None => (tag, None),
-                };
-                if let Some(checksum) = checksum {
-                    if checksum.len() != 2 || !checksum.bytes().all(|byte| byte.is_ascii_hexdigit())
-                    {
-                        return Err(FrameError::MalformedTagBlock);
-                    }
-                    let expected = u8::from_str_radix(checksum, 16)
-                        .map_err(|_| FrameError::MalformedTagBlock)?;
-                    let computed = content.bytes().fold(0u8, |acc, byte| acc ^ byte);
-                    if expected != computed {
-                        return Err(FrameError::BadTagChecksum { expected, computed });
-                    }
-                }
+                let content = validate_tag_checksum(tag)?;
                 Ok((Some(content), remaining))
             }
             None => Err(FrameError::MalformedTagBlock),

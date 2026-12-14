@@ -1,6 +1,6 @@
 //! AIS Type 25 — Single slot binary message.
 
-use crate::ais::armor::extract_u32;
+use crate::ais::armor::BitSource;
 
 /// AIS Type 25 single-slot binary message.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -15,25 +15,25 @@ pub struct BinarySingleSlot {
 }
 
 impl BinarySingleSlot {
-    pub(crate) fn decode(bits: &[u8]) -> Option<Self> {
-        if bits.len() < 40 {
+    pub(crate) fn decode<B: BitSource + ?Sized>(bits: &B) -> Option<Self> {
+        if bits.bit_len() < 40 {
             return None;
         }
-        let addressed = extract_u32(bits, 38, 1)? == 1;
+        let addressed = bits.u32(38, 1)? == 1;
         let data_start = if addressed { 72 } else { 40 };
-        if bits.len() < data_start {
+        if bits.bit_len() < data_start {
             return None;
         }
         Some(Self {
-            repeat_indicator: extract_u32(bits, 6, 2)? as u8,
-            mmsi: extract_u32(bits, 8, 30)?,
+            repeat_indicator: bits.u32(6, 2)? as u8,
+            mmsi: bits.u32(8, 30)?,
             destination_mmsi: if addressed {
-                Some(extract_u32(bits, 40, 30)?)
+                Some(bits.u32(40, 30)?)
             } else {
                 None
             },
-            binary_data_flag: extract_u32(bits, 39, 1)? == 1,
-            data: bits[data_start..].to_vec(),
+            binary_data_flag: bits.u32(39, 1)? == 1,
+            data: bits.to_bit_vec(data_start, bits.bit_len()),
         })
     }
 }

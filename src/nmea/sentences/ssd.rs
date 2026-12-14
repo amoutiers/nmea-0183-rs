@@ -43,11 +43,8 @@ impl Ssd {
     }
 }
 
-impl NmeaEncodable for Ssd {
-    const SENTENCE_TYPE: &str = "SSD";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Ssd {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.string(self.call_sign.as_deref());
         w.string(self.ship_name.as_deref());
         w.u16(self.dimension_a);
@@ -56,7 +53,20 @@ impl NmeaEncodable for Ssd {
         w.u8(self.dimension_d);
         w.u8(self.dte_indicator);
         w.string(self.source.as_deref());
+    }
+}
+
+impl NmeaEncodable for Ssd {
+    const SENTENCE_TYPE: &str = "SSD";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

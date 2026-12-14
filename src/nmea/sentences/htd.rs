@@ -68,11 +68,8 @@ impl Htd {
     }
 }
 
-impl NmeaEncodable for Htd {
-    const SENTENCE_TYPE: &str = "HTD";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Htd {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.char(self.override_status);
         w.f32(self.commanded_rudder_angle);
         w.char(self.commanded_rudder_direction);
@@ -90,7 +87,20 @@ impl NmeaEncodable for Htd {
         w.char(self.off_heading_status);
         w.char(self.off_track_status);
         w.f32(self.vessel_heading);
+    }
+}
+
+impl NmeaEncodable for Htd {
+    const SENTENCE_TYPE: &str = "HTD";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

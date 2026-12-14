@@ -39,17 +39,27 @@ impl Alr {
     }
 }
 
-impl NmeaEncodable for Alr {
-    const SENTENCE_TYPE: &str = "ALR";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Alr {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.string(self.time.as_deref());
         w.string(self.alarm_id.as_deref());
         w.char(self.condition);
         w.char(self.state);
         w.string(self.description.as_deref());
+    }
+}
+
+impl NmeaEncodable for Alr {
+    const SENTENCE_TYPE: &str = "ALR";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

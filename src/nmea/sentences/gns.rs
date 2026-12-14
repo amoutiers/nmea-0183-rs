@@ -56,11 +56,8 @@ impl Gns {
     }
 }
 
-impl NmeaEncodable for Gns {
-    const SENTENCE_TYPE: &str = "GNS";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Gns {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.string(self.time.as_deref());
         w.lat(self.lat);
         w.char(self.ns);
@@ -74,7 +71,20 @@ impl NmeaEncodable for Gns {
         w.f32(self.dgps_age);
         w.string(self.dgps_station.as_deref());
         w.char(self.nav_status);
+    }
+}
+
+impl NmeaEncodable for Gns {
+    const SENTENCE_TYPE: &str = "GNS";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

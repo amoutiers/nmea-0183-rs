@@ -1,6 +1,6 @@
 //! AIS static and voyage data — Type 5 (Class A).
 
-use crate::ais::armor::{extract_string, extract_u32};
+use crate::ais::armor::BitSource;
 
 use super::common::AisClass;
 
@@ -32,29 +32,33 @@ pub struct StaticVoyageData {
 impl StaticVoyageData {
     /// Decode a Type 5 static and voyage data message.
     pub fn decode(bits: &[u8]) -> Option<Self> {
-        if bits.len() < 424 {
+        Self::decode_bits(bits)
+    }
+
+    pub(crate) fn decode_bits<B: BitSource + ?Sized>(bits: &B) -> Option<Self> {
+        if bits.bit_len() < 424 {
             return None;
         }
 
-        let repeat_indicator = extract_u32(bits, 6, 2)? as u8;
-        let mmsi = extract_u32(bits, 8, 30)?;
-        let ais_version = extract_u32(bits, 38, 2)? as u8;
-        let imo = extract_u32(bits, 40, 30)?;
-        let callsign = extract_string(bits, 70, 7)?;
-        let vessel_name = extract_string(bits, 112, 20)?;
-        let ship_type = extract_u32(bits, 232, 8)? as u8;
-        let dimension_to_bow = extract_u32(bits, 240, 9)? as u16;
-        let dimension_to_stern = extract_u32(bits, 249, 9)? as u16;
-        let dimension_to_port = extract_u32(bits, 258, 6)? as u8;
-        let dimension_to_starboard = extract_u32(bits, 264, 6)? as u8;
-        let position_fixing_device = extract_u32(bits, 270, 4)? as u8;
-        let eta_month = optional_range(extract_u32(bits, 274, 4)? as u8, 1, 12);
-        let eta_day = optional_range(extract_u32(bits, 278, 5)? as u8, 1, 31);
-        let eta_hour = optional_range(extract_u32(bits, 283, 5)? as u8, 0, 23);
-        let eta_minute = optional_range(extract_u32(bits, 288, 6)? as u8, 0, 59);
-        let draught_raw = extract_u32(bits, 294, 8)? as u8;
-        let destination = extract_string(bits, 302, 20)?;
-        let dte = extract_u32(bits, 422, 1)? == 1;
+        let repeat_indicator = bits.u32(6, 2)? as u8;
+        let mmsi = bits.u32(8, 30)?;
+        let ais_version = bits.u32(38, 2)? as u8;
+        let imo = bits.u32(40, 30)?;
+        let callsign = bits.string(70, 7)?;
+        let vessel_name = bits.string(112, 20)?;
+        let ship_type = bits.u32(232, 8)? as u8;
+        let dimension_to_bow = bits.u32(240, 9)? as u16;
+        let dimension_to_stern = bits.u32(249, 9)? as u16;
+        let dimension_to_port = bits.u32(258, 6)? as u8;
+        let dimension_to_starboard = bits.u32(264, 6)? as u8;
+        let position_fixing_device = bits.u32(270, 4)? as u8;
+        let eta_month = optional_range(bits.u32(274, 4)? as u8, 1, 12);
+        let eta_day = optional_range(bits.u32(278, 5)? as u8, 1, 31);
+        let eta_hour = optional_range(bits.u32(283, 5)? as u8, 0, 23);
+        let eta_minute = optional_range(bits.u32(288, 6)? as u8, 0, 59);
+        let draught_raw = bits.u32(294, 8)? as u8;
+        let destination = bits.string(302, 20)?;
+        let dte = bits.u32(422, 1)? == 1;
 
         Some(Self {
             repeat_indicator,

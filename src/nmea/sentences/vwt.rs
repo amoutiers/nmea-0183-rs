@@ -40,11 +40,8 @@ impl Vwt {
     }
 }
 
-impl NmeaEncodable for Vwt {
-    const SENTENCE_TYPE: &str = "VWT";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Vwt {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.f32(self.angle);
         w.char(self.angle_lr);
         w.f32(self.speed_knots);
@@ -53,7 +50,20 @@ impl NmeaEncodable for Vwt {
         w.fixed('M');
         w.f32(self.speed_kmh);
         w.fixed('K');
+    }
+}
+
+impl NmeaEncodable for Vwt {
+    const SENTENCE_TYPE: &str = "VWT";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

@@ -35,18 +35,28 @@ impl Zda {
     }
 }
 
-impl NmeaEncodable for Zda {
-    const SENTENCE_TYPE: &str = "ZDA";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Zda {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.string(self.time.as_deref());
         w.u8(self.day);
         w.u8(self.month);
         w.u32(self.year);
         w.i8(self.local_hour_offset);
         w.u8(self.local_min_offset);
+    }
+}
+
+impl NmeaEncodable for Zda {
+    const SENTENCE_TYPE: &str = "ZDA";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

@@ -31,11 +31,8 @@ impl Hsc {
     }
 }
 
-impl NmeaEncodable for Hsc {
-    const SENTENCE_TYPE: &str = "HSC";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Hsc {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.f32(self.cmd_heading_true);
         w.fixed('T');
         w.f32(self.cmd_heading_mag);
@@ -44,7 +41,20 @@ impl NmeaEncodable for Hsc {
         if self.status.is_some() {
             w.char(self.status);
         }
+    }
+}
+
+impl NmeaEncodable for Hsc {
+    const SENTENCE_TYPE: &str = "HSC";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

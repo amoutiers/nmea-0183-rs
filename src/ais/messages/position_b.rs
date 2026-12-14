@@ -1,7 +1,7 @@
 //! AIS position report — Type 18 (Class B standard).
 
 use super::common::PositionTimestamp;
-use crate::ais::armor::{extract_i32, extract_u32};
+use crate::ais::armor::BitSource;
 
 use super::common::AisClass;
 use super::position_a::{ClassBPositionMetadata, PositionReport};
@@ -13,32 +13,36 @@ impl PositionReport {
     /// Requires at least 168 bits; trailing bits are ignored.
     /// Consumed elements must be canonical bits (0 or 1), MSB first.
     pub fn decode_class_b(bits: &[u8]) -> Option<Self> {
-        if bits.len() < 168 {
+        Self::decode_class_b_bits(bits)
+    }
+
+    pub(crate) fn decode_class_b_bits<B: BitSource + ?Sized>(bits: &B) -> Option<Self> {
+        if bits.bit_len() < 168 {
             return None;
         }
 
-        let msg_type = extract_u32(bits, 0, 6)? as u8;
-        let repeat_indicator = extract_u32(bits, 6, 2)? as u8;
-        let mmsi = extract_u32(bits, 8, 30)?;
-        let sog_raw = extract_u32(bits, 46, 10)?;
-        let accuracy = extract_u32(bits, 56, 1)? == 1;
-        let lon_raw = extract_i32(bits, 57, 28)?;
-        let lat_raw = extract_i32(bits, 85, 27)?;
-        let cog_raw = extract_u32(bits, 112, 12)?;
-        let hdg_raw = extract_u32(bits, 124, 9)?;
-        let ts_raw = extract_u32(bits, 133, 6)? as u8;
+        let msg_type = bits.u32(0, 6)? as u8;
+        let repeat_indicator = bits.u32(6, 2)? as u8;
+        let mmsi = bits.u32(8, 30)?;
+        let sog_raw = bits.u32(46, 10)?;
+        let accuracy = bits.u32(56, 1)? == 1;
+        let lon_raw = bits.i32(57, 28)?;
+        let lat_raw = bits.i32(85, 27)?;
+        let cog_raw = bits.u32(112, 12)?;
+        let hdg_raw = bits.u32(124, 9)?;
+        let ts_raw = bits.u32(133, 6)? as u8;
         let class_b = ClassBPositionMetadata {
-            transmit_power_low: extract_u32(bits, 139, 1)? == 1,
-            class_b_cs: extract_u32(bits, 141, 1)? == 1,
-            display_available: extract_u32(bits, 142, 1)? == 1,
-            dsc_capable: extract_u32(bits, 143, 1)? == 1,
-            full_band_capable: extract_u32(bits, 144, 1)? == 1,
-            message_22_capable: extract_u32(bits, 145, 1)? == 1,
-            assigned_mode: extract_u32(bits, 146, 1)? == 1,
-            communication_state_selector: extract_u32(bits, 148, 1)? == 1,
+            transmit_power_low: bits.u32(139, 1)? == 1,
+            class_b_cs: bits.u32(141, 1)? == 1,
+            display_available: bits.u32(142, 1)? == 1,
+            dsc_capable: bits.u32(143, 1)? == 1,
+            full_band_capable: bits.u32(144, 1)? == 1,
+            message_22_capable: bits.u32(145, 1)? == 1,
+            assigned_mode: bits.u32(146, 1)? == 1,
+            communication_state_selector: bits.u32(148, 1)? == 1,
         };
-        let raim = extract_u32(bits, 147, 1)? == 1;
-        let communication_state = extract_u32(bits, 149, 19)?;
+        let raim = bits.u32(147, 1)? == 1;
+        let communication_state = bits.u32(149, 19)?;
 
         Some(Self {
             msg_type,

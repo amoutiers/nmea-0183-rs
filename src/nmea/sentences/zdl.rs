@@ -26,14 +26,24 @@ impl Zdl {
     }
 }
 
+impl Zdl {
+    fn write_fields(&self, w: &mut FieldWriter) {
+        w.string(self.time.as_deref());
+        w.f32(self.distance);
+        w.char(self.point_type);
+    }
+}
+
 impl NmeaEncodable for Zdl {
     const SENTENCE_TYPE: &str = "ZDL";
     fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
         let mut w = FieldWriter::new();
-        w.string(self.time.as_deref());
-        w.f32(self.distance);
-        w.char(self.point_type);
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

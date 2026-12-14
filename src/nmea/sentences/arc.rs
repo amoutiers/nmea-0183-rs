@@ -39,17 +39,27 @@ impl Arc {
     }
 }
 
-impl NmeaEncodable for Arc {
-    const SENTENCE_TYPE: &str = "ARC";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Arc {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.string(self.time.as_deref());
         w.string(self.manufacturer.as_deref());
         w.string(self.alert_id.as_deref());
         w.u8(self.instance);
         w.char(self.command);
+    }
+}
+
+impl NmeaEncodable for Arc {
+    const SENTENCE_TYPE: &str = "ARC";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

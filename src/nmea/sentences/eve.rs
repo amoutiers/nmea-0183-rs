@@ -29,15 +29,25 @@ impl Eve {
     }
 }
 
+impl Eve {
+    fn write_fields(&self, w: &mut FieldWriter) {
+        w.string(self.time.as_deref());
+        w.string(self.tag_code.as_deref());
+        w.string(self.message.as_deref());
+    }
+}
+
 impl NmeaEncodable for Eve {
     const SENTENCE_TYPE: &str = "EVE";
 
     fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
         let mut w = FieldWriter::new();
-        w.string(self.time.as_deref());
-        w.string(self.tag_code.as_deref());
-        w.string(self.message.as_deref());
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

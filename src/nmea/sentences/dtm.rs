@@ -41,11 +41,8 @@ impl Dtm {
     }
 }
 
-impl NmeaEncodable for Dtm {
-    const SENTENCE_TYPE: &str = "DTM";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Dtm {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.string(self.datum.as_deref());
         w.string(self.sub_datum.as_deref());
         w.f32(self.lat_offset);
@@ -54,7 +51,20 @@ impl NmeaEncodable for Dtm {
         w.char(self.ew);
         w.f32(self.alt_offset);
         w.string(self.ref_datum.as_deref());
+    }
+}
+
+impl NmeaEncodable for Dtm {
+    const SENTENCE_TYPE: &str = "DTM";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

@@ -29,15 +29,25 @@ impl Hbt {
     }
 }
 
+impl Hbt {
+    fn write_fields(&self, w: &mut FieldWriter) {
+        w.f32(self.interval);
+        w.char(self.operation_status);
+        w.u8(self.msg_id);
+    }
+}
+
 impl NmeaEncodable for Hbt {
     const SENTENCE_TYPE: &str = "HBT";
 
     fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
         let mut w = FieldWriter::new();
-        w.f32(self.interval);
-        w.char(self.operation_status);
-        w.u8(self.msg_id);
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

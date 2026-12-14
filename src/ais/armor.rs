@@ -4,6 +4,264 @@
 //! represents 6 bits of data. Characters are in the range 0x30-0x77
 //! (ASCII '0' to 'w'), with a gap at 0x58-0x5F (skipped).
 
+/// Maximum armored payload length supported by [`PackedBits`] (matches `FragmentCollector`).
+pub(crate) const MAX_ARMOR_CHARS: usize = 256;
+const PACKED_BYTES: usize = (MAX_ARMOR_CHARS * 6) / 8; // 192 bytes = 1536 bits
+
+/// Stack-allocated packed AIS bit buffer (MSB-first, big-endian byte order).
+pub(crate) struct PackedBits {
+    bytes: [u8; PACKED_BYTES],
+    bit_len: usize,
+}
+
+impl PackedBits {
+    #[inline]
+    pub(crate) fn new() -> Self {
+        Self {
+            bytes: [0; PACKED_BYTES],
+            bit_len: 0,
+        }
+    }
+
+    #[inline]
+    pub(crate) fn bit_len(&self) -> usize {
+        self.bit_len
+    }
+
+    #[inline]
+    pub(crate) fn push_bits(&mut self, value: u32, width: usize) -> bool {
+        let Some(end) = self.bit_len.checked_add(width) else {
+            return false;
+        };
+        if end > PACKED_BYTES * 8 {
+            return false;
+        }
+        let mut remaining = width;
+        let mut pos = self.bit_len;
+        while remaining > 0 {
+            let byte_idx = pos >> 3;
+            let bit_in_byte = pos & 7;
+            let space = 8 - bit_in_byte;
+            let take = remaining.min(space);
+            let shift = remaining - take;
+            let mask = if take == 32 {
+                u32::MAX
+            } else {
+                (1u32 << take) - 1
+            };
+            let chunk = ((value >> shift) & mask) as u8;
+            self.bytes[byte_idx] |= chunk << (space - take);
+            pos += take;
+            remaining -= take;
+        }
+        self.bit_len = end;
+        true
+    }
+
+    #[inline]
+    pub(crate) fn push_zeros(&mut self, width: usize) -> bool {
+        let Some(end) = self.bit_len.checked_add(width) else {
+            return false;
+        };
+        if end > PACKED_BYTES * 8 {
+            return false;
+        }
+        self.bit_len = end;
+        true
+    }
+
+    /// Encode packed bits into a stack-allocated 6-bit ASCII armor buffer.
+    /// Returns `(buf, len, fill_bits)`.
+    pub(crate) fn encode_armor_stack(&self) -> ([u8; MAX_ARMOR_CHARS], usize, u8) {
+        let fill_bits = ((6 - self.bit_len % 6) % 6) as u8;
+        let char_count = (self.bit_len + usize::from(fill_bits)) / 6;
+        let mut out = [0u8; MAX_ARMOR_CHARS];
+        for (char_index, slot) in out.iter_mut().take(char_count).enumerate() {
+            let offset = char_index * 6;
+            let avail = self.bit_len.saturating_sub(offset).min(6);
+            let raw = self.u32_unchecked_range(offset, avail) << (6 - avail);
+            let val = raw as u8;
+            *slot = if val < 40 { val + 48 } else { val + 56 };
+        }
+        (out, char_count, fill_bits)
+    }
+
+    #[inline]
+    fn u32_unchecked_range(&self, offset: usize, len: usize) -> u32 {
+        if len == 0 {
+            return 0;
+        }
+        let end = offset + len;
+        let first_byte = offset >> 3;
+        let last_byte = (end - 1) >> 3;
+        let mut acc: u64 = 0;
+        for &b in &self.bytes[first_byte..=last_byte] {
+            acc = (acc << 8) | u64::from(b);
+        }
+        let trailing_bits = ((last_byte + 1) << 3) - end;
+        let shifted = acc >> trailing_bits;
+        let mask = if len == 32 {
+            u64::from(u32::MAX)
+        } else {
+            (1u64 << len) - 1
+        };
+        (shifted & mask) as u32
+    }
+}
+
+/// Decode a 6-bit ASCII armored AIS payload into a stack-allocated [`PackedBits`] buffer.
+pub(crate) fn decode_armor_packed(payload: &str, fill_bits: u8) -> Option<PackedBits> {
+    if fill_bits > 5 || payload.len() > MAX_ARMOR_CHARS {
+        return None;
+    }
+    let total_bits = payload.len() * 6;
+    let fill = usize::from(fill_bits);
+    if fill > total_bits {
+        return None;
+    }
+
+    let mut bytes = [0u8; PACKED_BYTES];
+    let mut acc: u32 = 0;
+    let mut acc_bits: u32 = 0;
+    let mut byte_idx = 0usize;
+
+    for ch in payload.bytes() {
+        if !(0x30..=0x57).contains(&ch) && !(0x60..=0x77).contains(&ch) {
+            return None;
+        }
+        let mut val = ch - 48;
+        if val > 40 {
+            val -= 8;
+        }
+        acc = (acc << 6) | u32::from(val);
+        acc_bits += 6;
+        if acc_bits >= 8 {
+            acc_bits -= 8;
+            bytes[byte_idx] = (acc >> acc_bits) as u8;
+            byte_idx += 1;
+        }
+    }
+    if acc_bits > 0 {
+        bytes[byte_idx] = (acc << (8 - acc_bits)) as u8;
+    }
+
+    Some(PackedBits {
+        bytes,
+        bit_len: total_bits - fill,
+    })
+}
+
+#[inline]
+fn decode_six_bit_char(val: u8) -> char {
+    match val {
+        0 => '@',
+        1..=26 => (b'A' + val - 1) as char,
+        27..=31 => (b'[' + val - 27) as char,
+        32 => ' ',
+        33..=57 => (b'!' + val - 33) as char,
+        58..=63 => (b':' + val - 58) as char,
+        _ => '?',
+    }
+}
+
+/// Internal abstraction over unpacked (`&[u8]`) and packed ([`PackedBits`]) AIS bit streams.
+pub(crate) trait BitSource {
+    fn bit_len(&self) -> usize;
+    fn u32(&self, offset: usize, len: usize) -> Option<u32>;
+
+    #[inline]
+    fn i32(&self, offset: usize, len: usize) -> Option<i32> {
+        let raw = self.u32(offset, len)?;
+        if len > 0 && (raw >> (len - 1)) & 1 == 1 {
+            let mask = if len >= 32 { 0 } else { u32::MAX << len };
+            Some((raw | mask) as i32)
+        } else {
+            Some(raw as i32)
+        }
+    }
+
+    fn string(&self, offset: usize, num_chars: usize) -> Option<String> {
+        let bit_len = num_chars.checked_mul(6)?;
+        let end = offset.checked_add(bit_len)?;
+        if end > self.bit_len() {
+            return None;
+        }
+        let mut s = String::with_capacity(num_chars);
+        let mut pos = offset;
+        for _ in 0..num_chars {
+            let val = self.u32(pos, 6)? as u8;
+            s.push(decode_six_bit_char(val));
+            pos += 6;
+        }
+        let trimmed_len = s.trim_end_matches(['@', ' ']).len();
+        s.truncate(trimmed_len);
+        Some(s)
+    }
+
+    fn to_bit_vec(&self, start: usize, end: usize) -> Vec<u8>;
+}
+
+impl BitSource for [u8] {
+    #[inline]
+    fn bit_len(&self) -> usize {
+        self.len()
+    }
+
+    #[inline]
+    fn u32(&self, offset: usize, len: usize) -> Option<u32> {
+        extract_u32(self, offset, len)
+    }
+
+    fn to_bit_vec(&self, start: usize, end: usize) -> Vec<u8> {
+        self[start..end].to_vec()
+    }
+}
+
+impl BitSource for Vec<u8> {
+    #[inline]
+    fn bit_len(&self) -> usize {
+        self.len()
+    }
+
+    #[inline]
+    fn u32(&self, offset: usize, len: usize) -> Option<u32> {
+        extract_u32(self, offset, len)
+    }
+
+    fn to_bit_vec(&self, start: usize, end: usize) -> Vec<u8> {
+        self[start..end].to_vec()
+    }
+}
+
+impl BitSource for PackedBits {
+    #[inline]
+    fn bit_len(&self) -> usize {
+        self.bit_len
+    }
+
+    #[inline]
+    fn u32(&self, offset: usize, len: usize) -> Option<u32> {
+        if len > 32 {
+            return None;
+        }
+        let end = offset.checked_add(len)?;
+        if end > self.bit_len {
+            return None;
+        }
+        Some(self.u32_unchecked_range(offset, len))
+    }
+
+    fn to_bit_vec(&self, start: usize, end: usize) -> Vec<u8> {
+        let len = end.saturating_sub(start);
+        let mut out = Vec::with_capacity(len);
+        for pos in start..end {
+            let bit = (self.bytes[pos >> 3] >> (7 - (pos & 7))) & 1;
+            out.push(bit);
+        }
+        out
+    }
+}
+
 /// Decode a 6-bit ASCII armored AIS payload into a bit vector.
 ///
 /// Each character in the input maps to 6 bits. Returns a `Vec<u8>` where
@@ -50,6 +308,7 @@ pub fn decode_armor(payload: &str, fill_bits: u8) -> Option<Vec<u8>> {
 ///
 /// Returns the armored payload and the number of zero fill bits appended to its final
 /// 6-bit character. Callers provide bits MSB first.
+#[cfg(test)]
 pub(crate) fn encode_armor(bits: &[u8]) -> (String, u8) {
     let fill_bits = ((6 - bits.len() % 6) % 6) as u8;
     let char_count = (bits.len() + usize::from(fill_bits)) / 6;
@@ -118,20 +377,12 @@ pub fn extract_string(bits: &[u8], offset: usize, num_chars: usize) -> Option<St
     let mut s = String::with_capacity(num_chars);
     for chunk in chars.chunks_exact(6) {
         let val = extract_u32(chunk, 0, 6)? as u8;
-        let ch = match val {
-            0 => '@',
-            1..=26 => (b'A' + val - 1) as char,
-            27..=31 => (b'[' + val - 27) as char, // [\]^_
-            32 => ' ',
-            33..=57 => (b'!' + val - 33) as char, // !"#$%&'()*+,-./0123456789
-            58..=63 => (b':' + val - 58) as char, // :;<=>?
-            _ => '?',
-        };
-        s.push(ch);
+        s.push(decode_six_bit_char(val));
     }
-    // Trim trailing @ and spaces
-    let trimmed = s.trim_end_matches(['@', ' ']);
-    Some(trimmed.to_string())
+    // Trim trailing @ and spaces in place
+    let trimmed_len = s.trim_end_matches(['@', ' ']).len();
+    s.truncate(trimmed_len);
+    Some(s)
 }
 
 #[cfg(test)]

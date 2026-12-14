@@ -4,7 +4,7 @@
 //! position and identity for navigational aids. Always single-frame.
 
 use super::common::PositionTimestamp;
-use crate::ais::armor::{extract_i32, extract_string, extract_u32};
+use crate::ais::armor::BitSource;
 
 use super::utils::{decode_latitude, decode_longitude};
 
@@ -50,23 +50,23 @@ pub struct AidToNavigation {
 }
 
 impl AidToNavigation {
-    pub(crate) fn decode(bits: &[u8]) -> Option<Self> {
-        if bits.len() < 272 {
+    pub(crate) fn decode<B: BitSource + ?Sized>(bits: &B) -> Option<Self> {
+        if bits.bit_len() < 272 {
             return None;
         }
-        let repeat_indicator = extract_u32(bits, 6, 2)? as u8;
-        let mmsi = extract_u32(bits, 8, 30)?;
-        let aid_type = extract_u32(bits, 38, 5)? as u8;
-        let name = extract_string(bits, 43, 20)?;
-        let lon_raw = extract_i32(bits, 164, 28)?;
-        let lat_raw = extract_i32(bits, 192, 27)?;
-        let timestamp_raw = extract_u32(bits, 253, 6)? as u8;
-        let name_extension = if bits.len() > 272 {
-            let char_count = (bits.len() - 272) / 6;
+        let repeat_indicator = bits.u32(6, 2)? as u8;
+        let mmsi = bits.u32(8, 30)?;
+        let aid_type = bits.u32(38, 5)? as u8;
+        let name = bits.string(43, 20)?;
+        let lon_raw = bits.i32(164, 28)?;
+        let lat_raw = bits.i32(192, 27)?;
+        let timestamp_raw = bits.u32(253, 6)? as u8;
+        let name_extension = if bits.bit_len() > 272 {
+            let char_count = (bits.bit_len() - 272) / 6;
             if char_count == 0 {
                 None
             } else {
-                Some(extract_string(bits, 272, char_count)?)
+                Some(bits.string(272, char_count)?)
             }
         } else {
             None
@@ -78,18 +78,18 @@ impl AidToNavigation {
             name,
             lat: decode_latitude(lat_raw),
             lon: decode_longitude(lon_raw),
-            position_accuracy: extract_u32(bits, 163, 1)? == 1,
-            dimension_to_bow: extract_u32(bits, 219, 9)? as u16,
-            dimension_to_stern: extract_u32(bits, 228, 9)? as u16,
-            dimension_to_port: extract_u32(bits, 237, 6)? as u8,
-            dimension_to_starboard: extract_u32(bits, 243, 6)? as u8,
-            position_fixing_device: extract_u32(bits, 249, 4)? as u8,
+            position_accuracy: bits.u32(163, 1)? == 1,
+            dimension_to_bow: bits.u32(219, 9)? as u16,
+            dimension_to_stern: bits.u32(228, 9)? as u16,
+            dimension_to_port: bits.u32(237, 6)? as u8,
+            dimension_to_starboard: bits.u32(243, 6)? as u8,
+            position_fixing_device: bits.u32(249, 4)? as u8,
             timestamp: PositionTimestamp::from_six_bits(timestamp_raw),
-            off_position: extract_u32(bits, 259, 1)? == 1,
-            regional_application: extract_u32(bits, 260, 8)? as u8,
-            raim: extract_u32(bits, 268, 1)? == 1,
-            virtual_aid: extract_u32(bits, 269, 1)? == 1,
-            assigned_mode: extract_u32(bits, 270, 1)? == 1,
+            off_position: bits.u32(259, 1)? == 1,
+            regional_application: bits.u32(260, 8)? as u8,
+            raim: bits.u32(268, 1)? == 1,
+            virtual_aid: bits.u32(269, 1)? == 1,
+            assigned_mode: bits.u32(270, 1)? == 1,
             name_extension,
         })
     }

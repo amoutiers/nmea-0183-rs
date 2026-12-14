@@ -35,10 +35,8 @@ impl Msk {
     }
 }
 
-impl NmeaEncodable for Msk {
-    const SENTENCE_TYPE: &str = "MSK";
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Msk {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.f32(self.frequency);
         w.char(self.frequency_mode);
         w.u16(self.beacon_bps);
@@ -46,7 +44,19 @@ impl NmeaEncodable for Msk {
         w.f32(self.mss_interval);
         w.char(self.channel);
         w.char(self.status);
+    }
+}
+
+impl NmeaEncodable for Msk {
+    const SENTENCE_TYPE: &str = "MSK";
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

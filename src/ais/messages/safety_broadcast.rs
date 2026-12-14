@@ -3,7 +3,7 @@
 //! Transmitted by vessels and shore stations (coast guard, port authority) to broadcast
 //! safety-critical text messages. Long text payloads may span multiple AIVDM/AIVDO sentences.
 
-use crate::ais::armor::{extract_string, extract_u32};
+use crate::ais::armor::BitSource;
 
 /// AIS Type 14 — Safety-Related Broadcast Message.
 ///
@@ -23,15 +23,15 @@ pub struct SafetyBroadcast {
 }
 
 impl SafetyBroadcast {
-    pub(crate) fn decode(bits: &[u8]) -> Option<Self> {
-        if bits.len() < 40 {
+    pub(crate) fn decode<B: BitSource + ?Sized>(bits: &B) -> Option<Self> {
+        if bits.bit_len() < 40 {
             return None;
         }
-        let repeat_indicator = extract_u32(bits, 6, 2)? as u8;
-        let mmsi = extract_u32(bits, 8, 30)?;
-        let char_count = bits.len().saturating_sub(40) / 6;
+        let repeat_indicator = bits.u32(6, 2)? as u8;
+        let mmsi = bits.u32(8, 30)?;
+        let char_count = bits.bit_len().saturating_sub(40) / 6;
         let text = if char_count > 0 {
-            extract_string(bits, 40, char_count)?
+            bits.string(40, char_count)?
         } else {
             String::new()
         };

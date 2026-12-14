@@ -77,11 +77,8 @@ impl Mda {
     }
 }
 
-impl NmeaEncodable for Mda {
-    const SENTENCE_TYPE: &str = "MDA";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Mda {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.f32(self.baro_inches);
         w.char(self.baro_inches_unit);
         w.f32(self.baro_bars);
@@ -102,7 +99,20 @@ impl NmeaEncodable for Mda {
         w.char(self.wind_speed_knots_unit);
         w.f32(self.wind_speed_ms);
         w.char(self.wind_speed_ms_unit);
+    }
+}
+
+impl NmeaEncodable for Mda {
+    const SENTENCE_TYPE: &str = "MDA";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

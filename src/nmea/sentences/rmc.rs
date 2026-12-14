@@ -56,11 +56,8 @@ impl Rmc {
     }
 }
 
-impl NmeaEncodable for Rmc {
-    const SENTENCE_TYPE: &str = "RMC";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Rmc {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.string(self.time.as_deref());
         w.char(self.status);
         w.lat(self.lat);
@@ -74,7 +71,20 @@ impl NmeaEncodable for Rmc {
         w.char(self.mag_var_ew);
         w.char(self.pos_mode);
         w.char(self.nav_status);
+    }
+}
+
+impl NmeaEncodable for Rmc {
+    const SENTENCE_TYPE: &str = "RMC";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

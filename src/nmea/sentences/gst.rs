@@ -41,11 +41,8 @@ impl Gst {
     }
 }
 
-impl NmeaEncodable for Gst {
-    const SENTENCE_TYPE: &str = "GST";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Gst {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.string(self.time.as_deref());
         w.f32(self.range_rms);
         w.f32(self.std_major);
@@ -54,7 +51,20 @@ impl NmeaEncodable for Gst {
         w.f32(self.std_lat);
         w.f32(self.std_lon);
         w.f32(self.std_alt);
+    }
+}
+
+impl NmeaEncodable for Gst {
+    const SENTENCE_TYPE: &str = "GST";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

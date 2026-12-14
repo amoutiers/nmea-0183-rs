@@ -26,15 +26,25 @@ impl Ztg {
     }
 }
 
+impl Ztg {
+    fn write_fields(&self, w: &mut FieldWriter) {
+        w.string(self.observation_time.as_deref());
+        w.string(self.time_to_go.as_deref());
+        w.string(self.destination_waypoint.as_deref());
+    }
+}
+
 impl NmeaEncodable for Ztg {
     const SENTENCE_TYPE: &str = "ZTG";
 
     fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
         let mut w = FieldWriter::new();
-        w.string(self.observation_time.as_deref());
-        w.string(self.time_to_go.as_deref());
-        w.string(self.destination_waypoint.as_deref());
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

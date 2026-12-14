@@ -41,11 +41,8 @@ impl Vtg {
     }
 }
 
-impl NmeaEncodable for Vtg {
-    const SENTENCE_TYPE: &str = "VTG";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Vtg {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.f32(self.course_true);
         w.fixed('T');
         w.f32(self.course_mag);
@@ -55,7 +52,20 @@ impl NmeaEncodable for Vtg {
         w.f32(self.speed_kmh);
         w.fixed('K');
         w.char(self.mode);
+    }
+}
+
+impl NmeaEncodable for Vtg {
+    const SENTENCE_TYPE: &str = "VTG";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

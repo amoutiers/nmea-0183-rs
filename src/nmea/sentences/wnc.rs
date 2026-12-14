@@ -33,18 +33,28 @@ impl Wnc {
     }
 }
 
-impl NmeaEncodable for Wnc {
-    const SENTENCE_TYPE: &str = "WNC";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Wnc {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.f32(self.distance_nm);
         w.fixed('N');
         w.f32(self.distance_km);
         w.fixed('K');
         w.string(self.destination_waypoint.as_deref());
         w.string(self.origin_waypoint.as_deref());
+    }
+}
+
+impl NmeaEncodable for Wnc {
+    const SENTENCE_TYPE: &str = "WNC";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

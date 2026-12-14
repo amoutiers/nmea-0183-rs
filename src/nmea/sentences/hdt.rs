@@ -20,14 +20,24 @@ impl Hdt {
     }
 }
 
+impl Hdt {
+    fn write_fields(&self, w: &mut FieldWriter) {
+        w.f32(self.heading_true);
+        w.fixed('T');
+    }
+}
+
 impl NmeaEncodable for Hdt {
     const SENTENCE_TYPE: &str = "HDT";
 
     fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
         let mut w = FieldWriter::new();
-        w.f32(self.heading_true);
-        w.fixed('T');
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

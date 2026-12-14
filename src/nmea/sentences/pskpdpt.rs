@@ -44,19 +44,29 @@ impl Pskpdpt {
     }
 }
 
-impl NmeaEncodable for Pskpdpt {
-    const SENTENCE_TYPE: &str = "PSKPDPT";
-    const PROPRIETARY: bool = true;
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Pskpdpt {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.f32(self.depth);
         w.f32(self.offset);
         w.f32(self.range_scale);
         w.u8(self.echo_strength);
         w.u8(self.channel);
         w.string(self.transducer_location.as_deref());
+    }
+}
+
+impl NmeaEncodable for Pskpdpt {
+    const SENTENCE_TYPE: &str = "PSKPDPT";
+    const PROPRIETARY: bool = true;
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

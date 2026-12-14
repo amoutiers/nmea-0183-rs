@@ -56,11 +56,8 @@ impl Hrm {
     }
 }
 
-impl NmeaEncodable for Hrm {
-    const SENTENCE_TYPE: &str = "HRM";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Hrm {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.f32(self.heel_angle);
         w.f32(self.roll_period);
         w.f32(self.roll_amplitude_port);
@@ -74,6 +71,19 @@ impl NmeaEncodable for Hrm {
         w.u16(self.peak_hold_reset_year);
         w.f32(self.heel_angle_alert_threshold);
         w.char(self.sentence_status);
+    }
+}
+
+impl NmeaEncodable for Hrm {
+    const SENTENCE_TYPE: &str = "HRM";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }

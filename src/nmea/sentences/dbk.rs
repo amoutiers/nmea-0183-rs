@@ -31,18 +31,28 @@ impl Dbk {
     }
 }
 
-impl NmeaEncodable for Dbk {
-    const SENTENCE_TYPE: &str = "DBK";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Dbk {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.f32(self.depth_feet);
         w.fixed('f');
         w.f32(self.depth_meters);
         w.fixed('M');
         w.f32(self.depth_fathoms);
         w.fixed('F');
+    }
+}
+
+impl NmeaEncodable for Dbk {
+    const SENTENCE_TYPE: &str = "DBK";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

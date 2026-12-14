@@ -32,17 +32,27 @@ impl Aam {
     }
 }
 
-impl NmeaEncodable for Aam {
-    const SENTENCE_TYPE: &str = "AAM";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Aam {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.char(self.arrce);
         w.char(self.perp);
         w.f32(self.crad);
         w.char(self.cunit);
         w.string(self.wpt.as_deref());
+    }
+}
+
+impl NmeaEncodable for Aam {
+    const SENTENCE_TYPE: &str = "AAM";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

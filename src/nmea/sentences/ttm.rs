@@ -77,11 +77,8 @@ impl Ttm {
     }
 }
 
-impl NmeaEncodable for Ttm {
-    const SENTENCE_TYPE: &str = "TTM";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Ttm {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.u8(self.target_num);
         w.f32(self.dist);
         w.f32(self.bearing);
@@ -97,7 +94,20 @@ impl NmeaEncodable for Ttm {
         w.char(self.ref_target);
         w.string(self.time.as_deref());
         w.char(self.acq_type);
+    }
+}
+
+impl NmeaEncodable for Ttm {
+    const SENTENCE_TYPE: &str = "TTM";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

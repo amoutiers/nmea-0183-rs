@@ -55,11 +55,8 @@ impl Cur {
     }
 }
 
-impl NmeaEncodable for Cur {
-    const SENTENCE_TYPE: &str = "CUR";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Cur {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.char(self.validity);
         w.u8(self.data_set_number);
         w.u8(self.layer_number);
@@ -71,7 +68,20 @@ impl NmeaEncodable for Cur {
         w.f32(self.heading);
         w.char(self.heading_reference);
         w.char(self.speed_reference);
+    }
+}
+
+impl NmeaEncodable for Cur {
+    const SENTENCE_TYPE: &str = "CUR";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

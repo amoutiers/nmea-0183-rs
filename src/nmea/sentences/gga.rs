@@ -59,11 +59,8 @@ impl Gga {
     }
 }
 
-impl NmeaEncodable for Gga {
-    const SENTENCE_TYPE: &str = "GGA";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Gga {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.string(self.time.as_deref());
         w.lat(self.lat);
         w.char(self.ns);
@@ -78,7 +75,20 @@ impl NmeaEncodable for Gga {
         w.char(self.geoid_unit);
         w.f32(self.dgps_age);
         w.string(self.dgps_station.as_deref());
+    }
+}
+
+impl NmeaEncodable for Gga {
+    const SENTENCE_TYPE: &str = "GGA";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

@@ -32,17 +32,27 @@ impl Abk {
     }
 }
 
-impl NmeaEncodable for Abk {
-    const SENTENCE_TYPE: &str = "ABK";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Abk {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.string(self.mmsi.as_deref());
         w.char(self.channel);
         w.u8(self.message_id);
         w.string(self.sequence.as_deref());
         w.u8(self.ack_type);
+    }
+}
+
+impl NmeaEncodable for Abk {
+    const SENTENCE_TYPE: &str = "ABK";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

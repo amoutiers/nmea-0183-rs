@@ -1,6 +1,6 @@
 //! AIS Type 20 — Data link management.
 
-use crate::ais::armor::extract_u32;
+use crate::ais::armor::BitSource;
 
 /// A FATDMA reservation block from a Type 20 message.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -22,24 +22,24 @@ pub struct DataLinkManagement {
 }
 
 impl DataLinkManagement {
-    pub(crate) fn decode(bits: &[u8]) -> Option<Self> {
-        if bits.len() < 72 {
+    pub(crate) fn decode<B: BitSource + ?Sized>(bits: &B) -> Option<Self> {
+        if bits.bit_len() < 72 {
             return None;
         }
         let mut reservations = Vec::new();
         let mut offset = 40;
-        while offset + 30 <= bits.len() && reservations.len() < 4 {
+        while offset + 30 <= bits.bit_len() && reservations.len() < 4 {
             reservations.push(SlotReservation {
-                offset: extract_u32(bits, offset, 12)? as u16,
-                slots: extract_u32(bits, offset + 12, 4)? as u8,
-                timeout: extract_u32(bits, offset + 16, 3)? as u8,
-                increment: extract_u32(bits, offset + 19, 11)? as u16,
+                offset: bits.u32(offset, 12)? as u16,
+                slots: bits.u32(offset + 12, 4)? as u8,
+                timeout: bits.u32(offset + 16, 3)? as u8,
+                increment: bits.u32(offset + 19, 11)? as u16,
             });
             offset += 30;
         }
         Some(Self {
-            repeat_indicator: extract_u32(bits, 6, 2)? as u8,
-            mmsi: extract_u32(bits, 8, 30)?,
+            repeat_indicator: bits.u32(6, 2)? as u8,
+            mmsi: bits.u32(8, 30)?,
             reservations,
         })
     }

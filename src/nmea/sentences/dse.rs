@@ -59,11 +59,8 @@ impl Dse {
     }
 }
 
-impl NmeaEncodable for Dse {
-    const SENTENCE_TYPE: &str = "DSE";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Dse {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.u8(self.total);
         w.u8(self.number);
         w.char(self.ack);
@@ -72,7 +69,20 @@ impl NmeaEncodable for Dse {
             w.string(ds.code.as_deref());
             w.string(ds.data.as_deref());
         }
+    }
+}
+
+impl NmeaEncodable for Dse {
+    const SENTENCE_TYPE: &str = "DSE";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

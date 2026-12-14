@@ -41,11 +41,8 @@ impl Trc {
     }
 }
 
-impl NmeaEncodable for Trc {
-    const SENTENCE_TYPE: &str = "TRC";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Trc {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.string(self.thruster_number.as_deref());
         w.f32(self.rpm_demand);
         w.char(self.rpm_mode);
@@ -54,7 +51,20 @@ impl NmeaEncodable for Trc {
         w.f32(self.azimuth_demand);
         w.char(self.operating_location);
         w.char(self.sentence_status);
+    }
+}
+
+impl NmeaEncodable for Trc {
+    const SENTENCE_TYPE: &str = "TRC";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

@@ -40,18 +40,28 @@ impl Pklid {
     }
 }
 
+impl Pklid {
+    fn write_fields(&self, w: &mut FieldWriter) {
+        w.string(self.version.as_deref());
+        w.string(self.fleet.as_deref());
+        w.string(self.unit_id.as_deref());
+        w.string(self.status.as_deref());
+        w.string(self.extension.as_deref());
+    }
+}
+
 impl NmeaEncodable for Pklid {
     const SENTENCE_TYPE: &str = "PKLID";
     const PROPRIETARY: bool = true;
 
     fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
         let mut w = FieldWriter::new();
-        w.string(self.version.as_deref());
-        w.string(self.fleet.as_deref());
-        w.string(self.unit_id.as_deref());
-        w.string(self.status.as_deref());
-        w.string(self.extension.as_deref());
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

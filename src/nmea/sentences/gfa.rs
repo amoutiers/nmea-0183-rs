@@ -44,11 +44,8 @@ impl Gfa {
     }
 }
 
-impl NmeaEncodable for Gfa {
-    const SENTENCE_TYPE: &str = "GFA";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Gfa {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.string(self.time.as_deref());
         w.f32(self.horizontal_protection_level);
         w.f32(self.vertical_protection_level);
@@ -58,7 +55,20 @@ impl NmeaEncodable for Gfa {
         w.f32(self.altitude_std_dev);
         w.f32(self.selected_accuracy_level);
         w.string(self.integrity_status.as_deref());
+    }
+}
+
+impl NmeaEncodable for Gfa {
+    const SENTENCE_TYPE: &str = "GFA";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

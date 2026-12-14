@@ -1,6 +1,6 @@
 //! AIS Type 12 — Addressed Safety-Related Message.
 
-use crate::ais::armor::{extract_string, extract_u32};
+use crate::ais::armor::BitSource;
 
 /// AIS Type 12 — Addressed Safety-Related Message.
 ///
@@ -21,18 +21,18 @@ pub struct SafetyAddressed {
 }
 
 impl SafetyAddressed {
-    pub(crate) fn decode(bits: &[u8]) -> Option<Self> {
-        if bits.len() < 72 {
+    pub(crate) fn decode<B: BitSource + ?Sized>(bits: &B) -> Option<Self> {
+        if bits.bit_len() < 72 {
             return None;
         }
-        let repeat_indicator = extract_u32(bits, 6, 2)? as u8;
-        let mmsi = extract_u32(bits, 8, 30)?;
-        let sequence = extract_u32(bits, 38, 2)? as u8;
-        let dest_mmsi = extract_u32(bits, 40, 30)?;
-        let retransmit = extract_u32(bits, 70, 1)? == 1;
-        let char_count = bits.len().saturating_sub(72) / 6;
+        let repeat_indicator = bits.u32(6, 2)? as u8;
+        let mmsi = bits.u32(8, 30)?;
+        let sequence = bits.u32(38, 2)? as u8;
+        let dest_mmsi = bits.u32(40, 30)?;
+        let retransmit = bits.u32(70, 1)? == 1;
+        let char_count = bits.bit_len().saturating_sub(72) / 6;
         let text = if char_count > 0 {
-            extract_string(bits, 72, char_count)?
+            bits.string(72, char_count)?
         } else {
             String::new()
         };

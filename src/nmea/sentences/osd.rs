@@ -53,11 +53,8 @@ impl Osd {
     }
 }
 
-impl NmeaEncodable for Osd {
-    const SENTENCE_TYPE: &str = "OSD";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Osd {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.f32(self.heading);
         w.char(self.heading_status);
         w.f32(self.vessel_course);
@@ -67,7 +64,20 @@ impl NmeaEncodable for Osd {
         w.f32(self.vessel_set);
         w.f32(self.vessel_drift);
         w.char(self.speed_units);
+    }
+}
+
+impl NmeaEncodable for Osd {
+    const SENTENCE_TYPE: &str = "OSD";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

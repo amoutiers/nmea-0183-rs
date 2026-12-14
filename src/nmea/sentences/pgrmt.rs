@@ -56,12 +56,8 @@ impl Pgrmt {
     }
 }
 
-impl NmeaEncodable for Pgrmt {
-    const SENTENCE_TYPE: &str = "PGRMT";
-    const PROPRIETARY: bool = true;
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Pgrmt {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.string(self.product_info.as_deref());
         w.char(self.rom_checksum);
         w.char(self.receiver_failure);
@@ -71,7 +67,21 @@ impl NmeaEncodable for Pgrmt {
         w.char(self.data_collection);
         w.string(self.sensor_temp.as_deref());
         w.char(self.sensor_config);
+    }
+}
+
+impl NmeaEncodable for Pgrmt {
+    const SENTENCE_TYPE: &str = "PGRMT";
+    const PROPRIETARY: bool = true;
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

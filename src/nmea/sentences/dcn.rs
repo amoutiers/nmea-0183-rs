@@ -78,11 +78,8 @@ impl Dcn {
     }
 }
 
-impl NmeaEncodable for Dcn {
-    const SENTENCE_TYPE: &str = "DCN";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Dcn {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.string(self.chain_id.map(|value| format!("{value:02}")).as_deref());
         w.string(self.red_zone.as_deref());
         w.f32(self.red_line);
@@ -99,7 +96,20 @@ impl NmeaEncodable for Dcn {
         w.f32(self.position_uncertainty_nm);
         w.fixed('N');
         w.u8(self.fix_basis);
+    }
+}
+
+impl NmeaEncodable for Dcn {
+    const SENTENCE_TYPE: &str = "DCN";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

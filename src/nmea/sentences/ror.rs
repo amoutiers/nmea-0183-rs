@@ -42,11 +42,8 @@ impl Ror {
     }
 }
 
-impl NmeaEncodable for Ror {
-    const SENTENCE_TYPE: &str = "ROR";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Ror {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.f32(self.starboard_order);
         w.char(self.starboard_status);
         w.f32(self.port_order);
@@ -56,6 +53,19 @@ impl NmeaEncodable for Ror {
         w.char(self.center_status);
         w.f32(self.bow_order);
         w.char(self.bow_status);
+    }
+}
+
+impl NmeaEncodable for Ror {
+    const SENTENCE_TYPE: &str = "ROR";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }

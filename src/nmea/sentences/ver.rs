@@ -50,11 +50,8 @@ impl Ver {
     }
 }
 
-impl NmeaEncodable for Ver {
-    const SENTENCE_TYPE: &str = "VER";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Ver {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.u8(self.total_sentences);
         w.u8(self.sentence_number);
         w.string(self.device_type.as_deref());
@@ -65,7 +62,20 @@ impl NmeaEncodable for Ver {
         w.string(self.software_revision.as_deref());
         w.string(self.hardware_revision.as_deref());
         w.string(self.sequence_id.as_deref());
+    }
+}
+
+impl NmeaEncodable for Ver {
+    const SENTENCE_TYPE: &str = "VER";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

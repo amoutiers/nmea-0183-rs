@@ -36,11 +36,8 @@ impl Mwd {
     }
 }
 
-impl NmeaEncodable for Mwd {
-    const SENTENCE_TYPE: &str = "MWD";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Mwd {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.f32(self.wind_dir_true);
         w.fixed('T');
         w.f32(self.wind_dir_mag);
@@ -49,7 +46,20 @@ impl NmeaEncodable for Mwd {
         w.fixed('N');
         w.f32(self.wind_speed_ms);
         w.fixed('M');
+    }
+}
+
+impl NmeaEncodable for Mwd {
+    const SENTENCE_TYPE: &str = "MWD";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

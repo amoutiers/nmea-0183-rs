@@ -21,14 +21,24 @@ impl Spw {
     }
 }
 
-impl NmeaEncodable for Spw {
-    const SENTENCE_TYPE: &'static str = "SPW";
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Spw {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.string(self.protected_sentence.as_deref());
         w.string(self.identifier.as_deref());
         w.u8(self.password_level);
         w.string(self.password.as_deref());
+    }
+}
+
+impl NmeaEncodable for Spw {
+    const SENTENCE_TYPE: &'static str = "SPW";
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }

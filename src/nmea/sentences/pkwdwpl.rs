@@ -69,12 +69,8 @@ impl Pkwdwpl {
     }
 }
 
-impl NmeaEncodable for Pkwdwpl {
-    const SENTENCE_TYPE: &str = "PKWDWPL";
-    const PROPRIETARY: bool = true;
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Pkwdwpl {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.string(self.time.as_deref());
         w.char(self.validity);
         w.lat(self.lat);
@@ -87,7 +83,21 @@ impl NmeaEncodable for Pkwdwpl {
         w.f32(self.altitude);
         w.string(self.wpt_name.as_deref());
         w.string(self.table_symbol.as_deref());
+    }
+}
+
+impl NmeaEncodable for Pkwdwpl {
+    const SENTENCE_TYPE: &str = "PKWDWPL";
+    const PROPRIETARY: bool = true;
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

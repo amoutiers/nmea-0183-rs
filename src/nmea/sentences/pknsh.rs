@@ -48,12 +48,8 @@ impl Pknsh {
     }
 }
 
-impl NmeaEncodable for Pknsh {
-    const SENTENCE_TYPE: &str = "PKNSH";
-    const PROPRIETARY: bool = true;
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Pknsh {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.lat(self.lat);
         w.char(self.ns);
         w.lon(self.lon);
@@ -61,7 +57,21 @@ impl NmeaEncodable for Pknsh {
         w.string(self.time.as_deref());
         w.char(self.validity);
         w.string(self.unit_id.as_deref());
+    }
+}
+
+impl NmeaEncodable for Pknsh {
+    const SENTENCE_TYPE: &str = "PKNSH";
+    const PROPRIETARY: bool = true;
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

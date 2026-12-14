@@ -32,16 +32,26 @@ impl Epv {
     }
 }
 
-impl NmeaEncodable for Epv {
-    const SENTENCE_TYPE: &str = "EPV";
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Epv {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.char(self.status);
         w.string(self.equipment_type.as_deref());
         w.string(self.equipment_id.as_deref());
         w.u32(self.property_id);
         w.string(self.value.as_deref());
+    }
+}
+
+impl NmeaEncodable for Epv {
+    const SENTENCE_TYPE: &str = "EPV";
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

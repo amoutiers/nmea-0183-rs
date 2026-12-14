@@ -76,12 +76,8 @@ impl Pknds {
     }
 }
 
-impl NmeaEncodable for Pknds {
-    const SENTENCE_TYPE: &str = "PKNDS";
-    const PROPRIETARY: bool = true;
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Pknds {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.string(self.time.as_deref());
         w.char(self.validity);
         w.lat(self.lat);
@@ -96,7 +92,21 @@ impl NmeaEncodable for Pknds {
         w.string(self.unit_id.as_deref());
         w.string(self.status.as_deref());
         w.string(self.extension.as_deref());
+    }
+}
+
+impl NmeaEncodable for Pknds {
+    const SENTENCE_TYPE: &str = "PKNDS";
+    const PROPRIETARY: bool = true;
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

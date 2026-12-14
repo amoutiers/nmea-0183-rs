@@ -32,17 +32,27 @@ impl Hdg {
     }
 }
 
-impl NmeaEncodable for Hdg {
-    const SENTENCE_TYPE: &str = "HDG";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Hdg {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.f32(self.heading_mag);
         w.f32(self.deviation);
         w.char(self.deviation_ew);
         w.f32(self.variation);
         w.char(self.variation_ew);
+    }
+}
+
+impl NmeaEncodable for Hdg {
+    const SENTENCE_TYPE: &str = "HDG";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

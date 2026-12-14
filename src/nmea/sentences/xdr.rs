@@ -125,18 +125,28 @@ impl Xdr {
     }
 }
 
-impl NmeaEncodable for Xdr {
-    const SENTENCE_TYPE: &str = "XDR";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Xdr {
+    fn write_fields(&self, w: &mut FieldWriter) {
         for g in &self.groups {
             w.char(g.sensor_type);
             w.f32(g.value);
             w.char(g.unit);
             w.string(g.name.as_deref());
         }
+    }
+}
+
+impl NmeaEncodable for Xdr {
+    const SENTENCE_TYPE: &str = "XDR";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

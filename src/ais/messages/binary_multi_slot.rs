@@ -1,6 +1,6 @@
 //! AIS Type 26 — Multiple slot binary message with communication state.
 
-use crate::ais::armor::extract_u32;
+use crate::ais::armor::BitSource;
 
 /// AIS Type 26 multiple-slot binary message.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -17,29 +17,29 @@ pub struct BinaryMultiSlot {
 }
 
 impl BinaryMultiSlot {
-    pub(crate) fn decode(bits: &[u8]) -> Option<Self> {
-        if bits.len() < 64 {
+    pub(crate) fn decode<B: BitSource + ?Sized>(bits: &B) -> Option<Self> {
+        if bits.bit_len() < 64 {
             return None;
         }
-        let addressed = extract_u32(bits, 38, 1)? == 1;
+        let addressed = bits.u32(38, 1)? == 1;
         let data_start = if addressed { 72 } else { 40 };
-        let data_end = bits.len().checked_sub(24)?;
-        let communication_state_start = bits.len().checked_sub(20)?;
+        let data_end = bits.bit_len().checked_sub(24)?;
+        let communication_state_start = bits.bit_len().checked_sub(20)?;
         if data_end < data_start {
             return None;
         }
         Some(Self {
-            repeat_indicator: extract_u32(bits, 6, 2)? as u8,
-            mmsi: extract_u32(bits, 8, 30)?,
+            repeat_indicator: bits.u32(6, 2)? as u8,
+            mmsi: bits.u32(8, 30)?,
             destination_mmsi: if addressed {
-                Some(extract_u32(bits, 40, 30)?)
+                Some(bits.u32(40, 30)?)
             } else {
                 None
             },
-            binary_data_flag: extract_u32(bits, 39, 1)? == 1,
-            data: bits[data_start..data_end].to_vec(),
-            communication_state_selector: extract_u32(bits, communication_state_start, 1)? == 1,
-            communication_state: extract_u32(bits, communication_state_start + 1, 19)?,
+            binary_data_flag: bits.u32(39, 1)? == 1,
+            data: bits.to_bit_vec(data_start, data_end),
+            communication_state_selector: bits.u32(communication_state_start, 1)? == 1,
+            communication_state: bits.u32(communication_state_start + 1, 19)?,
         })
     }
 }

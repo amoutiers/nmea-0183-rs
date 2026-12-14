@@ -2,7 +2,7 @@
 
 use super::common::PositionTimestamp;
 use super::utils::{decode_cog, decode_latitude, decode_longitude};
-use crate::ais::armor::{extract_i32, extract_u32};
+use crate::ais::armor::BitSource;
 
 /// AIS Type 9 — Standard SAR Aircraft Position Report.
 ///
@@ -42,27 +42,27 @@ pub struct SarAircraftReport {
 }
 
 impl SarAircraftReport {
-    pub(crate) fn decode(bits: &[u8]) -> Option<Self> {
-        if bits.len() < 168 {
+    pub(crate) fn decode<B: BitSource + ?Sized>(bits: &B) -> Option<Self> {
+        if bits.bit_len() < 168 {
             return None;
         }
-        let repeat_indicator = extract_u32(bits, 6, 2)? as u8;
-        let mmsi = extract_u32(bits, 8, 30)?;
-        let alt_raw = extract_u32(bits, 38, 12)?;
-        let sog_raw = extract_u32(bits, 50, 10)?;
-        let accuracy = extract_u32(bits, 60, 1)? == 1;
-        let lon_raw = extract_i32(bits, 61, 28)?;
-        let lat_raw = extract_i32(bits, 89, 27)?;
-        let cog_raw = extract_u32(bits, 116, 12)?;
-        let ts_raw = extract_u32(bits, 128, 6)? as u8;
-        let regional_application = extract_u32(bits, 134, 8)? as u8;
+        let repeat_indicator = bits.u32(6, 2)? as u8;
+        let mmsi = bits.u32(8, 30)?;
+        let alt_raw = bits.u32(38, 12)?;
+        let sog_raw = bits.u32(50, 10)?;
+        let accuracy = bits.u32(60, 1)? == 1;
+        let lon_raw = bits.i32(61, 28)?;
+        let lat_raw = bits.i32(89, 27)?;
+        let cog_raw = bits.u32(116, 12)?;
+        let ts_raw = bits.u32(128, 6)? as u8;
+        let regional_application = bits.u32(134, 8)? as u8;
         // ITU-R M.1371 Type 9: regional/reserved 134-141, DTE@142, spare 143-145,
         // assigned@146, RAIM@147.
-        let dte = extract_u32(bits, 142, 1)? == 1; // Note: DTE=0 means "DTE ready"
-        let assigned = extract_u32(bits, 146, 1)? == 1;
-        let raim = extract_u32(bits, 147, 1)? == 1;
-        let communication_state_selector = extract_u32(bits, 148, 1)? == 1;
-        let communication_state = extract_u32(bits, 149, 19)?;
+        let dte = bits.u32(142, 1)? == 1; // Note: DTE=0 means "DTE ready"
+        let assigned = bits.u32(146, 1)? == 1;
+        let raim = bits.u32(147, 1)? == 1;
+        let communication_state_selector = bits.u32(148, 1)? == 1;
+        let communication_state = bits.u32(149, 19)?;
         Some(Self {
             repeat_indicator,
             mmsi,

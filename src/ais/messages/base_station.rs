@@ -4,7 +4,7 @@
 //! Provides UTC time synchronization and precise position for fixed reference stations.
 //! Uses the same 168-bit layout as Type 1 but with UTC fields instead of voyage data.
 
-use crate::ais::armor::{extract_i32, extract_u32};
+use crate::ais::armor::BitSource;
 
 use super::utils::{decode_latitude, decode_longitude};
 
@@ -60,26 +60,26 @@ pub struct BaseStationReport {
 
 impl BaseStationReport {
     /// Decode a Type 4 Base Station Report from AIS bits.
-    pub(crate) fn decode(bits: &[u8]) -> Option<Self> {
-        if bits.len() < 168 {
+    pub(crate) fn decode<B: BitSource + ?Sized>(bits: &B) -> Option<Self> {
+        if bits.bit_len() < 168 {
             return None;
         }
 
-        let repeat_indicator = extract_u32(bits, 6, 2)? as u8;
-        let mmsi = extract_u32(bits, 8, 30)?;
-        let year_raw = extract_u32(bits, 38, 14)?;
-        let month_raw = extract_u32(bits, 52, 4)? as u8;
-        let day_raw = extract_u32(bits, 56, 5)? as u8;
-        let hour_raw = extract_u32(bits, 61, 5)? as u8;
-        let minute_raw = extract_u32(bits, 66, 6)? as u8;
-        let second_raw = extract_u32(bits, 72, 6)? as u8;
-        let accuracy = extract_u32(bits, 78, 1)? == 1;
-        let lon_raw = extract_i32(bits, 79, 28)?;
-        let lat_raw = extract_i32(bits, 107, 27)?;
-        let epfd = extract_u32(bits, 134, 4)? as u8;
-        let transmission_control = extract_u32(bits, 138, 1)? == 1;
-        let raim = extract_u32(bits, 148, 1)? == 1;
-        let communication_state = extract_u32(bits, 149, 19)?;
+        let repeat_indicator = bits.u32(6, 2)? as u8;
+        let mmsi = bits.u32(8, 30)?;
+        let year_raw = bits.u32(38, 14)?;
+        let month_raw = bits.u32(52, 4)? as u8;
+        let day_raw = bits.u32(56, 5)? as u8;
+        let hour_raw = bits.u32(61, 5)? as u8;
+        let minute_raw = bits.u32(66, 6)? as u8;
+        let second_raw = bits.u32(72, 6)? as u8;
+        let accuracy = bits.u32(78, 1)? == 1;
+        let lon_raw = bits.i32(79, 28)?;
+        let lat_raw = bits.i32(107, 27)?;
+        let epfd = bits.u32(134, 4)? as u8;
+        let transmission_control = bits.u32(138, 1)? == 1;
+        let raim = bits.u32(148, 1)? == 1;
+        let communication_state = bits.u32(149, 19)?;
 
         Some(Self {
             repeat_indicator,

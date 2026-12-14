@@ -1,6 +1,6 @@
 //! AIS Type 22 — Channel management.
 
-use crate::ais::armor::{extract_i32, extract_u32};
+use crate::ais::armor::BitSource;
 
 /// Area or destination layout selected by a Type 22 message.
 #[derive(Debug, Clone, PartialEq)]
@@ -33,39 +33,37 @@ pub struct ChannelManagement {
 }
 
 impl ChannelManagement {
-    pub(crate) fn decode(bits: &[u8]) -> Option<Self> {
-        if bits.len() < 168 {
+    pub(crate) fn decode<B: BitSource + ?Sized>(bits: &B) -> Option<Self> {
+        if bits.bit_len() < 168 {
             return None;
         }
-        let addressed = extract_u32(bits, 139, 1)? == 1;
+        let addressed = bits.u32(139, 1)? == 1;
         let scope = if addressed {
-            let station_1_mmsi =
-                (extract_u32(bits, 69, 18)? << 12) | (extract_u32(bits, 87, 17)? >> 5);
-            let station_2_mmsi =
-                (extract_u32(bits, 104, 18)? << 12) | (extract_u32(bits, 122, 17)? >> 5);
+            let station_1_mmsi = (bits.u32(69, 18)? << 12) | (bits.u32(87, 17)? >> 5);
+            let station_2_mmsi = (bits.u32(104, 18)? << 12) | (bits.u32(122, 17)? >> 5);
             ChannelManagementScope::Addressed {
                 station_1_mmsi,
                 station_2_mmsi,
             }
         } else {
             ChannelManagementScope::Geographic {
-                northeast_longitude: decode_longitude(extract_i32(bits, 69, 18)?),
-                northeast_latitude: decode_latitude(extract_i32(bits, 87, 17)?),
-                southwest_longitude: decode_longitude(extract_i32(bits, 104, 18)?),
-                southwest_latitude: decode_latitude(extract_i32(bits, 122, 17)?),
+                northeast_longitude: decode_longitude(bits.i32(69, 18)?),
+                northeast_latitude: decode_latitude(bits.i32(87, 17)?),
+                southwest_longitude: decode_longitude(bits.i32(104, 18)?),
+                southwest_latitude: decode_latitude(bits.i32(122, 17)?),
             }
         };
         Some(Self {
-            repeat_indicator: extract_u32(bits, 6, 2)? as u8,
-            mmsi: extract_u32(bits, 8, 30)?,
-            channel_a: extract_u32(bits, 40, 12)? as u16,
-            channel_b: extract_u32(bits, 52, 12)? as u16,
-            tx_rx_mode: extract_u32(bits, 64, 4)? as u8,
-            power_low: extract_u32(bits, 68, 1)? == 1,
+            repeat_indicator: bits.u32(6, 2)? as u8,
+            mmsi: bits.u32(8, 30)?,
+            channel_a: bits.u32(40, 12)? as u16,
+            channel_b: bits.u32(52, 12)? as u16,
+            tx_rx_mode: bits.u32(64, 4)? as u8,
+            power_low: bits.u32(68, 1)? == 1,
             scope,
-            channel_a_bandwidth: extract_u32(bits, 140, 1)? == 1,
-            channel_b_bandwidth: extract_u32(bits, 141, 1)? == 1,
-            transitional_zone_size: extract_u32(bits, 142, 3)? as u8,
+            channel_a_bandwidth: bits.u32(140, 1)? == 1,
+            channel_b_bandwidth: bits.u32(141, 1)? == 1,
+            transitional_zone_size: bits.u32(142, 3)? as u8,
         })
     }
 }

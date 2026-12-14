@@ -50,11 +50,8 @@ impl Grs {
     }
 }
 
-impl NmeaEncodable for Grs {
-    const SENTENCE_TYPE: &str = "GRS";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Grs {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.string(self.time.as_deref());
         w.u8(self.mode);
         for residual in &self.residuals {
@@ -62,7 +59,20 @@ impl NmeaEncodable for Grs {
         }
         w.char(self.system_id);
         w.char(self.signal_id);
+    }
+}
+
+impl NmeaEncodable for Grs {
+    const SENTENCE_TYPE: &str = "GRS";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

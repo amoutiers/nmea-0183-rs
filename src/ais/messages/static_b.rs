@@ -1,6 +1,6 @@
 //! AIS static data report — Type 24 (Class B).
 
-use crate::ais::armor::{extract_string, extract_u32};
+use crate::ais::armor::BitSource;
 
 /// AIS Static Data Report — Type 24 (Class B).
 ///
@@ -38,18 +38,22 @@ impl StaticDataReport {
     /// Part B requires at least 168 bits and ignores trailing bits; part A requires at least 160 bits.
     /// Consumed elements must be canonical bits (0 or 1), MSB first.
     pub fn decode(bits: &[u8]) -> Option<Self> {
-        if bits.len() < 160 {
+        Self::decode_bits(bits)
+    }
+
+    pub(crate) fn decode_bits<B: BitSource + ?Sized>(bits: &B) -> Option<Self> {
+        if bits.bit_len() < 160 {
             return None;
         }
 
-        let repeat_indicator = extract_u32(bits, 6, 2)? as u8;
-        let mmsi = extract_u32(bits, 8, 30)?;
-        let part_number = extract_u32(bits, 38, 2)?;
+        let repeat_indicator = bits.u32(6, 2)? as u8;
+        let mmsi = bits.u32(8, 30)?;
+        let part_number = bits.u32(38, 2)?;
 
         match part_number {
             0 => {
                 // Part A: vessel name
-                let vessel_name = extract_string(bits, 40, 20)?;
+                let vessel_name = bits.string(40, 20)?;
                 Some(Self::PartA {
                     repeat_indicator,
                     mmsi,
@@ -58,20 +62,20 @@ impl StaticDataReport {
             }
             1 => {
                 // Part B: callsign + ship type
-                if bits.len() < 168 {
+                if bits.bit_len() < 168 {
                     return None;
                 }
-                let ship_type = extract_u32(bits, 40, 8)? as u8;
-                let manufacturer_id = extract_string(bits, 48, 3)?;
-                let model_code = extract_u32(bits, 66, 4)? as u8;
-                let serial_number = extract_u32(bits, 70, 20)?;
-                let callsign = extract_string(bits, 90, 7)?;
-                let dimension_to_bow = extract_u32(bits, 132, 9)? as u16;
-                let dimension_to_stern = extract_u32(bits, 141, 9)? as u16;
-                let dimension_to_port = extract_u32(bits, 150, 6)? as u8;
-                let dimension_to_starboard = extract_u32(bits, 156, 6)? as u8;
-                let position_fixing_device = extract_u32(bits, 162, 4)? as u8;
-                let vdes_capabilities = extract_u32(bits, 166, 2)? as u8;
+                let ship_type = bits.u32(40, 8)? as u8;
+                let manufacturer_id = bits.string(48, 3)?;
+                let model_code = bits.u32(66, 4)? as u8;
+                let serial_number = bits.u32(70, 20)?;
+                let callsign = bits.string(90, 7)?;
+                let dimension_to_bow = bits.u32(132, 9)? as u16;
+                let dimension_to_stern = bits.u32(141, 9)? as u16;
+                let dimension_to_port = bits.u32(150, 6)? as u8;
+                let dimension_to_starboard = bits.u32(156, 6)? as u8;
+                let position_fixing_device = bits.u32(162, 4)? as u8;
+                let vdes_capabilities = bits.u32(166, 2)? as u8;
                 Some(Self::PartB {
                     repeat_indicator,
                     mmsi,

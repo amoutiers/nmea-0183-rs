@@ -35,19 +35,29 @@ impl Pgrme {
     }
 }
 
-impl NmeaEncodable for Pgrme {
-    const SENTENCE_TYPE: &str = "PGRME";
-    const PROPRIETARY: bool = true;
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Pgrme {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.f32(self.horizontal);
         w.fixed('M');
         w.f32(self.vertical);
         w.fixed('M');
         w.f32(self.spherical);
         w.fixed('M');
+    }
+}
+
+impl NmeaEncodable for Pgrme {
+    const SENTENCE_TYPE: &str = "PGRME";
+    const PROPRIETARY: bool = true;
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

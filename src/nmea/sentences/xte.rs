@@ -35,18 +35,28 @@ impl Xte {
     }
 }
 
-impl NmeaEncodable for Xte {
-    const SENTENCE_TYPE: &str = "XTE";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Xte {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.char(self.gwarn);
         w.char(self.lccwarn);
         w.f32(self.ctrkerr);
         w.char(self.dirs);
         w.char(self.disunit);
         w.char(self.mode);
+    }
+}
+
+impl NmeaEncodable for Xte {
+    const SENTENCE_TYPE: &str = "XTE";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

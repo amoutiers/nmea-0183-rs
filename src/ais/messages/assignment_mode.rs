@@ -1,6 +1,6 @@
 //! AIS Type 16 — Assigned mode command.
 
-use crate::ais::armor::extract_u32;
+use crate::ais::armor::BitSource;
 
 /// A Type 16 assignment for one destination station.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -20,27 +20,27 @@ pub struct AssignmentModeCommand {
 }
 
 impl AssignmentModeCommand {
-    pub(crate) fn decode(bits: &[u8]) -> Option<Self> {
-        if bits.len() < 96 {
+    pub(crate) fn decode<B: BitSource + ?Sized>(bits: &B) -> Option<Self> {
+        if bits.bit_len() < 96 {
             return None;
         }
         let mut assignments = vec![decode_assignment(bits, 40)?];
-        if bits.len() >= 144 {
+        if bits.bit_len() >= 144 {
             assignments.push(decode_assignment(bits, 92)?);
         }
         Some(Self {
-            repeat_indicator: extract_u32(bits, 6, 2)? as u8,
-            mmsi: extract_u32(bits, 8, 30)?,
+            repeat_indicator: bits.u32(6, 2)? as u8,
+            mmsi: bits.u32(8, 30)?,
             assignments,
         })
     }
 }
 
-fn decode_assignment(bits: &[u8], offset: usize) -> Option<Assignment> {
+fn decode_assignment<B: BitSource + ?Sized>(bits: &B, offset: usize) -> Option<Assignment> {
     Some(Assignment {
-        destination_mmsi: extract_u32(bits, offset, 30)?,
-        offset: extract_u32(bits, offset + 30, 12)? as u16,
-        increment: extract_u32(bits, offset + 42, 10)? as u16,
+        destination_mmsi: bits.u32(offset, 30)?,
+        offset: bits.u32(offset + 30, 12)? as u16,
+        increment: bits.u32(offset + 42, 10)? as u16,
     })
 }
 

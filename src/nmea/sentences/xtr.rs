@@ -26,14 +26,24 @@ impl Xtr {
     }
 }
 
+impl Xtr {
+    fn write_fields(&self, w: &mut FieldWriter) {
+        w.f32(self.cross_track_error);
+        w.char(self.steer_direction);
+        w.char(self.unit);
+    }
+}
+
 impl NmeaEncodable for Xtr {
     const SENTENCE_TYPE: &str = "XTR";
     fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
         let mut w = FieldWriter::new();
-        w.f32(self.cross_track_error);
-        w.char(self.steer_direction);
-        w.char(self.unit);
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

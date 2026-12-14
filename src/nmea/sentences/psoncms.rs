@@ -76,12 +76,8 @@ impl Psoncms {
     }
 }
 
-impl NmeaEncodable for Psoncms {
-    const SENTENCE_TYPE: &str = "PSONCMS";
-    const PROPRIETARY: bool = true;
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Psoncms {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.f32(self.quaternion_0);
         w.f32(self.quaternion_1);
         w.f32(self.quaternion_2);
@@ -96,7 +92,21 @@ impl NmeaEncodable for Psoncms {
         w.f32(self.mag_y);
         w.f32(self.mag_z);
         w.f32(self.temperature);
+    }
+}
+
+impl NmeaEncodable for Psoncms {
+    const SENTENCE_TYPE: &str = "PSONCMS";
+    const PROPRIETARY: bool = true;
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

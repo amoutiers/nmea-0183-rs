@@ -1,4 +1,4 @@
-use crate::ais::armor::encode_armor;
+use crate::ais::armor::PackedBits;
 use crate::{EncodeError, encode_frame};
 
 pub mod class_a;
@@ -85,19 +85,25 @@ pub trait AisEncodable {
     fn to_sentences(&self, options: AisTransmitOptions) -> Result<Vec<String>, EncodeError>;
 }
 
-fn encode_payload(bits: &[u8], options: AisTransmitOptions) -> Result<Vec<String>, EncodeError> {
-    if bits.is_empty() {
+fn encode_payload(
+    bits: &PackedBits,
+    options: AisTransmitOptions,
+) -> Result<Vec<String>, EncodeError> {
+    const DIGITS: [&str; 10] = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
+
+    let bit_len = bits.bit_len();
+    if bit_len == 0 {
         return Err(EncodeError::InvalidAisField("payload"));
     }
-    if bits.len() > MAX_PAYLOAD_BITS {
+    if bit_len > MAX_PAYLOAD_BITS {
         return Err(EncodeError::TooManyAisFragments);
     }
     if matches!(options.sequence_id, Some(id) if id > 9) {
         return Err(EncodeError::InvalidAisField("sequence_id"));
     }
 
-    let (payload, fill_bits) = encode_armor(bits);
-    let fragment_count = payload.len().div_ceil(MAX_FRAGMENT_PAYLOAD_CHARS);
+    let (payload_buf, payload_len, fill_bits) = bits.encode_armor_stack();
+    let fragment_count = payload_len.div_ceil(MAX_FRAGMENT_PAYLOAD_CHARS);
     if fragment_count > MAX_FRAGMENTS {
         return Err(EncodeError::TooManyAisFragments);
     }
@@ -109,35 +115,33 @@ fn encode_payload(bits: &[u8], options: AisTransmitOptions) -> Result<Vec<String
         0
     };
 
-    let total = fragment_count.to_string();
-    let sequence = sequence_id.to_string();
+    let total = DIGITS[fragment_count];
+    let sequence_field = if fragment_count > 1 {
+        DIGITS[usize::from(sequence_id)]
+    } else {
+        ""
+    };
     let mut sentences = Vec::with_capacity(fragment_count);
 
-    for (index, payload_fragment) in payload
-        .as_bytes()
+    for (index, payload_fragment) in payload_buf[..payload_len]
         .chunks(MAX_FRAGMENT_PAYLOAD_CHARS)
         .enumerate()
     {
         let fragment = core::str::from_utf8(payload_fragment)
             .map_err(|_| EncodeError::InvalidAisField("payload"))?;
-        let number = (index + 1).to_string();
+        let number = DIGITS[index + 1];
         let fill = if index + 1 == fragment_count {
-            fill_bits.to_string()
+            DIGITS[usize::from(fill_bits)]
         } else {
-            String::from("0")
-        };
-        let sequence_field = if fragment_count > 1 {
-            sequence.as_str()
-        } else {
-            ""
+            "0"
         };
         let fields = [
-            total.as_str(),
-            number.as_str(),
+            total,
+            number,
             sequence_field,
             options.channel.as_str(),
             fragment,
-            fill.as_str(),
+            fill,
         ];
         sentences.push(encode_frame(
             '!',
@@ -157,7 +161,8 @@ mod tests {
 
     #[test]
     fn payload_of_61_characters_is_fragmented_at_60() {
-        let bits = vec![0; 61 * 6];
+        let mut bits = PackedBits::new();
+        assert!(bits.push_zeros(61 * 6));
         let options = AisTransmitOptions::vdm(AisChannel::A).with_sequence_id(7);
         let lines = encode_payload(&bits, options).expect("encode AIS payload");
 
@@ -170,7 +175,9 @@ mod tests {
 
     #[test]
     fn payload_requiring_six_fragments_is_rejected() {
-        let bits = vec![0; 301 * 6];
+        let mut bits = PackedBits::new();
+        // 193 * 6 = 1158 > MAX_PAYLOAD_BITS (1152)
+        assert!(bits.push_zeros(193 * 6));
         let options = AisTransmitOptions::vdm(AisChannel::A).with_sequence_id(7);
 
         assert_eq!(

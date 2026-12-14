@@ -35,18 +35,28 @@ impl Acs {
     }
 }
 
-impl NmeaEncodable for Acs {
-    const SENTENCE_TYPE: &str = "ACS";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Acs {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.u8(self.sequence);
         w.string(self.mmsi.as_deref());
         w.string(self.time.as_deref());
         w.string(self.day.as_deref());
         w.string(self.month.as_deref());
         w.string(self.year.as_deref());
+    }
+}
+
+impl NmeaEncodable for Acs {
+    const SENTENCE_TYPE: &str = "ACS";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

@@ -1,6 +1,6 @@
 //! AIS Type 10 — UTC and date inquiry.
 
-use crate::ais::armor::extract_u32;
+use crate::ais::armor::BitSource;
 
 /// AIS Type 10 UTC and date inquiry.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -11,14 +11,14 @@ pub struct UtcDateInquiry {
 }
 
 impl UtcDateInquiry {
-    pub(crate) fn decode(bits: &[u8]) -> Option<Self> {
-        if bits.len() < 72 {
+    pub(crate) fn decode<B: BitSource + ?Sized>(bits: &B) -> Option<Self> {
+        if bits.bit_len() < 72 {
             return None;
         }
         Some(Self {
-            repeat_indicator: extract_u32(bits, 6, 2)? as u8,
-            mmsi: extract_u32(bits, 8, 30)?,
-            destination_mmsi: extract_u32(bits, 40, 30)?,
+            repeat_indicator: bits.u32(6, 2)? as u8,
+            mmsi: bits.u32(8, 30)?,
+            destination_mmsi: bits.u32(40, 30)?,
         })
     }
 }

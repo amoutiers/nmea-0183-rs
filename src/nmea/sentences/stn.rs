@@ -20,12 +20,22 @@ impl Stn {
     }
 }
 
+impl Stn {
+    fn write_fields(&self, w: &mut FieldWriter) {
+        w.string(self.talker_id.as_deref());
+    }
+}
+
 impl NmeaEncodable for Stn {
     const SENTENCE_TYPE: &str = "STN";
     fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
         let mut w = FieldWriter::new();
-        w.string(self.talker_id.as_deref());
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

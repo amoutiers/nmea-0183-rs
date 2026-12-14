@@ -62,11 +62,8 @@ impl Apb {
     }
 }
 
-impl NmeaEncodable for Apb {
-    const SENTENCE_TYPE: &str = "APB";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Apb {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.char(self.lcgwarn);
         w.char(self.lccwarn);
         w.f32(self.ctrkerr);
@@ -82,7 +79,20 @@ impl NmeaEncodable for Apb {
         w.f32(self.bear_steer);
         w.char(self.bear_steer_type);
         w.char(self.mode);
+    }
+}
+
+impl NmeaEncodable for Apb {
+    const SENTENCE_TYPE: &str = "APB";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

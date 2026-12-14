@@ -32,17 +32,27 @@ impl Rpm {
     }
 }
 
-impl NmeaEncodable for Rpm {
-    const SENTENCE_TYPE: &str = "RPM";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Rpm {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.char(self.source);
         w.u8(self.engine_shaft_num);
         w.f32(self.rpm);
         w.f32(self.pitch);
         w.char(self.status);
+    }
+}
+
+impl NmeaEncodable for Rpm {
+    const SENTENCE_TYPE: &str = "RPM";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 

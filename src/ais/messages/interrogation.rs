@@ -1,6 +1,6 @@
 //! AIS Type 15 — Interrogation.
 
-use crate::ais::armor::extract_u32;
+use crate::ais::armor::BitSource;
 
 /// AIS Type 15 — Interrogation.
 ///
@@ -29,20 +29,20 @@ pub struct Interrogation {
 }
 
 impl Interrogation {
-    pub(crate) fn decode(bits: &[u8]) -> Option<Self> {
-        if bits.len() < 88 {
+    pub(crate) fn decode<B: BitSource + ?Sized>(bits: &B) -> Option<Self> {
+        if bits.bit_len() < 88 {
             return None;
         }
-        let repeat_indicator = extract_u32(bits, 6, 2)? as u8;
-        let mmsi = extract_u32(bits, 8, 30)?;
-        let mmsi_1 = extract_u32(bits, 40, 30)?;
-        let msg_type_1_1 = extract_u32(bits, 70, 6)? as u8;
-        let slot_offset_1_1 = extract_u32(bits, 76, 12)? as u16;
+        let repeat_indicator = bits.u32(6, 2)? as u8;
+        let mmsi = bits.u32(8, 30)?;
+        let mmsi_1 = bits.u32(40, 30)?;
+        let msg_type_1_1 = bits.u32(70, 6)? as u8;
+        let slot_offset_1_1 = bits.u32(76, 12)? as u16;
 
         // Optional second message type for station 1
-        let (msg_type_1_2, slot_offset_1_2) = if bits.len() >= 108 {
-            let mt = extract_u32(bits, 90, 6)? as u8;
-            let so = extract_u32(bits, 96, 12)? as u16;
+        let (msg_type_1_2, slot_offset_1_2) = if bits.bit_len() >= 108 {
+            let mt = bits.u32(90, 6)? as u8;
+            let so = bits.u32(96, 12)? as u16;
             if mt == 0 {
                 (None, None)
             } else {
@@ -53,10 +53,10 @@ impl Interrogation {
         };
 
         // Optional second station
-        let (mmsi_2, msg_type_2_1, slot_offset_2_1) = if bits.len() >= 158 {
-            let m2 = extract_u32(bits, 110, 30)?;
-            let mt = extract_u32(bits, 140, 6)? as u8;
-            let so = extract_u32(bits, 146, 12)? as u16;
+        let (mmsi_2, msg_type_2_1, slot_offset_2_1) = if bits.bit_len() >= 158 {
+            let m2 = bits.u32(110, 30)?;
+            let mt = bits.u32(140, 6)? as u8;
+            let so = bits.u32(146, 12)? as u16;
             if m2 == 0 {
                 (None, None, None)
             } else {

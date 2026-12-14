@@ -3,7 +3,11 @@
 //! The permissive frame parser accepts common device deviations.
 //! This module validates the complete standards envelope for stricter consumers.
 
-use crate::{EncodeError, FrameError, NmeaFrame, parse_frame};
+use crate::frame::{
+    invalid_tag_character, parse_hex_u8, split_fields_preallocated, validate_tag_checksum,
+    xor_checksum,
+};
+use crate::{EncodeError, FrameError, NmeaFrame};
 
 /// Maximum NMEA 0183 sentence length, including the leading delimiter and CRLF.
 pub const MAX_SENTENCE_LEN: usize = 82;
@@ -127,7 +131,7 @@ impl From<ComplianceError> for StrictEncodeError {
 
 /// Validate a complete NMEA 0183 sentence using the strict wire rules.
 pub fn validate_sentence(input: &str) -> Result<(), ComplianceError> {
-    parse_frame_strict(input).map(|_| ())
+    validate_strict_parts(input).map(|_| ())
 }
 
 /// Encode a sentence and require the resulting wire representation to satisfy
@@ -145,39 +149,87 @@ pub fn encode_frame_strict(
 
 /// Parse a complete sentence only when it satisfies the strict wire rules.
 pub fn parse_frame_strict(input: &str) -> Result<NmeaFrame<'_>, ComplianceError> {
-    let sentence = sentence_part(input)?;
-    validate_envelope(sentence)?;
-    let frame = parse_frame(input)?;
-    if let Some(character) = frame
-        .tag_block
-        .and_then(crate::frame::invalid_tag_character)
-    {
-        return Err(ComplianceError::InvalidTagBlockCharacter(character));
-    }
-    Ok(frame)
+    let parts = validate_strict_parts(input)?;
+    let (talker, sentence_type) = if parts.address.starts_with('P') {
+        ("", parts.address)
+    } else {
+        (
+            &parts.address[..parts.address.len() - 3],
+            &parts.address[parts.address.len() - 3..],
+        )
+    };
+    let fields = match parts.data {
+        Some(data) => split_fields_preallocated(data),
+        None => Vec::new(),
+    };
+    Ok(NmeaFrame {
+        prefix: parts.prefix,
+        talker,
+        sentence_type,
+        fields,
+        tag_block: parts.tag_block,
+    })
 }
 
-fn sentence_part(input: &str) -> Result<&str, ComplianceError> {
+struct StrictParts<'a> {
+    prefix: char,
+    address: &'a str,
+    data: Option<&'a str>,
+    tag_block: Option<&'a str>,
+}
+
+fn validate_strict_parts(input: &str) -> Result<StrictParts<'_>, ComplianceError> {
+    let (raw_tag, sentence) = split_tag_and_sentence(input)?;
+    let (prefix, body, expected_checksum, address, data) = validate_envelope(sentence)?;
+
+    let tag_block = match raw_tag {
+        Some(tag) => Some(validate_tag_checksum(tag)?),
+        None => None,
+    };
+
+    let computed = xor_checksum(body.as_bytes());
+    if expected_checksum != computed {
+        return Err(ComplianceError::Frame(FrameError::BadChecksum {
+            expected: expected_checksum,
+            computed,
+        }));
+    }
+
+    if let Some(character) = tag_block.and_then(invalid_tag_character) {
+        return Err(ComplianceError::InvalidTagBlockCharacter(character));
+    }
+
+    Ok(StrictParts {
+        prefix,
+        address,
+        data,
+        tag_block,
+    })
+}
+
+fn split_tag_and_sentence(input: &str) -> Result<(Option<&str>, &str), ComplianceError> {
     let without_terminator = input
         .strip_suffix("\r\n")
         .ok_or(ComplianceError::MissingTerminator)?;
 
-    let sentence = if let Some(tag) = without_terminator.strip_prefix('\\') {
-        let closing = tag
+    let (raw_tag, sentence) = if let Some(rest) = without_terminator.strip_prefix('\\') {
+        let closing = rest
             .find('\\')
             .ok_or(ComplianceError::Frame(FrameError::MalformedTagBlock))?;
-        &tag[closing + 1..]
+        (Some(&rest[..closing]), &rest[closing + 1..])
     } else {
-        without_terminator
+        (None, without_terminator)
     };
 
     if sentence.is_empty() {
         return Err(ComplianceError::Frame(FrameError::TooShort));
     }
-    Ok(sentence)
+    Ok((raw_tag, sentence))
 }
 
-fn validate_envelope(sentence: &str) -> Result<(), ComplianceError> {
+fn validate_envelope(
+    sentence: &str,
+) -> Result<(char, &str, u8, &str, Option<&str>), ComplianceError> {
     let actual = sentence.len() + 2;
     if actual > MAX_SENTENCE_LEN {
         return Err(ComplianceError::SentenceTooLong {
@@ -198,9 +250,8 @@ fn validate_envelope(sentence: &str) -> Result<(), ComplianceError> {
         .rfind('*')
         .ok_or(ComplianceError::MissingChecksum)?;
     let checksum = &sentence[star + 1..];
-    if checksum.len() != 2 || !checksum.bytes().all(|byte| byte.is_ascii_hexdigit()) {
-        return Err(ComplianceError::Frame(FrameError::MalformedChecksum));
-    }
+    let expected =
+        parse_hex_u8(checksum).ok_or(ComplianceError::Frame(FrameError::MalformedChecksum))?;
     if !checksum
         .bytes()
         .all(|byte| byte.is_ascii_digit() || matches!(byte, b'A'..=b'F'))
@@ -208,10 +259,15 @@ fn validate_envelope(sentence: &str) -> Result<(), ComplianceError> {
         return Err(ComplianceError::LowercaseChecksum);
     }
 
-    validate_address_and_data(&sentence[1..star], prefix)
+    let body = &sentence[1..star];
+    let (address, data) = validate_address_and_data(body, prefix)?;
+    Ok((prefix, body, expected, address, data))
 }
 
-fn validate_address_and_data(body: &str, prefix: char) -> Result<(), ComplianceError> {
+fn validate_address_and_data(
+    body: &str,
+    prefix: char,
+) -> Result<(&str, Option<&str>), ComplianceError> {
     let (address, data) = match body.split_once(',') {
         Some((address, data)) => (address, Some(data)),
         None => (body, None),
@@ -220,7 +276,7 @@ fn validate_address_and_data(body: &str, prefix: char) -> Result<(), ComplianceE
     if let Some(data) = data {
         validate_data(data, address.len() + 2)?;
     }
-    Ok(())
+    Ok((address, data))
 }
 
 fn validate_address(address: &str, prefix: char) -> Result<(), ComplianceError> {

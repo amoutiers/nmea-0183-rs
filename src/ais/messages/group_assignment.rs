@@ -1,6 +1,6 @@
 //! AIS Type 23 — Group assignment command.
 
-use crate::ais::armor::{extract_i32, extract_u32};
+use crate::ais::armor::BitSource;
 
 /// AIS Type 23 group assignment command.
 #[derive(Debug, Clone, PartialEq)]
@@ -19,22 +19,22 @@ pub struct GroupAssignment {
 }
 
 impl GroupAssignment {
-    pub(crate) fn decode(bits: &[u8]) -> Option<Self> {
-        if bits.len() < 160 {
+    pub(crate) fn decode<B: BitSource + ?Sized>(bits: &B) -> Option<Self> {
+        if bits.bit_len() < 160 {
             return None;
         }
         Some(Self {
-            repeat_indicator: extract_u32(bits, 6, 2)? as u8,
-            mmsi: extract_u32(bits, 8, 30)?,
-            northeast_longitude: decode_longitude(extract_i32(bits, 40, 18)?),
-            northeast_latitude: decode_latitude(extract_i32(bits, 58, 17)?),
-            southwest_longitude: decode_longitude(extract_i32(bits, 75, 18)?),
-            southwest_latitude: decode_latitude(extract_i32(bits, 93, 17)?),
-            station_type: extract_u32(bits, 110, 4)? as u8,
-            ship_type: extract_u32(bits, 114, 8)? as u8,
-            tx_rx_mode: extract_u32(bits, 144, 2)? as u8,
-            reporting_interval: extract_u32(bits, 146, 4)? as u8,
-            quiet_time: extract_u32(bits, 150, 4)? as u8,
+            repeat_indicator: bits.u32(6, 2)? as u8,
+            mmsi: bits.u32(8, 30)?,
+            northeast_longitude: decode_longitude(bits.i32(40, 18)?),
+            northeast_latitude: decode_latitude(bits.i32(58, 17)?),
+            southwest_longitude: decode_longitude(bits.i32(75, 18)?),
+            southwest_latitude: decode_latitude(bits.i32(93, 17)?),
+            station_type: bits.u32(110, 4)? as u8,
+            ship_type: bits.u32(114, 8)? as u8,
+            tx_rx_mode: bits.u32(144, 2)? as u8,
+            reporting_interval: bits.u32(146, 4)? as u8,
+            quiet_time: bits.u32(150, 4)? as u8,
         })
     }
 }

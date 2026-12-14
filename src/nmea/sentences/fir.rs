@@ -53,11 +53,8 @@ impl Fir {
     }
 }
 
-impl NmeaEncodable for Fir {
-    const SENTENCE_TYPE: &str = "FIR";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Fir {
+    fn write_fields(&self, w: &mut FieldWriter) {
         w.char(self.fire_type);
         w.string(self.time.as_deref());
         w.string(self.system.as_deref());
@@ -67,7 +64,20 @@ impl NmeaEncodable for Fir {
         w.char(self.condition);
         w.char(self.ack_state);
         w.string(self.message.as_deref());
+    }
+}
+
+impl NmeaEncodable for Fir {
+    const SENTENCE_TYPE: &str = "FIR";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
+        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
     }
 }
 
