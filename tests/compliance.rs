@@ -456,3 +456,17 @@ fn strict_preserves_combined_error_precedence() {
         }
     });
 }
+
+#[test]
+fn strict_into_apis_match_owned() {
+    let line = sentence("$GPRMC,120000.00,A");
+    let mut fields = Vec::with_capacity(8);
+    let owned = parse_frame_strict(&line).expect("strict parse");
+    let borrowed = nmea_0183_rs::parse_frame_strict_into(&line, &mut fields).expect("strict into");
+    assert_eq!(borrowed, owned.as_ref());
+
+    let mut out = String::with_capacity(82);
+    nmea_0183_rs::encode_frame_strict_into(&mut out, '$', "GP", "RMC", &["120000.00", "A"])
+        .expect("strict encode into");
+    assert_eq!(out, line);
+}

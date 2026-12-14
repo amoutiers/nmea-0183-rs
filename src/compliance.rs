@@ -4,10 +4,10 @@
 //! This module validates the complete standards envelope for stricter consumers.
 
 use crate::frame::{
-    invalid_tag_character, parse_hex_u8, split_fields_preallocated, validate_tag_checksum,
-    xor_checksum,
+    invalid_tag_character, parse_hex_u8, split_fields_into, split_fields_preallocated,
+    validate_tag_checksum,
 };
-use crate::{EncodeError, FrameError, NmeaFrame};
+use crate::{EncodeError, FrameError, NmeaFrame, NmeaFrameRef};
 
 /// Maximum NMEA 0183 sentence length, including the leading delimiter and CRLF.
 pub const MAX_SENTENCE_LEN: usize = 82;
@@ -142,9 +142,23 @@ pub fn encode_frame_strict(
     sentence_type: &str,
     fields: &[&str],
 ) -> Result<String, StrictEncodeError> {
-    let sentence = crate::encode_frame(prefix, talker, sentence_type, fields)?;
-    validate_sentence(&sentence)?;
-    Ok(sentence)
+    let mut out = String::new();
+    encode_frame_strict_into(&mut out, prefix, talker, sentence_type, fields)?;
+    Ok(out)
+}
+
+/// Encode a sentence into a caller-provided `String` buffer and require the
+/// resulting wire representation to satisfy the strict frame rules.
+pub fn encode_frame_strict_into(
+    out: &mut String,
+    prefix: char,
+    talker: &str,
+    sentence_type: &str,
+    fields: &[&str],
+) -> Result<(), StrictEncodeError> {
+    crate::encode_frame_into(out, prefix, talker, sentence_type, fields)?;
+    validate_sentence(out)?;
+    Ok(())
 }
 
 /// Parse a complete sentence only when it satisfies the strict wire rules.
@@ -171,6 +185,34 @@ pub fn parse_frame_strict(input: &str) -> Result<NmeaFrame<'_>, ComplianceError>
     })
 }
 
+/// Parse a complete sentence into a caller-provided field buffer only when it
+/// satisfies the strict wire rules.
+pub fn parse_frame_strict_into<'a, 'b>(
+    input: &'a str,
+    fields: &'b mut Vec<&'a str>,
+) -> Result<NmeaFrameRef<'a, 'b>, ComplianceError> {
+    let parts = validate_strict_parts(input)?;
+    let (talker, sentence_type) = if parts.address.starts_with('P') {
+        ("", parts.address)
+    } else {
+        (
+            &parts.address[..parts.address.len() - 3],
+            &parts.address[parts.address.len() - 3..],
+        )
+    };
+    fields.clear();
+    if let Some(data) = parts.data {
+        split_fields_into(data, fields);
+    }
+    Ok(NmeaFrameRef {
+        prefix: parts.prefix,
+        talker,
+        sentence_type,
+        fields: fields.as_slice(),
+        tag_block: parts.tag_block,
+    })
+}
+
 struct StrictParts<'a> {
     prefix: char,
     address: &'a str,
@@ -180,14 +222,13 @@ struct StrictParts<'a> {
 
 fn validate_strict_parts(input: &str) -> Result<StrictParts<'_>, ComplianceError> {
     let (raw_tag, sentence) = split_tag_and_sentence(input)?;
-    let (prefix, body, expected_checksum, address, data) = validate_envelope(sentence)?;
+    let (prefix, computed, expected_checksum, address, data) = validate_envelope(sentence)?;
 
     let tag_block = match raw_tag {
         Some(tag) => Some(validate_tag_checksum(tag)?),
         None => None,
     };
 
-    let computed = xor_checksum(body.as_bytes());
     if expected_checksum != computed {
         return Err(ComplianceError::Frame(FrameError::BadChecksum {
             expected: expected_checksum,
@@ -229,7 +270,7 @@ fn split_tag_and_sentence(input: &str) -> Result<(Option<&str>, &str), Complianc
 
 fn validate_envelope(
     sentence: &str,
-) -> Result<(char, &str, u8, &str, Option<&str>), ComplianceError> {
+) -> Result<(char, u8, u8, &str, Option<&str>), ComplianceError> {
     let actual = sentence.len() + 2;
     if actual > MAX_SENTENCE_LEN {
         return Err(ComplianceError::SentenceTooLong {
@@ -260,28 +301,29 @@ fn validate_envelope(
     }
 
     let body = &sentence[1..star];
-    let (address, data) = validate_address_and_data(body, prefix)?;
-    Ok((prefix, body, expected, address, data))
+    let (address, data, computed) = validate_address_and_data(body, prefix)?;
+    Ok((prefix, computed, expected, address, data))
 }
 
 fn validate_address_and_data(
     body: &str,
     prefix: char,
-) -> Result<(&str, Option<&str>), ComplianceError> {
+) -> Result<(&str, Option<&str>, u8), ComplianceError> {
     let (address, data) = match body.split_once(',') {
         Some((address, data)) => (address, Some(data)),
         None => (body, None),
     };
-    validate_address(address, prefix)?;
+    let mut xor = validate_address(address, prefix)?;
     if let Some(data) = data {
-        validate_data(data, address.len() + 2)?;
+        xor ^= b',';
+        xor ^= validate_data(data, address.len() + 2)?;
     }
-    Ok((address, data))
+    Ok((address, data, xor))
 }
 
-fn validate_address(address: &str, prefix: char) -> Result<(), ComplianceError> {
+fn validate_address(address: &str, prefix: char) -> Result<u8, ComplianceError> {
     if prefix == '!' && address == "**TTD" {
-        return Ok(());
+        return Ok(b'D'); // XOR of "**TTD"
     }
     if !address.is_ascii() {
         let character = address
@@ -297,16 +339,15 @@ fn validate_address(address: &str, prefix: char) -> Result<(), ComplianceError> 
                 actual: address.len(),
             });
         }
-        if let Some(byte) = proprietary
-            .as_bytes()
-            .iter()
-            .take(3)
-            .copied()
-            .find(|byte| !byte.is_ascii_uppercase() && !byte.is_ascii_digit())
-        {
-            return Err(ComplianceError::InvalidAddressCharacter(char::from(byte)));
+        let mut xor = b'P';
+        for &byte in &proprietary.as_bytes()[..3] {
+            if !byte.is_ascii_uppercase() && !byte.is_ascii_digit() {
+                return Err(ComplianceError::InvalidAddressCharacter(char::from(byte)));
+            }
+            xor ^= byte;
         }
-        return validate_data(&address[4..], 5);
+        xor ^= validate_data(&address[4..], 5)?;
+        return Ok(xor);
     }
 
     if address.len() != 5 {
@@ -314,41 +355,62 @@ fn validate_address(address: &str, prefix: char) -> Result<(), ComplianceError> 
             actual: address.len(),
         });
     }
-    if let Some(byte) = address
-        .bytes()
-        .find(|byte| !byte.is_ascii_uppercase() && !byte.is_ascii_digit())
-    {
-        return Err(ComplianceError::InvalidAddressCharacter(char::from(byte)));
+    let mut xor = 0u8;
+    for &byte in address.as_bytes() {
+        if !byte.is_ascii_uppercase() && !byte.is_ascii_digit() {
+            return Err(ComplianceError::InvalidAddressCharacter(char::from(byte)));
+        }
+        xor ^= byte;
     }
-    Ok(())
+    Ok(xor)
 }
 
-fn validate_data(data: &str, base_offset: usize) -> Result<(), ComplianceError> {
+/// 0 = invalid, 1 = valid data byte, 2 = '^' escape introducer
+const DATA_LUT: [u8; 256] = {
+    let mut lut = [0u8; 256];
+    let mut i = 0x20usize;
+    while i <= 0x7e {
+        lut[i] = 1;
+        i += 1;
+    }
+    lut[b'$' as usize] = 0;
+    lut[b'!' as usize] = 0;
+    lut[b'*' as usize] = 0;
+    lut[b'\\' as usize] = 0;
+    lut[b'~' as usize] = 0;
+    lut[b'^' as usize] = 2;
+    lut
+};
+
+#[inline]
+fn is_upper_hex(byte: u8) -> bool {
+    byte.is_ascii_digit() || matches!(byte, b'A'..=b'F')
+}
+
+fn validate_data(data: &str, base_offset: usize) -> Result<u8, ComplianceError> {
     let bytes = data.as_bytes();
     let mut index = 0;
+    let mut xor = 0u8;
     while index < bytes.len() {
         let byte = bytes[index];
-        match byte {
-            b',' => index += 1,
-            b'^' => {
-                let escape =
-                    bytes
-                        .get(index + 1..index + 3)
-                        .ok_or(ComplianceError::MalformedEscape {
-                            offset: base_offset + index,
-                        })?;
-                if !escape
-                    .iter()
-                    .all(|byte| byte.is_ascii_digit() || matches!(byte, b'A'..=b'F'))
-                {
+        match DATA_LUT[usize::from(byte)] {
+            1 => {
+                xor ^= byte;
+                index += 1;
+            }
+            2 => {
+                let Some(&[h1, h2]) = bytes.get(index + 1..index + 3) else {
+                    return Err(ComplianceError::MalformedEscape {
+                        offset: base_offset + index,
+                    });
+                };
+                if !is_upper_hex(h1) || !is_upper_hex(h2) {
                     return Err(ComplianceError::MalformedEscape {
                         offset: base_offset + index,
                     });
                 }
+                xor ^= byte ^ h1 ^ h2;
                 index += 3;
-            }
-            0x20..=0x7e if !matches!(byte, b'$' | b'!' | b'*' | b'\\' | b'~') => {
-                index += 1;
             }
             _ => {
                 let character = data[index..].chars().next().unwrap_or(char::from(byte));
@@ -356,5 +418,5 @@ fn validate_data(data: &str, base_offset: usize) -> Result<(), ComplianceError> 
             }
         }
     }
-    Ok(())
+    Ok(xor)
 }

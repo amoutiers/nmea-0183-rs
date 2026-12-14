@@ -52,7 +52,7 @@ use armor::{BitSource, decode_armor_packed};
 use fragments::FragmentCollector;
 
 #[cfg(feature = "ais")]
-use crate::NmeaFrame;
+use crate::{NmeaFrame, NmeaFrameRef};
 
 /// Unified AIS message enum.
 #[cfg(feature = "ais")]
@@ -167,6 +167,15 @@ impl AisParser {
     /// # Ok::<(), Box<dyn std::error::Error>>(())
     /// ```
     pub fn decode(&mut self, frame: &NmeaFrame<'_>) -> Result<AisDecodeOutcome, AisDecodeError> {
+        self.decode_ref(frame.as_ref())
+    }
+
+    /// Decode a borrowed [`NmeaFrameRef`] (e.g. from [`crate::parse_frame_into`]) without
+    /// requiring a heap-allocated `NmeaFrame`.
+    pub fn decode_ref(
+        &mut self,
+        frame: NmeaFrameRef<'_, '_>,
+    ) -> Result<AisDecodeOutcome, AisDecodeError> {
         // Only handle VDM and VDO sentences
         if frame.prefix != '!' || (frame.sentence_type != "VDM" && frame.sentence_type != "VDO") {
             return Ok(AisDecodeOutcome::Ignored);
@@ -178,7 +187,7 @@ impl AisParser {
         } else {
             &mut self.vdo_collector
         };
-        let Some(payload) = collector.process_cow(&frame.fields)? else {
+        let Some(payload) = collector.process_cow(frame.fields)? else {
             return Ok(AisDecodeOutcome::Pending);
         };
 
@@ -500,5 +509,19 @@ mod tests {
                 assert!((-180.0..=180.0).contains(&lon), "lon out of range: {lon}");
             }
         }
+    }
+
+    #[test]
+    fn decode_ref_matches_decode() {
+        let line = "!AIVDM,1,1,,A,13aEOK?P00PD2wVMdLDRhgvL289?,0*26\r\n";
+        let mut fields = Vec::with_capacity(8);
+        let frame_ref = crate::parse_frame_into(line, &mut fields).expect("frame_ref");
+        let mut p1 = AisParser::new();
+        let mut p2 = AisParser::new();
+        assert_eq!(
+            p1.decode_ref(frame_ref).expect("decode_ref"),
+            p2.decode(&parse_frame(line).expect("parse"))
+                .expect("decode")
+        );
     }
 }

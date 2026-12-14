@@ -37,7 +37,7 @@ impl Tlb {
 }
 
 impl Tlb {
-    fn write_fields(&self, w: &mut FieldWriter) {
+    fn write_fields(&self, w: &mut FieldWriter<'_>) {
         for t in &self.targets {
             w.u8(t.number);
             w.string(t.label.as_deref());
@@ -54,8 +54,8 @@ impl NmeaEncodable for Tlb {
         w.finish()
     }
 
-    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
-        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
+    fn to_sentence_into(&self, talker: &str, out: &mut String) -> Result<(), crate::EncodeError> {
+        crate::nmea::field::encode_wire_into::<Self>(talker, out, |w| self.write_fields(w))
     }
 }
 

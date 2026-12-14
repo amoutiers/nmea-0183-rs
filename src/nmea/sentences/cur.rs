@@ -56,7 +56,7 @@ impl Cur {
 }
 
 impl Cur {
-    fn write_fields(&self, w: &mut FieldWriter) {
+    fn write_fields(&self, w: &mut FieldWriter<'_>) {
         w.char(self.validity);
         w.u8(self.data_set_number);
         w.u8(self.layer_number);
@@ -80,8 +80,8 @@ impl NmeaEncodable for Cur {
         w.finish()
     }
 
-    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
-        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
+    fn to_sentence_into(&self, talker: &str, out: &mut String) -> Result<(), crate::EncodeError> {
+        crate::nmea::field::encode_wire_into::<Self>(talker, out, |w| self.write_fields(w))
     }
 }
 

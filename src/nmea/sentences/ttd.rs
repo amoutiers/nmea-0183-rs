@@ -41,7 +41,7 @@ impl Ttd {
 }
 
 impl Ttd {
-    fn write_fields(&self, w: &mut FieldWriter) {
+    fn write_fields(&self, w: &mut FieldWriter<'_>) {
         w.string(self.num_frags.as_deref());
         w.string(self.frag_num.as_deref());
         w.u8(self.msg_id);
@@ -60,8 +60,8 @@ impl NmeaEncodable for Ttd {
         w.finish()
     }
 
-    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
-        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
+    fn to_sentence_into(&self, talker: &str, out: &mut String) -> Result<(), crate::EncodeError> {
+        crate::nmea::field::encode_wire_into::<Self>(talker, out, |w| self.write_fields(w))
     }
 }
 

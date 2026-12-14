@@ -77,7 +77,7 @@ impl Psoncms {
 }
 
 impl Psoncms {
-    fn write_fields(&self, w: &mut FieldWriter) {
+    fn write_fields(&self, w: &mut FieldWriter<'_>) {
         w.f32(self.quaternion_0);
         w.f32(self.quaternion_1);
         w.f32(self.quaternion_2);
@@ -105,8 +105,8 @@ impl NmeaEncodable for Psoncms {
         w.finish()
     }
 
-    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
-        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
+    fn to_sentence_into(&self, talker: &str, out: &mut String) -> Result<(), crate::EncodeError> {
+        crate::nmea::field::encode_wire_into::<Self>(talker, out, |w| self.write_fields(w))
     }
 }
 

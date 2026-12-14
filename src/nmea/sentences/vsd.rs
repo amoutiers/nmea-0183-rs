@@ -45,7 +45,7 @@ impl Vsd {
 }
 
 impl Vsd {
-    fn write_fields(&self, w: &mut FieldWriter) {
+    fn write_fields(&self, w: &mut FieldWriter<'_>) {
         w.u8(self.type_of_ship);
         w.f32(self.draught);
         w.u16(self.persons);
@@ -67,8 +67,8 @@ impl NmeaEncodable for Vsd {
         w.finish()
     }
 
-    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
-        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
+    fn to_sentence_into(&self, talker: &str, out: &mut String) -> Result<(), crate::EncodeError> {
+        crate::nmea::field::encode_wire_into::<Self>(talker, out, |w| self.write_fields(w))
     }
 }
 

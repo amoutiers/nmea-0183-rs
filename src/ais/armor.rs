@@ -7,10 +7,28 @@
 /// Maximum armored payload length supported by [`PackedBits`] (matches `FragmentCollector`).
 pub(crate) const MAX_ARMOR_CHARS: usize = 256;
 const PACKED_BYTES: usize = (MAX_ARMOR_CHARS * 6) / 8; // 192 bytes = 1536 bits
+/// 8 trailing zero bytes allow branchless `u64::from_be_bytes` loads at any valid bit offset.
+const PACKED_STORAGE: usize = PACKED_BYTES + 8;
+
+/// Lookup table mapping ASCII armor byte -> 6-bit value (`0..64`), or `0xFF` if invalid.
+const ARMOR_LUT: [u8; 256] = {
+    let mut lut = [0xFFu8; 256];
+    let mut b = 0x30usize;
+    while b <= 0x57 {
+        lut[b] = (b - 48) as u8;
+        b += 1;
+    }
+    let mut b = 0x60usize;
+    while b <= 0x77 {
+        lut[b] = (b - 56) as u8;
+        b += 1;
+    }
+    lut
+};
 
 /// Stack-allocated packed AIS bit buffer (MSB-first, big-endian byte order).
 pub(crate) struct PackedBits {
-    bytes: [u8; PACKED_BYTES],
+    bytes: [u8; PACKED_STORAGE],
     bit_len: usize,
 }
 
@@ -18,7 +36,7 @@ impl PackedBits {
     #[inline]
     pub(crate) fn new() -> Self {
         Self {
-            bytes: [0; PACKED_BYTES],
+            bytes: [0; PACKED_STORAGE],
             bit_len: 0,
         }
     }
@@ -91,21 +109,19 @@ impl PackedBits {
         if len == 0 {
             return 0;
         }
-        let end = offset + len;
         let first_byte = offset >> 3;
-        let last_byte = (end - 1) >> 3;
-        let mut acc: u64 = 0;
-        for &b in &self.bytes[first_byte..=last_byte] {
-            acc = (acc << 8) | u64::from(b);
-        }
-        let trailing_bits = ((last_byte + 1) << 3) - end;
-        let shifted = acc >> trailing_bits;
-        let mask = if len == 32 {
-            u64::from(u32::MAX)
-        } else {
-            (1u64 << len) - 1
-        };
-        (shifted & mask) as u32
+        let bit_in_byte = offset & 7;
+        let word = u64::from_be_bytes([
+            self.bytes[first_byte],
+            self.bytes[first_byte + 1],
+            self.bytes[first_byte + 2],
+            self.bytes[first_byte + 3],
+            self.bytes[first_byte + 4],
+            self.bytes[first_byte + 5],
+            self.bytes[first_byte + 6],
+            self.bytes[first_byte + 7],
+        ]);
+        ((word << bit_in_byte) >> (64 - len)) as u32
     }
 }
 
@@ -120,29 +136,46 @@ pub(crate) fn decode_armor_packed(payload: &str, fill_bits: u8) -> Option<Packed
         return None;
     }
 
-    let mut bytes = [0u8; PACKED_BYTES];
-    let mut acc: u32 = 0;
-    let mut acc_bits: u32 = 0;
+    let mut bytes = [0u8; PACKED_STORAGE];
+    let raw = payload.as_bytes();
     let mut byte_idx = 0usize;
 
-    for ch in payload.bytes() {
-        if !(0x30..=0x57).contains(&ch) && !(0x60..=0x77).contains(&ch) {
+    // Pack 4 armored characters (24 bits) into 3 bytes per iteration.
+    let mut chunks = raw.chunks_exact(4);
+    for chunk in &mut chunks {
+        let v0 = ARMOR_LUT[usize::from(chunk[0])];
+        let v1 = ARMOR_LUT[usize::from(chunk[1])];
+        let v2 = ARMOR_LUT[usize::from(chunk[2])];
+        let v3 = ARMOR_LUT[usize::from(chunk[3])];
+        if (v0 | v1 | v2 | v3) & 0xC0 != 0 {
             return None;
         }
-        let mut val = ch - 48;
-        if val > 40 {
-            val -= 8;
-        }
-        acc = (acc << 6) | u32::from(val);
-        acc_bits += 6;
-        if acc_bits >= 8 {
-            acc_bits -= 8;
-            bytes[byte_idx] = (acc >> acc_bits) as u8;
-            byte_idx += 1;
-        }
+        bytes[byte_idx] = (v0 << 2) | (v1 >> 4);
+        bytes[byte_idx + 1] = (v1 << 4) | (v2 >> 2);
+        bytes[byte_idx + 2] = (v2 << 6) | v3;
+        byte_idx += 3;
     }
-    if acc_bits > 0 {
-        bytes[byte_idx] = (acc << (8 - acc_bits)) as u8;
+
+    let rem = chunks.remainder();
+    if !rem.is_empty() {
+        let mut acc: u32 = 0;
+        let mut acc_bits: u32 = 0;
+        for &ch in rem {
+            let val = ARMOR_LUT[usize::from(ch)];
+            if val & 0xC0 != 0 {
+                return None;
+            }
+            acc = (acc << 6) | u32::from(val);
+            acc_bits += 6;
+            if acc_bits >= 8 {
+                acc_bits -= 8;
+                bytes[byte_idx] = (acc >> acc_bits) as u8;
+                byte_idx += 1;
+            }
+        }
+        if acc_bits > 0 {
+            bytes[byte_idx] = (acc << (8 - acc_bits)) as u8;
+        }
     }
 
     Some(PackedBits {

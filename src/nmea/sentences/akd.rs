@@ -42,7 +42,7 @@ impl Akd {
 }
 
 impl Akd {
-    fn write_fields(&self, w: &mut FieldWriter) {
+    fn write_fields(&self, w: &mut FieldWriter<'_>) {
         w.string(self.time_utc.as_deref());
         w.string(self.alarm_system.as_deref());
         w.string(self.alarm_subsystem.as_deref());
@@ -75,8 +75,8 @@ impl NmeaEncodable for Akd {
         w.finish()
     }
 
-    fn to_sentence(&self, talker: &str) -> Result<String, crate::EncodeError> {
-        crate::nmea::field::encode_wire::<Self>(talker, |w| self.write_fields(w))
+    fn to_sentence_into(&self, talker: &str, out: &mut String) -> Result<(), crate::EncodeError> {
+        crate::nmea::field::encode_wire_into::<Self>(talker, out, |w| self.write_fields(w))
     }
 }
 

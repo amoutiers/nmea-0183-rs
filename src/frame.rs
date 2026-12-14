@@ -32,7 +32,81 @@ pub struct NmeaFrame<'a> {
     pub tag_block: Option<&'a str>,
 }
 
-impl NmeaFrame<'_> {
+/// A borrowed view of a parsed NMEA 0183 frame backed by a caller-owned field buffer.
+///
+/// Returned by [`parse_frame_into`] and [`crate::parse_frame_strict_into`] to
+/// enable zero-allocation frame parsing in hot loops.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct NmeaFrameRef<'a, 'b> {
+    /// Sentence prefix: `$` for parametric sentences, `!` for encapsulation sentences.
+    pub prefix: char,
+    /// Talker identifier (empty `""` for proprietary `$P...` sentences).
+    pub talker: &'a str,
+    /// Sentence type (3-char standard code or full proprietary address).
+    pub sentence_type: &'a str,
+    /// Comma-separated payload fields (after talker+type, before checksum).
+    pub fields: &'b [&'a str],
+    /// IEC 61162-450 tag block content, if present.
+    pub tag_block: Option<&'a str>,
+}
+
+impl NmeaFrameRef<'_, '_> {
+    /// Re-encode this frame into a newly allocated NMEA 0183 sentence string.
+    pub fn to_sentence(&self) -> Result<String, crate::EncodeError> {
+        let mut out = String::new();
+        self.to_sentence_into(&mut out)?;
+        Ok(out)
+    }
+
+    /// Re-encode this frame into `out`, clearing any previous contents.
+    pub fn to_sentence_into(&self, out: &mut String) -> Result<(), crate::EncodeError> {
+        let Some(tag) = self.tag_block else {
+            return encode_frame_into(
+                out,
+                self.prefix,
+                self.talker,
+                self.sentence_type,
+                self.fields,
+            );
+        };
+        validate_encode_inputs(self.prefix, self.talker, self.sentence_type, self.fields)?;
+        if let Some(c) = invalid_tag_character(tag) {
+            return Err(crate::EncodeError::InvalidTagBlockCharacter(c));
+        }
+        let tag_checksum = xor_checksum(tag.as_bytes());
+        let fields_len: usize = self.fields.iter().map(|f| f.len() + 1).sum();
+        let cap = 5 + tag.len() + 1 + self.talker.len() + self.sentence_type.len() + fields_len + 5;
+        out.clear();
+        out.reserve(cap);
+        out.push('\\');
+        out.push_str(tag);
+        out.push('*');
+        push_hex_upper(out, tag_checksum);
+        out.push('\\');
+        write_frame_into(
+            out,
+            self.prefix,
+            self.talker,
+            self.sentence_type,
+            self.fields,
+        );
+        Ok(())
+    }
+}
+
+impl<'a> NmeaFrame<'a> {
+    /// Borrow this frame as a lightweight [`NmeaFrameRef`].
+    #[inline]
+    pub fn as_ref(&self) -> NmeaFrameRef<'a, '_> {
+        NmeaFrameRef {
+            prefix: self.prefix,
+            talker: self.talker,
+            sentence_type: self.sentence_type,
+            fields: &self.fields,
+            tag_block: self.tag_block,
+        }
+    }
+
     /// Re-encode this frame with its address, fields and optional tag block.
     ///
     /// Recomputes checksums (including the tag checksum) and appends CRLF. This
@@ -51,30 +125,7 @@ impl NmeaFrame<'_> {
     /// # Ok::<(), Box<dyn std::error::Error>>(())
     /// ```
     pub fn to_sentence(&self) -> Result<String, crate::EncodeError> {
-        let Some(tag) = self.tag_block else {
-            return encode_frame(self.prefix, self.talker, self.sentence_type, &self.fields);
-        };
-        validate_encode_inputs(self.prefix, self.talker, self.sentence_type, &self.fields)?;
-        if let Some(c) = invalid_tag_character(tag) {
-            return Err(crate::EncodeError::InvalidTagBlockCharacter(c));
-        }
-        let tag_checksum = xor_checksum(tag.as_bytes());
-        let fields_len: usize = self.fields.iter().map(|f| f.len() + 1).sum();
-        let cap = 5 + tag.len() + 1 + self.talker.len() + self.sentence_type.len() + fields_len + 5;
-        let mut out = String::with_capacity(cap);
-        out.push('\\');
-        out.push_str(tag);
-        out.push('*');
-        push_hex_upper(&mut out, tag_checksum);
-        out.push('\\');
-        write_frame_into(
-            &mut out,
-            self.prefix,
-            self.talker,
-            self.sentence_type,
-            &self.fields,
-        );
-        Ok(out)
+        self.as_ref().to_sentence()
     }
 }
 
@@ -121,8 +172,54 @@ pub(crate) fn invalid_tag_character(tag: &str) -> Option<char> {
 /// assert_eq!(frame.fields.len(), 8);
 /// ```
 pub fn parse_frame(line: &str) -> Result<NmeaFrame<'_>, FrameError> {
-    let trailing_whitespace = &line[line.trim_end().len()..];
-    let line = line.trim();
+    let parsed = parse_frame_parts(line)?;
+    let fields = match parsed.fields_str {
+        Some(fields_str) => split_fields_preallocated(fields_str),
+        None => Vec::new(),
+    };
+    Ok(NmeaFrame {
+        prefix: parsed.prefix,
+        talker: parsed.talker,
+        sentence_type: parsed.sentence_type,
+        fields,
+        tag_block: parsed.tag_block,
+    })
+}
+
+/// Parse a raw NMEA 0183 line into a caller-provided field buffer without allocating.
+///
+/// Clears `fields` before populating it. Reusing `fields` across calls avoids
+/// per-sentence `Vec` heap allocations in high-throughput parsing loops.
+pub fn parse_frame_into<'a, 'b>(
+    line: &'a str,
+    fields: &'b mut Vec<&'a str>,
+) -> Result<NmeaFrameRef<'a, 'b>, FrameError> {
+    let parsed = parse_frame_parts(line)?;
+    fields.clear();
+    if let Some(fields_str) = parsed.fields_str {
+        split_fields_into(fields_str, fields);
+    }
+    Ok(NmeaFrameRef {
+        prefix: parsed.prefix,
+        talker: parsed.talker,
+        sentence_type: parsed.sentence_type,
+        fields: fields.as_slice(),
+        tag_block: parsed.tag_block,
+    })
+}
+
+struct ParsedFrameParts<'a> {
+    prefix: char,
+    talker: &'a str,
+    sentence_type: &'a str,
+    fields_str: Option<&'a str>,
+    tag_block: Option<&'a str>,
+}
+
+fn parse_frame_parts(line: &str) -> Result<ParsedFrameParts<'_>, FrameError> {
+    let trimmed_end = line.trim_end();
+    let trailing_whitespace = &line[trimmed_end.len()..];
+    let line = trimmed_end.trim_start();
     if line.is_empty() {
         return Err(FrameError::Empty);
     }
@@ -148,19 +245,27 @@ pub fn parse_frame(line: &str) -> Result<NmeaFrame<'_>, FrameError> {
         None => (after_prefix.trim_end_matches(['\r', '\n']), None),
     };
 
-    // Validate checksum if present
-    if let Some(cs_str) = checksum_str {
-        // NMEA checksum is exactly two hex digits (either case). Reject malformed
-        // forms ('+1F', single 'A', '1FA') that u8::from_str_radix would otherwise accept.
+    // Validate checksum if present, fusing ASCII detection into the same pass.
+    let body_all_ascii = if let Some(cs_str) = checksum_str {
         let expected = parse_hex_u8(cs_str).ok_or(FrameError::MalformedChecksum)?;
-        let computed = xor_checksum(body.as_bytes());
+        let (computed, or_mask) = body
+            .as_bytes()
+            .iter()
+            .fold((0u8, 0u8), |(xor, or), &b| (xor ^ b, or | b));
         if expected != computed {
             return Err(FrameError::BadChecksum { expected, computed });
         }
-    }
+        or_mask < 0x80
+    } else {
+        false
+    };
 
     // Find the first comma to determine where the address field ends
-    let addr_end = body.find(',').unwrap_or(body.len());
+    let addr_end = body
+        .as_bytes()
+        .iter()
+        .position(|&b| b == b',')
+        .unwrap_or(body.len());
     let addr = &body[..addr_end];
 
     if addr.len() < 3 || (addr.starts_with('P') && addr.len() < 4) {
@@ -169,7 +274,7 @@ pub fn parse_frame(line: &str) -> Result<NmeaFrame<'_>, FrameError> {
 
     // Address is ASCII by spec; guard the byte-index slices below against
     // multi-byte UTF-8 that would otherwise panic on a non-char-boundary.
-    if !addr.is_ascii() {
+    if !body_all_ascii && !addr.is_ascii() {
         return Err(FrameError::NonAsciiAddress);
     }
 
@@ -182,32 +287,25 @@ pub fn parse_frame(line: &str) -> Result<NmeaFrame<'_>, FrameError> {
     };
 
     // Split remaining fields by comma
-    let fields_str = if addr_end < body.len() {
-        &body[addr_end + 1..]
+    let has_fields = addr_end < body.len();
+    let fields_str = if has_fields {
+        Some(&body[addr_end + 1..])
     } else {
-        ""
+        None
     };
 
     // Without a checksum, trim may have hidden Unicode whitespace in the last field.
-    if !fields_str.is_ascii()
-        || (checksum_str.is_none() && addr_end < body.len() && !trailing_whitespace.is_ascii())
+    if (!body_all_ascii && fields_str.is_some_and(|s| !s.is_ascii()))
+        || (checksum_str.is_none() && has_fields && !trailing_whitespace.is_ascii())
     {
         return Err(FrameError::NonAsciiData);
     }
 
-    // A present-but-empty remainder (address followed by a comma) is one empty
-    // field; only the absence of any comma after the address means zero fields.
-    let fields: Vec<&str> = if addr_end < body.len() {
-        split_fields_preallocated(fields_str)
-    } else {
-        Vec::new()
-    };
-
-    Ok(NmeaFrame {
+    Ok(ParsedFrameParts {
         prefix,
         talker,
         sentence_type,
-        fields,
+        fields_str,
         tag_block,
     })
 }
@@ -238,11 +336,28 @@ pub fn encode_frame(
     sentence_type: &str,
     fields: &[&str],
 ) -> Result<String, crate::EncodeError> {
+    let mut out = String::new();
+    encode_frame_into(&mut out, prefix, talker, sentence_type, fields)?;
+    Ok(out)
+}
+
+/// Encode fields into a caller-provided `String` buffer without allocating when reused.
+///
+/// Clears `out` before writing the complete NMEA 0183 sentence with checksum and `\r\n`.
+pub fn encode_frame_into(
+    out: &mut String,
+    prefix: char,
+    talker: &str,
+    sentence_type: &str,
+    fields: &[&str],
+) -> Result<(), crate::EncodeError> {
     validate_encode_inputs(prefix, talker, sentence_type, fields)?;
     let fields_len: usize = fields.iter().map(|f| f.len() + 1).sum();
-    let mut out = String::with_capacity(1 + talker.len() + sentence_type.len() + fields_len + 5);
-    write_frame_into(&mut out, prefix, talker, sentence_type, fields);
-    Ok(out)
+    let needed = 1 + talker.len() + sentence_type.len() + fields_len + 5;
+    out.clear();
+    out.reserve(needed);
+    write_frame_into(out, prefix, talker, sentence_type, fields);
+    Ok(())
 }
 
 pub(crate) fn validate_encode_address(
@@ -349,6 +464,14 @@ pub(crate) fn split_fields_preallocated(fields_str: &str) -> Vec<&str> {
     let mut fields = Vec::with_capacity(comma_count + 1);
     fields.extend(fields_str.split(','));
     fields
+}
+
+pub(crate) fn split_fields_into<'a>(fields_str: &'a str, fields: &mut Vec<&'a str>) {
+    if fields.capacity() == 0 {
+        let comma_count = fields_str.as_bytes().iter().filter(|&&b| b == b',').count();
+        fields.reserve(comma_count + 1);
+    }
+    fields.extend(fields_str.split(','));
 }
 
 /// Validate a single NMEA field before it is placed on the wire.
@@ -818,5 +941,24 @@ mod tests {
         assert_eq!(frame1.talker, frame2.talker);
         assert_eq!(frame1.sentence_type, frame2.sentence_type);
         assert_eq!(frame1.fields, frame2.fields);
+    }
+
+    #[test]
+    fn parse_frame_into_and_encode_frame_into_reuse_buffers() {
+        let mut fields = Vec::with_capacity(16);
+        let mut out = String::with_capacity(82);
+
+        for line in [
+            "$WIMWD,270.0,T,268.5,M,12.4,N,6.4,M*63\r\n",
+            "$IIDPT,4.1,0.0*45\r\n",
+            "\\s:rx*43\\$IIDPT,4.1,0.0*45\r\n",
+        ] {
+            let owned = parse_frame(line).expect("owned parse");
+            let borrowed = parse_frame_into(line, &mut fields).expect("borrowed parse");
+            assert_eq!(borrowed, owned.as_ref());
+
+            borrowed.to_sentence_into(&mut out).expect("encode_into");
+            assert_eq!(out, owned.to_sentence().expect("owned encode"));
+        }
     }
 }
