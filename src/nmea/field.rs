@@ -321,6 +321,18 @@ impl<'a> FieldWriter<'a> {
         }
     }
 
+    /// Write an optional f64 without narrowing it. Non-finite values record an error.
+    pub(crate) fn f64(&mut self, value: Option<f64>) {
+        match value {
+            Some(v) if v.is_finite() => self.push_display(if v == 0.0 { 0.0 } else { v }),
+            Some(_) => {
+                self.error.get_or_insert(EncodeError::NonFiniteNumber);
+                self.push_empty();
+            }
+            None => self.push_empty(),
+        }
+    }
+
     /// Write an optional u8. `None` → empty field.
     pub(crate) fn u8(&mut self, value: Option<u8>) {
         match value {
@@ -349,6 +361,14 @@ impl<'a> FieldWriter<'a> {
     pub(crate) fn u16(&mut self, value: Option<u16>) {
         match value {
             Some(v) => self.push_u32_val(u32::from(v)),
+            None => self.push_empty(),
+        }
+    }
+
+    /// Write an optional integer with at least `width` decimal digits.
+    pub(crate) fn u16_padded(&mut self, value: Option<u16>, width: usize) {
+        match value {
+            Some(v) => self.push_display(format_args!("{v:0width$}")),
             None => self.push_empty(),
         }
     }

@@ -72,6 +72,8 @@ mod dtm;
 mod epm;
 #[cfg(feature = "epv")]
 mod epv;
+#[cfg(feature = "etl")]
+mod etl;
 #[cfg(feature = "eve")]
 mod eve;
 #[cfg(feature = "fir")]
@@ -80,10 +82,16 @@ mod fir;
 mod fsi;
 #[cfg(feature = "gbs")]
 mod gbs;
+#[cfg(feature = "gdc")]
+mod gdc;
+#[cfg(feature = "gen")]
+mod r#gen;
 #[cfg(feature = "gfa")]
 mod gfa;
 #[cfg(feature = "gga")]
 mod gga;
+#[cfg(feature = "glc")]
+mod glc;
 #[cfg(feature = "gll")]
 mod gll;
 #[cfg(feature = "gmp")]
@@ -323,6 +331,8 @@ pub use dtm::*;
 pub use epm::*;
 #[cfg(feature = "epv")]
 pub use epv::*;
+#[cfg(feature = "etl")]
+pub use etl::*;
 #[cfg(feature = "eve")]
 pub use eve::*;
 #[cfg(feature = "fir")]
@@ -331,10 +341,16 @@ pub use fir::*;
 pub use fsi::*;
 #[cfg(feature = "gbs")]
 pub use gbs::*;
+#[cfg(feature = "gdc")]
+pub use gdc::*;
+#[cfg(feature = "gen")]
+pub use r#gen::*;
 #[cfg(feature = "gfa")]
 pub use gfa::*;
 #[cfg(feature = "gga")]
 pub use gga::*;
+#[cfg(feature = "glc")]
+pub use glc::*;
 #[cfg(feature = "gll")]
 pub use gll::*;
 #[cfg(feature = "gmp")]

@@ -70,6 +70,8 @@ mod dtm;
 mod epm;
 #[path = "nmea/epv.rs"]
 mod epv;
+#[path = "nmea/etl.rs"]
+mod etl;
 #[path = "nmea/eve.rs"]
 mod eve;
 #[path = "nmea/fir.rs"]
@@ -78,10 +80,16 @@ mod fir;
 mod fsi;
 #[path = "nmea/gbs.rs"]
 mod gbs;
+#[path = "nmea/gdc.rs"]
+mod gdc;
+#[path = "nmea/gen.rs"]
+mod r#gen;
 #[path = "nmea/gfa.rs"]
 mod gfa;
 #[path = "nmea/gga.rs"]
 mod gga;
+#[path = "nmea/glc.rs"]
+mod glc;
 #[path = "nmea/gll.rs"]
 mod gll;
 #[path = "nmea/gmp.rs"]

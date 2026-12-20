@@ -2,6 +2,17 @@
 
 All notable changes to nmea-0183-rs are documented here.
 
+## [Unreleased]
+
+### Added
+
+- ETL (Engine telegraph operation status) carries orders and answer-backs with the telegraph positions, operating location and engine number.
+- GDC (GNSS differential correction) carries a satellite's correction, epoch, signal identifier and response sequence fields.
+- GEN (Generic binary information) carries indexed hexadecimal words and preserves null word positions.
+- GLC (Loran-C position) carries the chain identifier, master arrival time and secondary-station time differences.
+
+NMEA sentence coverage increases from 125 to 129 formatters.
+
 ## [0.9.11] - 2026-12-13
 
 ### Added

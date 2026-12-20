@@ -22,8 +22,6 @@ The drafts below use the crate's lenient field parsing and encode individual sen
 
 | Formatter | Definition used | Checks to carry forward |
 | --- | --- | --- |
-| ETL | [IEC 2024][iec24] §8.3.34 | Verify the order and answer-back variants against a telegraph capture, including installations with several engines. |
-| GDC | [IEC 2024][iec24] §8.3.39 | Verify signal tables and time conversion by constellation. The NavIC epoch note in the consulted copy names GL, while the talker list names GI. The draft keeps the epoch as seconds without converting it. |
 | GXA | [NMEA historical formats][legacy] p. 5 | Confirm the satellite-number range and null-field behavior with a TRANSIT capture or an earlier edition. |
 | HCR | [IEC 2024][iec24] §8.3.50 | Verify correlation with THS when the correction state changes. The draft encodes the correction with the specified one decimal place. |
 | HSS | [IEC 2024][iec24] §8.3.57 | Confirm the measurement unit and range with the monitoring system documentation. The sentence definition does not specify a unit. |

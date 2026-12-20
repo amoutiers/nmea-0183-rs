@@ -8,6 +8,7 @@
 Bidirectional NMEA 0183 parser/encoder with AIS decoding and transponder-message encoding, written in Rust.
 
 This repository is a continuation of [nmea-kit](https://github.com/amoutiers/nmea-kit).
+Unreleased adds support for ETL, GDC, GEN, and GLC.
 Version 0.9.11 adds support for DCN, DDC, EPM, and EPV.
 Version 0.9.10 adds support for ACA, AGL, AKD, and CUR.
 Version 0.9.9 adds support for ABK, ACS, AIR, and SSD.
@@ -26,9 +27,9 @@ Historical `nmea-kit` releases remain available in the original repository.
 | **Edition** | 2024 |
 | **Dependencies** | 0 |
 | **License** | MIT OR Apache-2.0 |
-| **NMEA sentences** | 125 (bidirectional: parse + encode) |
+| **NMEA sentences** | 129 (bidirectional: parse + encode) |
 | **AIS application sentences** | 2 (bidirectional: parse + encode) |
-| **All-features tests** | 1343 passed, including doctests |
+| **All-features tests** | 1373 passed, including doctests |
 | **AIS message types** | All numeric Types 1-27 decoded; Types 1/2/3, 4, 5, 9, 11, 12, 14, 18, 19, 21, 24 and 27 also encoded |
 
 - **Shared frame layer** — handles `$` parametric and `!` encapsulated framing, IEC 61162-450 tag blocks
@@ -352,7 +353,10 @@ and CUR (`environment`). Each also has an individual lowercase feature.
 Version 0.9.11 adds DCN (`position`), DDC (`vessel_systems`), and EPM and EPV
 (`steering`). Each also has an individual lowercase feature.
 
-The default feature set enables `nmea`, `nmea_proprietary`, and `ais`: 125
+Unreleased adds ETL (`steering`), GDC (`satellites`), GEN (`vessel_systems`),
+and GLC (`position`). Each also has an individual lowercase feature.
+
+The default feature set enables `nmea`, `nmea_proprietary`, and `ais`: 129
 bidirectional NMEA formatters, two AIS application sentences, and AIS message
 Types 1-27 decoding. [`SENTENCES.md`](SENTENCES.md) is the complete coverage
 matrix, including categories, proprietary formatters, and protocol references.
@@ -400,7 +404,7 @@ NMEA line limit.
 
 | Issue                  | `nmea` 0.7.0 / `ais` 0.12.0         | `nmea-0183-rs`                               |
 | ---------------------- | ----------------------------------- | ---------------------------------------- |
-| NMEA sentence coverage | 29 typed sentence variants          | 125 NMEA types + 2 AIS application sentences |
+| NMEA sentence coverage | 29 typed sentence variants          | 129 NMEA types + 2 AIS application sentences |
 | AIS message coverage   | 23 numeric Types: 1-21, 24, 27      | All numeric Types 1-27                    |
 | Encoding               | Read-only                           | All NMEA + Types 1/2/3, 4, 5, 9, 11, 12, 14, 18, 19, 21, 24, 27 |
 | Error distinction      | Can't tell unsupported vs malformed | Frame errors vs content errors           |
@@ -420,7 +424,7 @@ nmea-0183-rs = "0.9"
 
 | Feature | Default | Enables |
 | --- | --- | --- |
-| `nmea` | yes | All 109 standard NMEA sentence types |
+| `nmea` | yes | All 113 standard NMEA sentence types |
 | `nmea_proprietary` | yes | All 16 proprietary NMEA sentence types |
 | `ais` | yes | 24 AIS message decoders, transponder encoding, and ABK, ABM, ACA, ACS, AIR, BBM, SSD, VSD |
 
