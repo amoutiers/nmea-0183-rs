@@ -2,7 +2,7 @@
 
 All notable changes to nmea-0183-rs are documented here.
 
-## [Unreleased]
+## [0.9.12] - 2026-12-20
 
 ### Added
 
@@ -10,6 +10,14 @@ All notable changes to nmea-0183-rs are documented here.
 - GDC (GNSS differential correction) carries a satellite's correction, epoch, signal identifier and response sequence fields.
 - GEN (Generic binary information) carries indexed hexadecimal words and preserves null word positions.
 - GLC (Loran-C position) carries the chain identifier, master arrival time and secondary-station time differences.
+- Add `NmeaFrameRef`, `parse_frame_into`, and `encode_frame_into` for processing frames with reusable buffers, including `parse_frame_strict_into` and `encode_frame_strict_into` for strict validation.
+- Add `NmeaSentence::parse_ref` and `AisParser::decode_ref` for borrowed frames, plus `NmeaSentence::to_sentence_into` and `to_sentence_strict_into` for encoding into a reusable string.
+
+### Changed
+
+- Write typed NMEA sentences directly to the output buffer without building an intermediate list of fields.
+- Speed up dispatch for standard NMEA sentences by matching their three-byte formatter codes as integers.
+- Reduce temporary allocations in AIS decoding with a packed bit buffer and borrow single-fragment payloads from the input.
 
 NMEA sentence coverage increases from 125 to 129 formatters.
 
@@ -580,6 +588,7 @@ AIS coverage expanded from 9 to 16 message types.
 - Zero external dependencies
 - CI: tests, clippy, rustfmt, doc checks on stable + MSRV 1.85.0
 
+[0.9.12]: https://github.com/amoutiers/nmea-0183-rs/releases/tag/v0.9.12
 [0.9.11]: https://github.com/amoutiers/nmea-0183-rs/releases/tag/v0.9.11
 [0.9.10]: https://github.com/amoutiers/nmea-0183-rs/releases/tag/v0.9.10
 [0.9.9]: https://github.com/amoutiers/nmea-0183-rs/releases/tag/v0.9.9

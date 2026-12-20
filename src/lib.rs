@@ -91,7 +91,7 @@
 //! - Release 0.9.11 adds DCN, DDC, EPM, and EPV, bringing coverage to 125 NMEA
 //!   formatters (109 standard, 16 proprietary) and 1343 passing all-features
 //!   tests, including doctests
-//! - Unreleased adds ETL, GDC, GEN, and GLC, bringing coverage to 129 NMEA
+//! - Release 0.9.12 adds ETL, GDC, GEN, and GLC, bringing coverage to 129 NMEA
 //!   formatters (113 standard, 16 proprietary) and 1373 passing all-features
 //!   tests, including doctests
 //! - `dbs`, `dbt`, `dpt`, … — individual sentence types
