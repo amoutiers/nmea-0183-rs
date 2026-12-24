@@ -231,6 +231,10 @@ nmea_sentences![
         ["aca", Aca, "ACA"],
         ["acs", Acs, "ACS"],
         ["air", Air, "AIR"],
+        ["lr1", Lr1, "LR1"],
+        ["lr2", Lr2, "LR2"],
+        ["lrf", Lrf, "LRF"],
+        ["lri", Lri, "LRI"],
         ["ssd", Ssd, "SSD"],
         ["vsd", Vsd, "VSD"],
         // Heading

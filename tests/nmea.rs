@@ -124,6 +124,14 @@ mod hsc;
 mod htc;
 #[path = "nmea/htd.rs"]
 mod htd;
+#[path = "nmea/lr1.rs"]
+mod lr1;
+#[path = "nmea/lr2.rs"]
+mod lr2;
+#[path = "nmea/lrf.rs"]
+mod lrf;
+#[path = "nmea/lri.rs"]
+mod lri;
 #[path = "nmea/mda.rs"]
 mod mda;
 #[path = "nmea/msk.rs"]

@@ -39,13 +39,13 @@ nmea = [
     "position", "satellites", "heading", "course_speed", "wind", "depth",
     "steering", "waypoints_routes", "environment", "time", "targets",
     "safety_alarms", "vessel_systems", "communication",
-    "abk", "aca", "acs", "air", "ssd", "vsd",
+    "abk", "aca", "acs", "air", "lr1", "lr2", "lrf", "lri", "ssd", "vsd",
 ]
 nmea_proprietary = [
     "pashr", "pcdin", "pgrme", "pgrmt", "phtro", "pklid", "pklds", "pklsh",
     "pknds", "pknid", "pknsh", "pkwdwpl", "pmtk", "prdid", "psoncms", "pskpdpt",
 ]
-ais = ["abk", "abm", "aca", "acs", "air", "bbm", "ssd", "vsd"]
+ais = ["abk", "abm", "aca", "acs", "air", "bbm", "lr1", "lr2", "lrf", "lri", "ssd", "vsd"]
 
 # Individual NMEA sentence types
 aam = []
@@ -111,6 +111,10 @@ hrm = []
 hsc = []
 htc = []
 htd = []
+lr1 = []
+lr2 = []
+lrf = []
+lri = []
 mda = []
 msk = []
 mss = []

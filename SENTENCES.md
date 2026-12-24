@@ -18,8 +18,8 @@ La validation stricte de la crate porte sur l’enveloppe commune. Elle ne certi
 
 ## Current status
 
-- **104** des **133** formatters IEC 61162-1:2024 de cette matrice sont supportés.
-- **29** formatters IEC 61162-1:2024 restent à intégrer.
+- **108** des **133** formatters IEC 61162-1:2024 de cette matrice sont supportés.
+- **25** formatters IEC 61162-1:2024 restent à intégrer.
 - **13** formatters supplémentaires sont supportés hors de la liste IEC 2024.
 - La version 0.9.3 comprenait 93 formatters NMEA, dont 77 standard et 16 propriétaires.
 - La version 0.9.4 ajoute DSI, DSR, HMR et HMS, soit 97 formatters NMEA, dont 81 standard et 16 propriétaires.
@@ -31,15 +31,16 @@ La validation stricte de la crate porte sur l’enveloppe commune. Elle ne certi
 - La version 0.9.10 ajoute ACA, AGL, AKD et CUR, soit 121 formatters NMEA, dont 105 standard et 16 propriétaires.
 - La version 0.9.11 ajoute DCN, DDC, EPM et EPV, soit 125 formatters NMEA, dont 109 standard et 16 propriétaires.
 - La version 0.9.12 ajoute ETL, GDC, GEN et GLC, soit 129 formatters NMEA, dont 113 standard et 16 propriétaires.
-- La suite all-features actuelle compte 1373 tests réussis, doctests inclus.
+- La version en cours de développement ajoute LR1, LR2, LRF et LRI, soit 133 formatters NMEA, dont 117 standard et 16 propriétaires.
+- La suite all-features actuelle compte 1403 tests réussis, doctests inclus.
 - Les features Cargo individuelles sont toutes représentées dans les tableaux ci-dessous.
 
 **Features Cargo**
 
 - `default` active `nmea`, `nmea_proprietary` et `ais`.
-- `nmea` regroupe les 113 formatters NMEA standard supportés.
+- `nmea` regroupe les 117 formatters NMEA standard supportés.
 - `nmea_proprietary` regroupe les 16 formatters propriétaires supportés.
-- `ais` active le décodage et l’encodage AIS, ainsi que `ABK`, `ABM`, `ACA`, `ACS`, `AIR`, `BBM`, `SSD` et `VSD`.
+- `ais` active le décodage et l’encodage AIS, ainsi que `ABK`, `ABM`, `ACA`, `ACS`, `AIR`, `BBM`, `LR1`, `LR2`, `LRF`, `LRI`, `SSD` et `VSD`.
 
 Chaque feature de catégorie ci-dessous active uniquement les formatters marqués ✓. Chaque formatter supporté conserve aussi sa feature individuelle en minuscules.
 
@@ -208,7 +209,9 @@ Feature Cargo : `time`.
 
 ### AIS Interface
 
-Feature Cargo : `ais`. `ABK`, `ACA`, `ACS`, `AIR`, `SSD` et `VSD` sont aussi activés par `nmea`.
+Feature Cargo : `ais`. `ABK`, `ACA`, `ACS`, `AIR`, `LR1`, `LR2`, `LRF`, `LRI`, `SSD` et `VSD` sont aussi activés par `nmea`.
+
+LR1, LR2, LRF et LRI sont traitées comme des trames individuelles. Le rapprochement des requêtes et réponses par numéro de séquence et la politique de réponse relèvent de l’appelant. Les échanges sur transpondeur, y compris les échappements LR1 et les indicateurs LR2 quand les mesures sont absentes, restent à vérifier sur matériel.
 
 | Formatter | Description | Support | Première version NMEA<br>(année) | Dernière version NMEA<br>(année) |
 | --- | --- | :---: | :---: | :---: |
@@ -221,11 +224,11 @@ Feature Cargo : `ais`. `ABK`, `ACA`, `ACS`, `AIR`, `SSD` et `VSD` sont aussi act
 | `ACA` | AIS channel assignment | ✓ | 3.01<br>(2002) | 4.30<br>(2023) |
 | `ACS` | AIS channel management information source | ✓ | 3.01<br>(2002) | 4.30<br>(2023) |
 | `AIR` | AIS interrogation request | ✓ | 3.01<br>(2002) | 4.30<br>(2023) |
-| `LR1` | AIS long-range reply sentence 1 |   | 3.01<br>(2002) | 4.30<br>(2023) |
-| `LR2` | AIS long-range reply sentence 2 |   | 3.01<br>(2002) | 4.30<br>(2023) |
+| `LR1` | AIS long-range reply sentence 1 | ✓ | 3.01<br>(2002) | 4.30<br>(2023) |
+| `LR2` | AIS long-range reply sentence 2 | ✓ | 3.01<br>(2002) | 4.30<br>(2023) |
 | `LR3` | AIS long-range reply sentence 3 |   | 3.01<br>(2002) | 4.30<br>(2023) |
-| `LRF` | AIS long-range function |   | 3.01<br>(2002) | 4.30<br>(2023) |
-| `LRI` | AIS long-range interrogation |   | 3.01<br>(2002) | 4.30<br>(2023) |
+| `LRF` | AIS long-range function | ✓ | 3.01<br>(2002) | 4.30<br>(2023) |
+| `LRI` | AIS long-range interrogation | ✓ | 3.01<br>(2002) | 4.30<br>(2023) |
 | `SSD` | AIS ship static data | ✓ | 3.01<br>(2002) | 4.30<br>(2023) |
 | `TRL` | AIS transmitter non-functioning log |   | 4.10<br>(2012) | 4.30<br>(2023) |
 

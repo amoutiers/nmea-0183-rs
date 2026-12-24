@@ -126,6 +126,14 @@ mod hsc;
 mod htc;
 #[cfg(feature = "htd")]
 mod htd;
+#[cfg(feature = "lr1")]
+mod lr1;
+#[cfg(feature = "lr2")]
+mod lr2;
+#[cfg(feature = "lrf")]
+mod lrf;
+#[cfg(feature = "lri")]
+mod lri;
 #[cfg(feature = "mda")]
 mod mda;
 #[cfg(feature = "msk")]
@@ -385,6 +393,14 @@ pub use hsc::*;
 pub use htc::*;
 #[cfg(feature = "htd")]
 pub use htd::*;
+#[cfg(feature = "lr1")]
+pub use lr1::*;
+#[cfg(feature = "lr2")]
+pub use lr2::*;
+#[cfg(feature = "lrf")]
+pub use lrf::*;
+#[cfg(feature = "lri")]
+pub use lri::*;
 #[cfg(feature = "mda")]
 pub use mda::*;
 #[cfg(feature = "msk")]

@@ -25,10 +25,6 @@ The drafts below use the crate's lenient field parsing and encode individual sen
 | GXA | [NMEA historical formats][legacy] p. 5 | Confirm the satellite-number range and null-field behavior with a TRANSIT capture or an earlier edition. |
 | HCR | [IEC 2024][iec24] §8.3.50 | Verify correlation with THS when the correction state changes. The draft encodes the correction with the specified one decimal place. |
 | HSS | [IEC 2024][iec24] §8.3.57 | Confirm the measurement unit and range with the monitoring system documentation. The sentence definition does not specify a unit. |
-| LR1 | [IEC 2024][iec24] §8.3.59 | Check identity fields and wire escapes in a transponder reply linked to LRF. |
-| LR2 | [IEC 2024][iec24] §8.3.60 | Check T and N marker presence on equipment when course or speed is unavailable. The draft retains either transmitted marker when present. |
-| LRF | [IEC 2024][iec24] §8.3.62 | Check alignment of requested functions with reply statuses using a complete exchange. |
-| LRI | [IEC 2024][iec24] §8.3.63 | Check geographic and MMSI queries on a transponder. Response policy and sequence matching with LRF are message-level behavior. |
 | NSR | [IEC 2024][iec24] §8.3.74 | Check mode and integrity codes and timing against the integrated navigation system that supplies the report. |
 | OLN | [NMEA historical formats][legacy] p. 8 | Verify how a receiver represents an unavailable pair. The draft keeps three positional pair slots. |
 | POS | [IEC 2024][iec24] §8.3.76 | Check equipment-specific transmission cadence and both the configuration and report flows, including the common reference point. |

@@ -2,6 +2,17 @@
 
 All notable changes to nmea-0183-rs are documented here.
 
+## [Unreleased]
+
+### Added
+
+- LR1 (AIS long-range reply 1) carries the vessel identity and interrogation sequence.
+- LR2 (AIS long-range reply 2) carries the timestamp, position, course and speed.
+- LRF (AIS long-range function) carries requested functions and their corresponding reply status codes.
+- LRI (AIS long-range interrogation) carries a destination MMSI or a geographic query rectangle.
+
+NMEA sentence coverage increases from 129 to 133 formatters.
+
 ## [0.9.12] - 2026-12-20
 
 ### Added
