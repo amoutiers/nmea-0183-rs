@@ -94,7 +94,7 @@
 //! - Release 0.9.12 adds ETL, GDC, GEN, and GLC, bringing coverage to 129 NMEA
 //!   formatters (113 standard, 16 proprietary) and 1373 passing all-features
 //!   tests, including doctests
-//! - Unreleased adds LR1, LR2, LRF, and LRI, bringing coverage to 133 NMEA
+//! - Release 0.9.13 adds LR1, LR2, LRF, and LRI, bringing coverage to 133 NMEA
 //!   formatters (117 standard, 16 proprietary) and 1403 passing all-features
 //!   tests, including doctests
 //! - `dbs`, `dbt`, `dpt`, … — individual sentence types

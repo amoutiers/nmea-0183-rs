@@ -1,10 +1,10 @@
 # nmea-0183-rs
 
-## Release 0.9.12 snapshot
+## Release 0.9.13 snapshot
 
-- 129 NMEA formatters (113 standard and 16 proprietary), plus two AIS application sentences.
-- 1373 tests passed across the all-features unit, integration, and doctest targets.
-- ETL, GDC, GEN, and GLC were added in 0.9.12.
+- 133 NMEA formatters (117 standard and 16 proprietary), plus two AIS application sentences.
+- 1403 tests passed across the all-features unit, integration, and doctest targets.
+- LR1, LR2, LRF, and LRI were added in 0.9.13.
 
 ## Agent instructions
 

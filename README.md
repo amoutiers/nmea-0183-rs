@@ -8,7 +8,7 @@
 Bidirectional NMEA 0183 parser/encoder with AIS decoding and transponder-message encoding, written in Rust.
 
 This repository is a continuation of [nmea-kit](https://github.com/amoutiers/nmea-kit).
-Unreleased adds support for LR1, LR2, LRF, and LRI.
+Version 0.9.13 adds support for LR1, LR2, LRF, and LRI.
 Version 0.9.12 adds support for ETL, GDC, GEN, and GLC and introduces APIs for reusing buffers when parsing or encoding frames.
 Version 0.9.11 adds support for DCN, DDC, EPM, and EPV.
 Version 0.9.10 adds support for ACA, AGL, AKD, and CUR.
@@ -23,7 +23,7 @@ Historical `nmea-kit` releases remain available in the original repository.
 | | |
 | --- | --- |
 | **Crate** | `nmea-0183-rs` |
-| **Version** | 0.9.12 |
+| **Version** | 0.9.13 |
 | **MSRV** | 1.85.0 |
 | **Edition** | 2024 |
 | **Dependencies** | 0 |
@@ -358,7 +358,7 @@ Version 0.9.12 adds ETL (`steering`), GDC (`satellites`), GEN
 (`vessel_systems`), and GLC (`position`). Each also has an individual lowercase
 feature.
 
-Unreleased adds LR1, LR2, LRF, and LRI. Each has an individual lowercase
+Version 0.9.13 adds LR1, LR2, LRF, and LRI. Each has an individual lowercase
 feature and is enabled by both `nmea` and `ais`.
 
 The default feature set enables `nmea`, `nmea_proprietary`, and `ais`: 133
