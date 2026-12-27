@@ -1,10 +1,10 @@
 # nmea-0183-rs
 
-## Release 0.9.13 snapshot
+## Release 0.9.14 snapshot
 
-- 133 NMEA formatters (117 standard and 16 proprietary), plus two AIS application sentences.
-- 1403 tests passed across the all-features unit, integration, and doctest targets.
-- LR1, LR2, LRF, and LRI were added in 0.9.13.
+- 137 NMEA formatters (121 standard and 16 proprietary), plus two AIS application sentences.
+- 1430 tests passed across the all-features unit, integration, and doctest targets.
+- GXA, HCR, HSS, and LCD were added in 0.9.14.
 
 ## Agent instructions
 

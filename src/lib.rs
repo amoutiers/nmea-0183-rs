@@ -97,7 +97,7 @@
 //! - Release 0.9.13 adds LR1, LR2, LRF, and LRI, bringing coverage to 133 NMEA
 //!   formatters (117 standard, 16 proprietary) and 1403 passing all-features
 //!   tests, including doctests
-//! - Unreleased adds GXA, HCR, HSS, and LCD, bringing coverage to 137 NMEA
+//! - Release 0.9.14 adds GXA, HCR, HSS, and LCD, bringing coverage to 137 NMEA
 //!   formatters (121 standard, 16 proprietary) and 1430 passing all-features
 //!   tests, including doctests
 //! - `dbs`, `dbt`, `dpt`, … — individual sentence types
