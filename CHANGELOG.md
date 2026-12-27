@@ -2,6 +2,17 @@
 
 All notable changes to nmea-0183-rs are documented here.
 
+## [Unreleased]
+
+### Added
+
+- GXA (TRANSIT position) carries the time and position of a fix at a waypoint and its satellite number.
+- HCR (Heading correction report) carries the true heading, mode, correction state and signed correction.
+- HSS (Hull stress surveillance) carries a measurement point, measured value and validity flag.
+- LCD (Loran-C signal data) carries signal-to-noise and envelope-to-cycle measurements for the master and five secondary stations.
+
+NMEA sentence coverage increases from 133 to 137 formatters.
+
 ## [0.9.13] - 2026-12-24
 
 ### Added

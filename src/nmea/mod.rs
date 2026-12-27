@@ -206,6 +206,7 @@ nmea_sentences![
         ["dtm", Dtm, "DTM"],
         ["glc", Glc, "GLC"],
         ["gmp", Gmp, "GMP"],
+        ["gxa", Gxa, "GXA"],
         ["rma", Rma, "RMA"],
         ["rmc", Rmc, "RMC"],
         // Satellites
@@ -238,6 +239,7 @@ nmea_sentences![
         ["ssd", Ssd, "SSD"],
         ["vsd", Vsd, "VSD"],
         // Heading
+        ["hcr", Hcr, "HCR"],
         ["hdt", Hdt, "HDT"],
         ["hmr", Hmr, "HMR"],
         ["hms", Hms, "HMS"],
@@ -318,6 +320,7 @@ nmea_sentences![
         // Vessel systems
         ["ddc", Ddc, "DDC"],
         ["gen", Gen, "GEN"],
+        ["hss", Hss, "HSS"],
         ["stn", Stn, "STN"],
         // Communication
         ["dsc", Dsc, "DSC"],
@@ -325,6 +328,7 @@ nmea_sentences![
         ["dsi", Dsi, "DSI"],
         ["dsr", Dsr, "DSR"],
         ["fsi", Fsi, "FSI"],
+        ["lcd", Lcd, "LCD"],
         ["msk", Msk, "MSK"],
         ["mss", Mss, "MSS"],
         ["spw", Spw, "SPW"],

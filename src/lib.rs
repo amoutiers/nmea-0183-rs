@@ -67,7 +67,7 @@
 //!
 //! ## Features
 //!
-//! - `nmea` (default): all 117 standard NMEA sentence types
+//! - `nmea` (default): all 121 standard NMEA sentence types
 //! - `nmea_proprietary` (default) — all 16 proprietary NMEA sentence types
 //! - `ais` (default) — decoding for all numeric AIS Types 1-27, encoder support for Types 1/2/3, 4, 5, 9, 11, 12, 14, 18, 19, 21, 24 and 27, plus ABK, ABM, ACA, ACS, AIR, BBM, LR1, LR2, LRF, LRI, SSD and VSD sentences
 //! - Release 0.9.5 adds STN, XTR, ZDL, and ZFO: 101 NMEA formatters
@@ -96,6 +96,9 @@
 //!   tests, including doctests
 //! - Release 0.9.13 adds LR1, LR2, LRF, and LRI, bringing coverage to 133 NMEA
 //!   formatters (117 standard, 16 proprietary) and 1403 passing all-features
+//!   tests, including doctests
+//! - Unreleased adds GXA, HCR, HSS, and LCD, bringing coverage to 137 NMEA
+//!   formatters (121 standard, 16 proprietary) and 1430 passing all-features
 //!   tests, including doctests
 //! - `dbs`, `dbt`, `dpt`, … — individual sentence types
 
@@ -162,7 +165,9 @@ macro_rules! nmea_item {
             feature = "gsa",
             feature = "gsv",
             feature = "gst",
+            feature = "gxa",
             feature = "hbt",
+            feature = "hcr",
             feature = "hdg",
             feature = "hdm",
             feature = "hdt",
@@ -170,8 +175,10 @@ macro_rules! nmea_item {
             feature = "hms",
             feature = "hrm",
             feature = "hsc",
+            feature = "hss",
             feature = "htc",
             feature = "htd",
+            feature = "lcd",
             feature = "lr1",
             feature = "lr2",
             feature = "lrf",

@@ -106,10 +106,14 @@ mod gsa;
 mod gst;
 #[cfg(feature = "gsv")]
 mod gsv;
-#[cfg(feature = "hdg")]
-mod hdg;
+#[cfg(feature = "gxa")]
+mod gxa;
 #[cfg(feature = "hbt")]
 mod hbt;
+#[cfg(feature = "hcr")]
+mod hcr;
+#[cfg(feature = "hdg")]
+mod hdg;
 #[cfg(feature = "hdm")]
 mod hdm;
 #[cfg(feature = "hdt")]
@@ -122,10 +126,14 @@ mod hms;
 mod hrm;
 #[cfg(feature = "hsc")]
 mod hsc;
+#[cfg(feature = "hss")]
+mod hss;
 #[cfg(feature = "htc")]
 mod htc;
 #[cfg(feature = "htd")]
 mod htd;
+#[cfg(feature = "lcd")]
+mod lcd;
 #[cfg(feature = "lr1")]
 mod lr1;
 #[cfg(feature = "lr2")]
@@ -373,10 +381,14 @@ pub use gsa::*;
 pub use gst::*;
 #[cfg(feature = "gsv")]
 pub use gsv::*;
-#[cfg(feature = "hdg")]
-pub use hdg::*;
+#[cfg(feature = "gxa")]
+pub use gxa::*;
 #[cfg(feature = "hbt")]
 pub use hbt::*;
+#[cfg(feature = "hcr")]
+pub use hcr::*;
+#[cfg(feature = "hdg")]
+pub use hdg::*;
 #[cfg(feature = "hdm")]
 pub use hdm::*;
 #[cfg(feature = "hdt")]
@@ -389,10 +401,14 @@ pub use hms::*;
 pub use hrm::*;
 #[cfg(feature = "hsc")]
 pub use hsc::*;
+#[cfg(feature = "hss")]
+pub use hss::*;
 #[cfg(feature = "htc")]
 pub use htc::*;
 #[cfg(feature = "htd")]
 pub use htd::*;
+#[cfg(feature = "lcd")]
+pub use lcd::*;
 #[cfg(feature = "lr1")]
 pub use lr1::*;
 #[cfg(feature = "lr2")]

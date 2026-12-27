@@ -14,7 +14,7 @@ Run `python3 drafts/check.py --mutations` from the repository root with Python 3
 - Moves and registers each pair in the temporary crate. It checks public dispatch and encoding with the draft features enabled, the fallback to `Unknown` with them disabled, and a standalone build for each feature.
 - Runs cargo-mutants on the migrated sentence implementations. Review and report survivors, timeouts, and non-compiling mutants.
 
-`python3 drafts/check.py` runs the unit and migration checks alone. Both commands leave the source checkout untouched. Hardware verification and category assignment remain part of an eventual integration. When integrating LCD, update the existing dead-code expectations on the i16 field helpers it now uses.
+`python3 drafts/check.py` runs the unit and migration checks alone. Both commands leave the source checkout untouched. Hardware verification and category assignment remain part of an eventual integration.
 
 ## Format sources and checks before integration
 
@@ -22,9 +22,6 @@ The drafts below use the crate's lenient field parsing and encode individual sen
 
 | Formatter | Definition used | Checks to carry forward |
 | --- | --- | --- |
-| GXA | [NMEA historical formats][legacy] p. 5 | Confirm the satellite-number range and null-field behavior with a TRANSIT capture or an earlier edition. |
-| HCR | [IEC 2024][iec24] §8.3.50 | Verify correlation with THS when the correction state changes. The draft encodes the correction with the specified one decimal place. |
-| HSS | [IEC 2024][iec24] §8.3.57 | Confirm the measurement unit and range with the monitoring system documentation. The sentence definition does not specify a unit. |
 | NSR | [IEC 2024][iec24] §8.3.74 | Check mode and integrity codes and timing against the integrated navigation system that supplies the report. |
 | OLN | [NMEA historical formats][legacy] p. 8 | Verify how a receiver represents an unavailable pair. The draft keeps three positional pair slots. |
 | POS | [IEC 2024][iec24] §8.3.76 | Check equipment-specific transmission cadence and both the configuration and report flows, including the common reference point. |

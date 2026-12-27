@@ -104,8 +104,12 @@ mod gsa;
 mod gst;
 #[path = "nmea/gsv.rs"]
 mod gsv;
+#[path = "nmea/gxa.rs"]
+mod gxa;
 #[path = "nmea/hbt.rs"]
 mod hbt;
+#[path = "nmea/hcr.rs"]
+mod hcr;
 #[path = "nmea/hdg.rs"]
 mod hdg;
 #[path = "nmea/hdm.rs"]
@@ -120,10 +124,14 @@ mod hms;
 mod hrm;
 #[path = "nmea/hsc.rs"]
 mod hsc;
+#[path = "nmea/hss.rs"]
+mod hss;
 #[path = "nmea/htc.rs"]
 mod htc;
 #[path = "nmea/htd.rs"]
 mod htd;
+#[path = "nmea/lcd.rs"]
+mod lcd;
 #[path = "nmea/lr1.rs"]
 mod lr1;
 #[path = "nmea/lr2.rs"]

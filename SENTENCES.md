@@ -18,9 +18,9 @@ La validation stricte de la crate porte sur l’enveloppe commune. Elle ne certi
 
 ## Current status
 
-- **108** des **133** formatters IEC 61162-1:2024 de cette matrice sont supportés.
-- **25** formatters IEC 61162-1:2024 restent à intégrer.
-- **13** formatters supplémentaires sont supportés hors de la liste IEC 2024.
+- **110** des **133** formatters IEC 61162-1:2024 de cette matrice sont supportés.
+- **23** formatters IEC 61162-1:2024 restent à intégrer.
+- **15** formatters supplémentaires sont supportés hors de la liste IEC 2024.
 - La version 0.9.3 comprenait 93 formatters NMEA, dont 77 standard et 16 propriétaires.
 - La version 0.9.4 ajoute DSI, DSR, HMR et HMS, soit 97 formatters NMEA, dont 81 standard et 16 propriétaires.
 - La version 0.9.5 ajoute STN, XTR, ZDL et ZFO, soit 101 formatters NMEA, dont 85 standard et 16 propriétaires.
@@ -32,13 +32,14 @@ La validation stricte de la crate porte sur l’enveloppe commune. Elle ne certi
 - La version 0.9.11 ajoute DCN, DDC, EPM et EPV, soit 125 formatters NMEA, dont 109 standard et 16 propriétaires.
 - La version 0.9.12 ajoute ETL, GDC, GEN et GLC, soit 129 formatters NMEA, dont 113 standard et 16 propriétaires.
 - La version 0.9.13 ajoute LR1, LR2, LRF et LRI, soit 133 formatters NMEA, dont 117 standard et 16 propriétaires.
-- La suite all-features actuelle compte 1403 tests réussis, doctests inclus.
+- La version en cours de développement ajoute GXA, HCR, HSS et LCD, soit 137 formatters NMEA, dont 121 standard et 16 propriétaires.
+- La suite all-features actuelle compte 1430 tests réussis, doctests inclus.
 - Les features Cargo individuelles sont toutes représentées dans les tableaux ci-dessous.
 
 **Features Cargo**
 
 - `default` active `nmea`, `nmea_proprietary` et `ais`.
-- `nmea` regroupe les 117 formatters NMEA standard supportés.
+- `nmea` regroupe les 121 formatters NMEA standard supportés.
 - `nmea_proprietary` regroupe les 16 formatters propriétaires supportés.
 - `ais` active le décodage et l’encodage AIS, ainsi que `ABK`, `ABM`, `ACA`, `ACS`, `AIR`, `BBM`, `LR1`, `LR2`, `LRF`, `LRI`, `SSD` et `VSD`.
 
@@ -69,7 +70,7 @@ Feature Cargo : `position`.
 | `DCN` | Decca position | ✓ | 2.10<br>(1995) | 3.01<br>(2002) |
 | `GLC` | Geographic position, LORAN-C | ✓ | 2.10<br>(1995) | 3.01<br>(2002) |
 | `GMP` | GNSS map projection fix data | ✓ | 3.01<br>(2002) | 3.01<br>(2002) |
-| `GXA` | TRANSIT position |   | 2.10<br>(1995) | 2.10<br>(1995) |
+| `GXA` | TRANSIT position | ✓ | 2.10<br>(1995) | 2.10<br>(1995) |
 | `OLN` | OMEGA lane numbers |   | 2.10<br>(1995) | 2.10<br>(1995) |
 | `TRF` | TRANSIT fix data |   | 2.10<br>(1995) | 2.10<br>(1995) |
 
@@ -100,7 +101,7 @@ Feature Cargo : `heading`.
 | `HDT` | Heading true | ✓ | 2.10<br>(1995) | 4.30<br>(2023) |
 | `HSC` | Heading steering command | ✓ | 2.10<br>(1995) | 4.30<br>(2023) |
 | `THS` | True heading and status | ✓ | 3.01<br>(2002) | 4.30<br>(2023) |
-| `HCR` | Heading correction report |   | 4.10<br>(2012) | 4.30<br>(2023) |
+| `HCR` | Heading correction report | ✓ | 4.10<br>(2012) | 4.30<br>(2023) |
 | `HMR` | Heading monitor receive | ✓ | 2.30<br>(1998) | 4.30<br>(2023) |
 | `HMS` | Heading monitor set | ✓ | 2.30<br>(1998) | 4.30<br>(2023) |
 | `HRM` | Heel angle, roll period and roll amplitude measurement device | ✓ | 4.10<br>(2012) | 4.30<br>(2023) |
@@ -285,7 +286,7 @@ Feature Cargo : `vessel_systems`.
 | --- | --- | :---: | :---: | :---: |
 | `DDC` | Display dimming control | ✓ | 3.01<br>(2002) | 4.30<br>(2023) |
 | `GEN` | Generic binary information | ✓ | 3.01<br>(2002) | 4.30<br>(2023) |
-| `HSS` | Hull stress surveillance systems |   | 3.01<br>(2002) | 4.30<br>(2023) |
+| `HSS` | Hull stress surveillance systems | ✓ | 3.01<br>(2002) | 4.30<br>(2023) |
 | `NLS` | Navigation light status |   | 4.30<br>(2023) | 4.30<br>(2023) |
 | `SEL` | Selection report |   | 4.30<br>(2023) | 4.30<br>(2023) |
 | `SLM` | Steering location/mode |   | 4.30<br>(2023) | 4.30<br>(2023) |
@@ -309,7 +310,9 @@ Feature Cargo : `communication`.
 | `TUT` | Transmission of multi-language text |   | 3.01<br>(2002) | 4.30<br>(2023) |
 | `UID` | User identification code transmission |   | 3.01<br>(2002) | 4.30<br>(2023) |
 | `VER` | Version | ✓ | 4.00<br>(2008) | 4.30<br>(2023) |
-| `LCD` | LORAN-C signal data |   | 2.10<br>(1995) | 3.01<br>(2002) |
+| `LCD` | LORAN-C signal data | ✓ | 2.10<br>(1995) | 3.01<br>(2002) |
+
+GXA et LCD couvrent des équipements historiques. Un relevé TRANSIT reste nécessaire pour confirmer la plage des numéros de satellite et le comportement des champs vides de GXA. LCD conserve les positions manquantes des stations et a été vérifiée sur une trame publiée. La corrélation temporelle de HCR avec THS relève de l’appelant et reste à vérifier sur équipement. L’unité et la plage de HSS dépendent du système de mesure.
 
 ## Proprietary
 

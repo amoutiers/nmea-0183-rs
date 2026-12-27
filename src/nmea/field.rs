@@ -104,7 +104,7 @@ impl<'a> FieldReader<'a> {
     }
 
     /// Read an optional i16 and advance.
-    #[expect(dead_code, reason = "reserved for future sentence types")]
+    #[cfg_attr(not(feature = "lcd"), expect(dead_code, reason = "used by LCD"))]
     pub(crate) fn i16(&mut self) -> Option<i16> {
         let val = self.fields.get(self.idx).and_then(|f| {
             if f.is_empty() { None } else { f.parse::<i16>().ok() }
@@ -321,6 +321,22 @@ impl<'a> FieldWriter<'a> {
         }
     }
 
+    /// Write an optional f32 with one decimal place and normalize negative zero.
+    #[cfg(feature = "hcr")]
+    pub(crate) fn f32_one_decimal(&mut self, value: Option<f32>) {
+        match value {
+            Some(v) if v.is_finite() => {
+                let v = if v == 0.0 { 0.0 } else { v };
+                self.push_display(format_args!("{v:.1}"));
+            }
+            Some(_) => {
+                self.error.get_or_insert(EncodeError::NonFiniteNumber);
+                self.push_empty();
+            }
+            None => self.push_empty(),
+        }
+    }
+
     /// Write an optional f64 without narrowing it. Non-finite values record an error.
     pub(crate) fn f64(&mut self, value: Option<f64>) {
         match value {
@@ -373,11 +389,14 @@ impl<'a> FieldWriter<'a> {
         }
     }
 
-    /// Write an optional i16. `None` → empty field.
-    #[expect(dead_code, reason = "reserved for future sentence types")]
-    pub(crate) fn i16(&mut self, value: Option<i16>) {
+    /// Write a signed integer with at least `digits` digits, excluding its sign.
+    #[cfg(feature = "lcd")]
+    pub(crate) fn i16_padded(&mut self, value: Option<i16>, digits: usize) {
         match value {
-            Some(v) => self.push_i32_val(i32::from(v)),
+            Some(v) => {
+                let width = digits + usize::from(v.is_negative());
+                self.push_display(format_args!("{v:0width$}"));
+            }
             None => self.push_empty(),
         }
     }
