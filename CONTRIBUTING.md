@@ -13,7 +13,7 @@ cargo test --all-features             # verify everything passes
 
 Tests come first. Every change follows this cycle:
 
-1. **Write a failing test** — use a real NMEA/AIS fixture from SignalK, GPSD, or pynmeagps. Never invent sentences — use documented wire formats with verified checksums.
+1. **Write a failing test** using a real fixture when available. Follow the [fixture guidance](#test-fixture-sources-in-order-of-preference) for synthetic cases and verify checksums.
 2. **Watch it fail** — `cargo test --all-features` must show the new test failing for the right reason (missing struct, wrong value, etc.).
 3. **Write the minimum code** to make it pass.
 4. **Add a roundtrip test** — for every NMEA sentence: construct a struct, call `to_sentence()`, re-parse with `parse_frame()` + `Type::parse()`, assert fields match. This catches encode/decode asymmetry.
@@ -89,16 +89,19 @@ with standard 3-char sentence types.
 
 ## Test fixture sources (in order of preference)
 
-1. **SignalK** — `external_fixtures/signalk-parser-nmea0183/` — real device fixtures with edge cases
-2. **GPSD** — `gitlab.com/gpsd/gpsd/test/daemon/` — real device captures (Garmin, Humminbird, Saab, pypilot)
+The paths below refer to optional local copies in the ignored `external_fixtures/` directory.
+
+1. **SignalK** fixtures in `external_fixtures/signalk/` cover real device edge cases.
+2. **GPSD** captures in `external_fixtures/gpsd/` include Humminbird, Saab and pypilot samples.
 3. **pynmeagps** — `external_fixtures/pynmeagps/` — canonical field definitions for struct design
 4. **go-nmea** — `external_fixtures/go-nmea/` — 80+ sentence types with test fixtures
-5. **Synthetic** — only when no real fixture exists. Compute checksum manually: XOR all bytes between `$`/`!` (exclusive) and `*` (exclusive), format as 2-digit uppercase hex.
+5. **MarNav** test vectors are available in `external_fixtures/marnav/test_vectors.nmea`.
+6. **Synthetic** fixtures may cover cases with no real sample. Use a documented wire format and the `_synthetic` suffix. To verify the checksum, XOR all bytes between `$`/`!` (exclusive) and `*` (exclusive) and format the result as two uppercase hexadecimal digits.
 
 ## Test rules
 
 - Every sentence must have an `_empty` test and an `_encode_roundtrip` test
-- Every fixture test must have a source suffix (`_signalk`, `_gpsd`, `_pynmeagps`, `_gonmea`)
+- End each fixture test name with its source, such as `_signalk`, `_gpsd`, `_pynmeagps`, `_gonmea`, `_marnav`, `_iec`, `_nmea_301` or `_synthetic`.
 - Use `assert_eq!(original, parsed)` for roundtrip tests — not field-by-field comparison
 - Use `expect("description")` instead of `unwrap()` (clippy enforces this)
 
@@ -121,4 +124,6 @@ with standard 3-char sentence types.
 
 ## Reporting issues
 
-Open an issue on GitHub. Include the raw NMEA/AIS sentence that triggered the problem.
+For bugs, open a GitHub issue with a minimal reproducible NMEA/AIS sentence.
+Remove sensitive data and recompute the checksum if you edit the payload.
+Report vulnerabilities privately as described in [SECURITY.md](https://github.com/amoutiers/nmea-0183-rs/blob/main/SECURITY.md).

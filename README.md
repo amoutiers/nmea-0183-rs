@@ -214,9 +214,9 @@ let sentences = report
 // `sentences` contains complete, checksummed !AIVDM lines ready for the simulator.
 ```
 
-`AisTransmitOptions::vdo()` emits `!AIVDO` instead. Messages that require several fragments,
-including Type 5 and long Type 12/14 safety text, require `.with_sequence_id(0..=9)`. Every
-emitted line is at most 82 characters, including the checksum and CRLF terminator. The crate
+Use `AisTransmitOptions::vdo(AisChannel::A)` to emit `!AIVDO`. For multipart messages,
+including Type 5 and long Type 12/14 safety text, choose a sequence ID from 0 to 9
+and pass it with `.with_sequence_id(7)`, for example. Every emitted line is at most 82 characters, including the checksum and CRLF terminator. The crate
 constructs sentences only: the simulator owns cadence, TDMA access, and reactions to Type 15.
 
 ### Encode an AIS application-layer sentence
@@ -242,6 +242,26 @@ let sentence = abm.to_sentence("AI").expect("valid AIS sentence");
 `Abm`, `Bbm` and `AisSentence` also expose `to_sentence_strict()`. Their strict
 methods check the frame envelope, not application-field semantics, and work with
 the individual `abm` or `bbm` feature without enabling `nmea`.
+
+## Migrating from 0.9.14 (unreleased)
+
+`Gfa` adds three optional fields, `gir_support`, `gir_sequence_number` and
+`protection_level_3d`. Update exhaustive struct literals by setting the fields
+explicitly or using `..Default::default()`. Add `..` to patterns that ignore them.
+
+```rust
+use nmea_0183_rs::nmea::sentences::Gfa;
+
+let fix = Gfa {
+    integrity_status: Some("SCC".into()),
+    ..Default::default()
+};
+assert_eq!(fix.gir_sequence_number, None);
+```
+
+The encoder keeps the nine-field layout when all three fields are absent.
+Setting any one of them produces twelve fields, with empty slots for missing
+values. See the [GFA field definitions](SENTENCES.md#extension-de-gfa).
 
 ## Migrating to 0.9.0
 
@@ -325,7 +345,7 @@ such as RTE, TXT, ALC, ALF, TUT, and SMV.
 
 **NMEA content** uses `FieldReader`/`FieldWriter` for sequential field parsing and encoding. Each sentence type is a standalone struct with `parse()`, `encode()`, and `to_sentence()`. Parsing is infallible and lenient: `parse()` returns the sentence struct directly, mapping missing or malformed fields to `None`. This is intentional for marine instruments that often produce partial data.
 
-**AIS content** decodes AIVDM/AIVDO 6-bit ASCII armor into a bitstream, handles multi-fragment reassembly, and extracts typed fields. `ais::transmit` encodes complete `!AIVDM` or `!AIVDO` lines for Types 1/2/3, 4, 5, 9, 11, 12, 14, 18, 19, 21, 24 and 27. It owns sentence fragmentation, while the simulator remains responsible for choosing its emission cadence. The `!`-prefixed AIS application sentences ABM and BBM live under `ais::sentences`. ABK, ACS, AIR, LR1, LR2, LRF, LRI, SSD, and VSD use conventional `$` framing and are exposed under `nmea::sentences`.
+**AIS content** decodes AIVDM/AIVDO 6-bit ASCII armor into a bitstream, handles multi-fragment reassembly, and extracts typed fields. `ais::transmit` encodes complete `!AIVDM` or `!AIVDO` lines for Types 1/2/3, 4, 5, 9, 11, 12, 14, 18, 19, 21, 24 and 27. It owns sentence fragmentation, while the simulator remains responsible for choosing its emission cadence. The `!`-prefixed AIS application sentences ABM and BBM live under `ais::sentences`. ABK, ACA, ACS, AIR, LR1, LR2, LRF, LRI, SSD, and VSD use conventional `$` framing and are exposed under `nmea::sentences`.
 
 ## Supported types
 
@@ -370,9 +390,9 @@ bidirectional NMEA formatters, two AIS application sentences, and AIS message
 Types 1-27 decoding. [`SENTENCES.md`](SENTENCES.md) is the complete coverage
 matrix, including categories, proprietary formatters, and protocol references.
 
-`Xdr` additionally exposes `to_sentences() -> Result<Vec<String>, EncodeError>`
-to split many measurements across sentences that stay within the 82-character
-NMEA line limit.
+`Xdr::to_sentences(&self, talker: &str) -> Result<Vec<String>, EncodeError>`
+packs complete measurement groups into lines of up to 82 bytes including CRLF.
+A group that exceeds the limit on its own is emitted intact on a longer line.
 
 ### AIS application sentences (bidirectional)
 
@@ -435,11 +455,11 @@ nmea-0183-rs = "0.9"
 | --- | --- | --- |
 | `nmea` | yes | All 121 standard NMEA sentence types |
 | `nmea_proprietary` | yes | All 16 proprietary NMEA sentence types |
-| `ais` | yes | 24 AIS message decoders, transponder encoding, and ABK, ABM, ACA, ACS, AIR, BBM, LR1, LR2, LRF, LRI, SSD, VSD |
+| `ais` | yes | Decoding for AIS Types 1 through 27, encoding for 14 types, and ABK, ABM, ACA, ACS, AIR, BBM, LR1, LR2, LRF, LRI, SSD, VSD |
 
-Every supported formatter also has an individual lowercase feature. `abm` and
-`bbm` are enabled through `ais`; proprietary formatter features are enabled
-through `nmea_proprietary`. [`SENTENCES.md`](SENTENCES.md) documents category
+The 137 NMEA formatters each have a lowercase feature. You can also enable
+`abm` and `bbm` individually. Decoding and encoding AIS messages in VDM and VDO
+requires `ais`. [`SENTENCES.md`](SENTENCES.md) documents category
 coverage; [`Cargo.toml`](Cargo.toml) defines the effective feature membership.
 
 Use a group feature for common use cases:
@@ -506,8 +526,9 @@ coordinate ranges or fix validity; those checks remain the consumer's responsibi
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Getting started, TDD workflow, test rules, adding a sentence type |
 | [SENTENCES.md](SENTENCES.md)       | Full NMEA / AIS coverage matrix                                   |
 | [CHANGELOG.md](CHANGELOG.md)       | Release history                                                   |
-| [AGENTS.md](AGENTS.md)             | Instructions and reference links for coding agents                |
-| [RELEASING.md](RELEASING.md)       | Release workflow and changelog/release-body templates              |
+| [AGENTS.md](https://github.com/amoutiers/nmea-0183-rs/blob/main/AGENTS.md)             | Instructions and reference links for coding agents                |
+| [RELEASING.md](RELEASING.md)       | Release workflow and changelog template |
+| [SECURITY.md](https://github.com/amoutiers/nmea-0183-rs/blob/main/SECURITY.md) | Private vulnerability reporting |
 
 ## License
 

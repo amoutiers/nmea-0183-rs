@@ -31,7 +31,8 @@
 //! - [`parse_frame_strict`] / [`validate_sentence`] / [`encode_frame_strict`] — strict frame-envelope APIs (always available)
 //! - `NmeaSentence` — dispatch enum for all typed NMEA sentences (requires an NMEA feature)
 //! - `NmeaEncodable` — trait providing compatible and strict wire encoding (requires an NMEA feature)
-//! - `ais` — AIS decoder, transponder-message encoder, and `!`-prefixed AIS application sentences (requires `ais`, `abm`, or `bbm`)
+//! - `ais` provides VDM/VDO decoding and transponder-message encoding with the `ais` feature.
+//! - `ais::sentences` exposes ABM and BBM through their respective `abm` and `bbm` features, both included in `ais`.
 //!
 //! `NmeaFrame::to_sentence()` re-encodes envelope data, including tag blocks,
 //! while normalizing checksums and CRLF. Keep the original line for exact bytes.

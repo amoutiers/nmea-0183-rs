@@ -87,12 +87,10 @@ impl Xdr {
         Self { groups }
     }
 
-    /// Encode into one or more NMEA sentences, splitting groups across sentences as needed
-    /// to stay within the 82-character NMEA 0183 limit.
+    /// Pack as many complete groups as fit in each 82-byte sentence, including CRLF.
     ///
-    /// Uses a greedy algorithm: fills as many groups as possible into each sentence before
-    /// starting the next. A single group is always included per sentence even if its fields
-    /// are unusually long. All groups are preserved across the returned sentences.
+    /// Groups retain their original order. If a single group exceeds the limit
+    /// on its own, it is emitted intact in an oversized sentence.
     pub fn to_sentences(&self, talker: &str) -> Result<Vec<String>, crate::EncodeError> {
         if self.groups.is_empty() {
             return Ok(vec![self.to_sentence(talker)?]);

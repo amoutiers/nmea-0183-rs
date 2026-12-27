@@ -43,7 +43,7 @@ La validation stricte de la crate porte sur l’enveloppe commune. Elle ne certi
 - `nmea_proprietary` regroupe les 16 formatters propriétaires supportés.
 - `ais` active le décodage et l’encodage AIS, ainsi que `ABK`, `ABM`, `ACA`, `ACS`, `AIR`, `BBM`, `LR1`, `LR2`, `LRF`, `LRI`, `SSD` et `VSD`.
 
-Chaque feature de catégorie ci-dessous active uniquement les formatters marqués ✓. Chaque formatter supporté conserve aussi sa feature individuelle en minuscules.
+Chaque feature de catégorie ci-dessous active uniquement les formatters marqués ✓. Les 137 formatters NMEA ainsi que `ABM` et `BBM` ont chacun une feature individuelle en minuscules. Le décodage et l’encodage des messages AIS transportés par `VDM` et `VDO` nécessitent `ais`.
 
 `Cargo.toml` définit l'appartenance effective des features ; cette matrice en documente la couverture et les références protocolaires.
 
@@ -89,6 +89,18 @@ Feature Cargo : `satellites`.
 | `GRS` | GNSS range residuals | ✓ | 2.10<br>(1995) | 4.30<br>(2023) |
 | `ALM` | GPS almanac data | ✓ | 2.10<br>(1995) | 3.01<br>(2002) |
 | `MLA` | GLONASS almanac data |   | 2.30<br>(1998) | 3.01<br>(2002) |
+
+#### Extension de GFA
+
+Après les neuf champs historiques, [`Gfa`](src/nmea/sentences/gfa.rs) lit et écrit trois champs optionnels décrits dans le [schéma S.BIC, diapositive 3](https://upsa-space.com/wp-content/uploads/2025/11/std124-4-IECNMEA-251120N.pdf#page=3).
+
+| Position | Champ Rust | Type | Signification |
+| ---: | --- | --- | --- |
+| 10 | `gir_support` | `Option<char>` | Indicateur de prise en charge de l’intégrité renforcée, conservé tel que reçu |
+| 11 | `gir_sequence_number` | `Option<u16>` | Numéro de séquence reliant la position au message `GIR` correspondant |
+| 12 | `protection_level_3d` | `Option<f32>` | Niveau de protection 3D en mètres |
+
+Si les trois valeurs sont absentes, l’encodeur émet neuf champs. Dès qu’une valeur est présente, il émet les douze champs en laissant vides les positions non renseignées.
 
 ### Heading
 
@@ -314,6 +326,20 @@ Feature Cargo : `communication`.
 
 GXA et LCD couvrent des équipements historiques. Un relevé TRANSIT reste nécessaire pour confirmer la plage des numéros de satellite et le comportement des champs vides de GXA. LCD conserve les positions manquantes des stations et a été vérifiée sur une trame publiée. La corrélation temporelle de HCR avec THS relève de l’appelant et reste à vérifier sur équipement. L’unité et la plage de HSS dépendent du système de mesure.
 
+## NMEA 0183 4.30 hors matrice IEC 61162-1:2024
+
+Le [communiqué NMEA du 5 janvier 2024](https://www.nmea.org/uploads/1/4/0/7/140761515/nmea_0183_v430_press_release.pdf#page=1) annonce ces cinq sentences et précise leur fonction. Elles ne figurent pas dans le [sommaire de l’IEC 61162-1:2024, § 8.3](https://webstore.ansi.org/preview-pages/IEC/preview_iec61162-1%7Bed6.0.CMV%7Den.pdf). Aucune n’est intégrée à la crate ni comptée dans les 133 formatters IEC.
+
+| Formatter | Fonction | Statut | Références et limites |
+| --- | --- | --- | --- |
+| `GIR` | Risque d’intégrité cible GNSS | [Draft](https://github.com/amoutiers/nmea-0183-rs/blob/main/drafts/sentences/gir.rs) avec [tests synthétiques](https://github.com/amoutiers/nmea-0183-rs/blob/main/drafts/tests/gir.rs) | [S.BIC, diapositive 4](https://upsa-space.com/wp-content/uploads/2025/11/std124-4-IECNMEA-251120N.pdf#page=4). Le draft conserve la période et l’exposant en texte brut en attendant les notes 5 et 7. |
+| `GRP` | Positionnement de haute précision | Sans draft | [NMEA 4.30][nmea430]. Ordre et format des champs à confirmer. |
+| `GGC` | Prise en charge des plateformes autonomes | Sans draft | [NMEA 4.30][nmea430]. La NMEA décrit `GGC` et `GCF` ensemble sans détailler leurs champs. |
+| `GCF` | Prise en charge des plateformes autonomes | Sans draft | [NMEA 4.30][nmea430]. La fonction propre à `GCF` et ses champs restent à préciser. |
+| `GSN` | Message de navigation GNSS pour les systèmes d’augmentation par satellite (SBAS) | Sans draft | Le [sommaire de l’IEC 61108-7:2024](https://www.vde-verlag.de/iec-normen/preview-pdf/info_iec61108-7%7Bed1.0%7Den.pdf) situe la définition au § B.7, p. 65. L’aperçu ne contient pas cette page. |
+
+[nmea430]: https://www.nmea.org/nmea-0183.html
+
 ## Proprietary
 
 Feature Cargo : `nmea_proprietary`.
@@ -344,9 +370,11 @@ Feature Cargo : `nmea_proprietary`.
 
 ### Message Types (decoded from AIVDM/AIVDO; selected types also encoded)
 
-- [x] Type 1 — Class A Position Report (under way, engine) [decode + encode]
-- [x] Type 2 — Class A Position Report (at anchor) [decode + encode]
-- [x] Type 3 — Class A Position Report (special maneuver) [decode + encode]
+Les [types 1 à 3](https://gpsd.io/AIVDM.html) distinguent les modes de transmission. Le statut de navigation est un champ distinct du rapport.
+
+- [x] Type 1 (Class A Position Report, scheduled) [decode + encode]
+- [x] Type 2 (Class A Position Report, assigned schedule) [decode + encode]
+- [x] Type 3 (Class A Position Report, response to interrogation) [decode + encode]
 - [x] Type 4 — Base Station Report (UTC + position) [decode + encode]
 - [x] Type 5 — Static and Voyage Related Data (Class A) [decode + encode]
 - [x] Type 6 — Addressed Binary Message
