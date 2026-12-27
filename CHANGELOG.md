@@ -2,6 +2,12 @@
 
 All notable changes to nmea-0183-rs are documented here.
 
+## [Unreleased]
+
+### Changed
+
+- GFA reads and writes the optional GIR support flag, GIR sequence number and 3D protection level. With all three absent, encoding retains the nine-field layout. Existing exhaustive `Gfa` literals need the new fields or `..Default::default()`.
+
 ## [0.9.14] - 2026-12-27
 
 ### Added

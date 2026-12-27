@@ -22,6 +22,7 @@ The drafts below use the crate's lenient field parsing and encode individual sen
 
 | Formatter | Definition used | Checks to carry forward |
 | --- | --- | --- |
+| GIR | [S.BIC, slide 4](https://upsa-space.com/wp-content/uploads/2025/11/std124-4-IECNMEA-251120N.pdf#page=4) | Provisional eight-field layout. Verify notes 5 and 7 before interpreting the period and exponent. Confirm nulls, numeric formatting and the sequence link to GFA with a receiver capture. All GIR fixtures are synthetic. |
 | NSR | [IEC 2024][iec24] §8.3.74 | Check mode and integrity codes and timing against the integrated navigation system that supplies the report. |
 | OLN | [NMEA historical formats][legacy] p. 8 | Verify how a receiver represents an unavailable pair. The draft keeps three positional pair slots. |
 | POS | [IEC 2024][iec24] §8.3.76 | Check equipment-specific transmission cadence and both the configuration and report flows, including the common reference point. |

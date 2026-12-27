@@ -16,6 +16,10 @@ fn decode_encode() {
     let frame = parse_frame(FIXTURE).expect("valid GFA frame");
     let original = Gfa::parse(&frame.fields);
     let sentence = original.to_sentence("GN").expect("encode GFA");
+    assert_eq!(
+        sentence.trim_end(),
+        "$GNGFA,224229.00,1.7,2.9,0.43,0.22,14.4868,0.83,10,SCC*22"
+    );
     let encoded = parse_frame(sentence.trim()).expect("re-parse GFA");
     assert_eq!(Gfa::parse(&encoded.fields), original);
 }
@@ -24,6 +28,20 @@ fn decode_encode() {
 fn dispatch() {
     let frame = parse_frame(FIXTURE).expect("valid GFA frame");
     assert!(matches!(NmeaSentence::parse(&frame), NmeaSentence::Gfa(_)));
+}
+
+// Synthetic extension of the Deere values using S.BIC, slide 3.
+// https://upsa-space.com/wp-content/uploads/2025/11/std124-4-IECNMEA-251120N.pdf#page=3
+#[test]
+fn gfa_extended_synthetic() {
+    let wire = "$GNGFA,224229.00,1.7,2.9,0.43,0.22,14.4868,0.83,10,SCC,A,42,3.5*61";
+    let frame = parse_frame(wire).expect("extended GFA");
+    let sentence = NmeaSentence::parse(&frame);
+    let gfa = Gfa::parse(&frame.fields);
+    assert_eq!(gfa.gir_support, Some('A'));
+    assert_eq!(gfa.gir_sequence_number, Some(42));
+    assert_close(gfa.protection_level_3d, 3.5);
+    assert_eq!(sentence.to_sentence("GN").expect("encode").trim_end(), wire);
 }
 
 #[test]
@@ -54,6 +72,7 @@ fn roundtrip() {
         altitude_std_dev: Some(0.83),
         selected_accuracy_level: Some(10.0),
         integrity_status: Some("SCC".into()),
+        ..Default::default()
     };
 
     let sentence = original.to_sentence("GN").expect("encode GFA");

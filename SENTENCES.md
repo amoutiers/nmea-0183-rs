@@ -33,7 +33,7 @@ La validation stricte de la crate porte sur l’enveloppe commune. Elle ne certi
 - La version 0.9.12 ajoute ETL, GDC, GEN et GLC, soit 129 formatters NMEA, dont 113 standard et 16 propriétaires.
 - La version 0.9.13 ajoute LR1, LR2, LRF et LRI, soit 133 formatters NMEA, dont 117 standard et 16 propriétaires.
 - La version 0.9.14 ajoute GXA, HCR, HSS et LCD, soit 137 formatters NMEA, dont 121 standard et 16 propriétaires.
-- La suite all-features actuelle compte 1430 tests réussis, doctests inclus.
+- La suite all-features actuelle compte 1432 tests réussis, doctests inclus.
 - Les features Cargo individuelles sont toutes représentées dans les tableaux ci-dessous.
 
 **Features Cargo**
