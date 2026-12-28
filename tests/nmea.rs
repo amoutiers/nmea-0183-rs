@@ -136,12 +136,16 @@ mod lcd;
 mod lr1;
 #[path = "nmea/lr2.rs"]
 mod lr2;
+#[path = "nmea/lr3.rs"]
+mod lr3;
 #[path = "nmea/lrf.rs"]
 mod lrf;
 #[path = "nmea/lri.rs"]
 mod lri;
 #[path = "nmea/mda.rs"]
 mod mda;
+#[path = "nmea/mla.rs"]
+mod mla;
 #[path = "nmea/msk.rs"]
 mod msk;
 #[path = "nmea/mss.rs"]
@@ -226,10 +230,14 @@ mod tll;
 mod trc;
 #[path = "nmea/trd.rs"]
 mod trd;
+#[path = "nmea/trl.rs"]
+mod trl;
 #[path = "nmea/ttd.rs"]
 mod ttd;
 #[path = "nmea/ttm.rs"]
 mod ttm;
+#[path = "nmea/tut.rs"]
+mod tut;
 #[path = "nmea/txt.rs"]
 mod txt;
 #[path = "nmea/unknown.rs"]

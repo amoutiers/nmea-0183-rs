@@ -1,6 +1,6 @@
 use crate::nmea::field::{FieldReader, FieldWriter, NmeaEncodable};
 
-/// MLA — GLONASS L1 C/A almanac data.
+/// MLA - GLONASS L1 C/A almanac data.
 ///
 /// Wire: `#alm,alm#,slot,N,hlth_freq,ecc,delta_t_dot,w,t_16_msb,delta_t,t_pi,l,delta_i,t_12_lsb,t`
 #[derive(Debug, Clone, PartialEq, Default)]
@@ -62,11 +62,8 @@ impl Mla {
     }
 }
 
-impl NmeaEncodable for Mla {
-    const SENTENCE_TYPE: &str = "MLA";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Mla {
+    fn write_fields(&self, w: &mut FieldWriter<'_>) {
         w.u8(self.almanac_count);
         w.string(self.almanac_number.as_deref());
         w.u8(self.slot);
@@ -82,6 +79,56 @@ impl NmeaEncodable for Mla {
         w.string(self.delta_i.as_deref());
         w.string(self.t_12_lsb.as_deref());
         w.string(self.time_scale_shift.as_deref());
+    }
+}
+
+impl NmeaEncodable for Mla {
+    const SENTENCE_TYPE: &str = "MLA";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence_into(&self, talker: &str, out: &mut String) -> Result<(), crate::EncodeError> {
+        crate::nmea::field::encode_wire_into::<Self>(talker, out, |w| self.write_fields(w))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::parse_frame;
+
+    #[test]
+    fn mla_empty() {
+        assert_eq!(Mla::parse(&[]), Mla::default());
+        assert_eq!(Mla::parse(&[""; 15]), Mla::default());
+        assert_eq!(Mla::default().encode().expect("empty fields"), [""; 15]);
+    }
+
+    #[test]
+    fn mla_encode_roundtrip() {
+        let original = Mla {
+            almanac_number: Some("03".into()),
+            slot: Some(72),
+            delta_t: Some("00ff00".into()),
+            ..Default::default()
+        };
+        let encoded = original.to_sentence("GL").expect("encode");
+        let frame = parse_frame(&encoded).expect("encoded frame checksum");
+        assert_eq!(Mla::parse(&frame.fields), original);
+    }
+
+    #[test]
+    fn mla_fields_novatel_oem7() {
+        let frame = parse_frame(
+            "$GLMLA,23,01,65,0864,81,01f4,1e,96d9,0000,34bf42,129a60,0c37e8,001e0d,000,202*60",
+        )
+        .expect("fixture checksum");
+        let decoded = Mla::parse(&frame.fields);
+        assert_eq!(decoded.slot, Some(65));
+        assert_eq!(decoded.encode().expect("encode fields"), frame.fields);
     }
 }

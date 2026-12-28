@@ -4,6 +4,11 @@ All notable changes to nmea-0183-rs are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- LR3 carries AIS long-range voyage replies and TRL records AIS transmitter outages. Both are available through `nmea` and `ais`.
+- MLA carries GLONASS almanac data under `satellites`. TUT carries multilingual text fragments under `communication` and preserves the hexadecimal payload.
+
 ### Changed
 
 - GFA reads and writes the optional GIR support flag, GIR sequence number and 3D protection level. With all three absent, encoding retains the nine-field layout. Existing exhaustive `Gfa` literals need the new fields or `..Default::default()`.

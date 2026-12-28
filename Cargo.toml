@@ -20,7 +20,7 @@ default = ["nmea", "nmea_proprietary", "ais"]
 
 # Standard NMEA sentence categories
 position         = ["dcn", "dtm", "gga", "glc", "gll", "gmp", "gns", "gxa", "rma", "rmb", "rmc"]
-satellites       = ["alm", "gbs", "gdc", "gfa", "grs", "gsa", "gst", "gsv"]
+satellites       = ["alm", "gbs", "gdc", "gfa", "grs", "gsa", "gst", "gsv", "mla"]
 heading          = ["hcr", "hdg", "hdm", "hdt", "hmr", "hms", "hrm", "hsc", "ths", "trd"]
 course_speed     = ["osd", "rot", "vbw", "vdr", "vhw", "vlw", "vpw", "vtg", "wcv"]
 wind             = ["mwd", "mwv", "vwr", "vwt"]
@@ -32,20 +32,20 @@ time             = ["zda"]
 targets          = ["rsd", "tlb", "tll", "ttd", "ttm"]
 safety_alarms    = ["ack", "acn", "agl", "akd", "ala", "alc", "alf", "alr", "arc", "dor", "dsc", "dse", "dsi", "dsr", "eve", "fir", "hbt", "nak"]
 vessel_systems   = ["ddc", "gen", "hss", "stn"]
-communication    = ["fsi", "lcd", "msk", "mss", "spw", "txt", "ver"]
+communication    = ["fsi", "lcd", "msk", "mss", "spw", "tut", "txt", "ver"]
 
 # Umbrella features
 nmea = [
     "position", "satellites", "heading", "course_speed", "wind", "depth",
     "steering", "waypoints_routes", "environment", "time", "targets",
     "safety_alarms", "vessel_systems", "communication",
-    "abk", "aca", "acs", "air", "lr1", "lr2", "lrf", "lri", "ssd", "vsd",
+    "abk", "aca", "acs", "air", "lr1", "lr2", "lr3", "lrf", "lri", "ssd", "trl", "vsd",
 ]
 nmea_proprietary = [
     "pashr", "pcdin", "pgrme", "pgrmt", "phtro", "pklid", "pklds", "pklsh",
     "pknds", "pknid", "pknsh", "pkwdwpl", "pmtk", "prdid", "psoncms", "pskpdpt",
 ]
-ais = ["abk", "abm", "aca", "acs", "air", "bbm", "lr1", "lr2", "lrf", "lri", "ssd", "vsd"]
+ais = ["abk", "abm", "aca", "acs", "air", "bbm", "lr1", "lr2", "lr3", "lrf", "lri", "ssd", "trl", "vsd"]
 
 # Individual NMEA sentence types
 aam = []
@@ -117,9 +117,11 @@ htd = []
 lcd = []
 lr1 = []
 lr2 = []
+lr3 = []
 lrf = []
 lri = []
 mda = []
+mla = []
 msk = []
 mss = []
 mta = []
@@ -160,10 +162,12 @@ stn = []
 ths = []
 trc = []
 trd = []
+trl = []
 tll = []
 tlb = []
 ttd = []
 ttm = []
+tut = []
 txt = []
 vhw = []
 vlw = []

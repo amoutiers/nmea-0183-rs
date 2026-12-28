@@ -33,17 +33,18 @@ La validation stricte de la crate porte sur l’enveloppe commune. Elle ne certi
 - La version 0.9.12 ajoute ETL, GDC, GEN et GLC, soit 129 formatters NMEA, dont 113 standard et 16 propriétaires.
 - La version 0.9.13 ajoute LR1, LR2, LRF et LRI, soit 133 formatters NMEA, dont 117 standard et 16 propriétaires.
 - La version 0.9.14 ajoute GXA, HCR, HSS et LCD, soit 137 formatters NMEA, dont 121 standard et 16 propriétaires.
-- La suite all-features actuelle compte 1432 tests réussis, doctests inclus.
+- La version en développement ajoute LR3, MLA, TRL et TUT, soit 141 formatters NMEA, dont 125 standard et 16 propriétaires.
+- La suite all-features actuelle compte 1460 tests réussis, doctests inclus.
 - Les features Cargo individuelles sont toutes représentées dans les tableaux ci-dessous.
 
 **Features Cargo**
 
 - `default` active `nmea`, `nmea_proprietary` et `ais`.
-- `nmea` regroupe les 121 formatters NMEA standard supportés.
+- `nmea` regroupe les 125 formatters NMEA standard supportés.
 - `nmea_proprietary` regroupe les 16 formatters propriétaires supportés.
-- `ais` active le décodage et l’encodage AIS, ainsi que `ABK`, `ABM`, `ACA`, `ACS`, `AIR`, `BBM`, `LR1`, `LR2`, `LRF`, `LRI`, `SSD` et `VSD`.
+- `ais` active le décodage et l’encodage AIS, ainsi que `ABK`, `ABM`, `ACA`, `ACS`, `AIR`, `BBM`, `LR1`, `LR2`, `LR3`, `LRF`, `LRI`, `SSD`, `TRL` et `VSD`.
 
-Chaque feature de catégorie ci-dessous active uniquement les formatters marqués ✓. Les 137 formatters NMEA ainsi que `ABM` et `BBM` ont chacun une feature individuelle en minuscules. Le décodage et l’encodage des messages AIS transportés par `VDM` et `VDO` nécessitent `ais`.
+Chaque feature de catégorie ci-dessous active uniquement les formatters marqués ✓. Les 141 formatters NMEA ainsi que `ABM` et `BBM` ont chacun une feature individuelle en minuscules. Le décodage et l’encodage des messages AIS transportés par `VDM` et `VDO` nécessitent `ais`.
 
 `Cargo.toml` définit l'appartenance effective des features ; cette matrice en documente la couverture et les références protocolaires.
 
@@ -88,7 +89,7 @@ Feature Cargo : `satellites`.
 | `GFA` | GNSS fix accuracy and integrity | ✓ | 4.00<br>(2008) | 4.30<br>(2023) |
 | `GRS` | GNSS range residuals | ✓ | 2.10<br>(1995) | 4.30<br>(2023) |
 | `ALM` | GPS almanac data | ✓ | 2.10<br>(1995) | 3.01<br>(2002) |
-| `MLA` | GLONASS almanac data |   | 2.30<br>(1998) | 3.01<br>(2002) |
+| `MLA` | GLONASS almanac data | ✓ | 2.30<br>(1998) | 3.01<br>(2002) |
 
 #### Extension de GFA
 
@@ -222,9 +223,9 @@ Feature Cargo : `time`.
 
 ### AIS Interface
 
-Feature Cargo : `ais`. `ABK`, `ACA`, `ACS`, `AIR`, `LR1`, `LR2`, `LRF`, `LRI`, `SSD` et `VSD` sont aussi activés par `nmea`.
+Feature Cargo : `ais`. `ABK`, `ACA`, `ACS`, `AIR`, `LR1`, `LR2`, `LR3`, `LRF`, `LRI`, `SSD`, `TRL` et `VSD` sont aussi activés par `nmea`.
 
-LR1, LR2, LRF et LRI sont traitées comme des trames individuelles. Le rapprochement des requêtes et réponses par numéro de séquence et la politique de réponse relèvent de l’appelant. Les échanges sur transpondeur, y compris les échappements LR1 et les indicateurs LR2 quand les mesures sont absentes, restent à vérifier sur matériel.
+LR1, LR2, LR3, LRF et LRI sont traitées comme des trames individuelles. Le rapprochement des requêtes et réponses par numéro de séquence et la politique de réponse relèvent de l’appelant. Les échanges sur transpondeur, y compris les échappements LR1 et les indicateurs LR2 quand les mesures sont absentes, restent à vérifier sur matériel.
 
 | Formatter | Description | Support | Première version NMEA<br>(année) | Dernière version NMEA<br>(année) |
 | --- | --- | :---: | :---: | :---: |
@@ -239,11 +240,11 @@ LR1, LR2, LRF et LRI sont traitées comme des trames individuelles. Le rapproche
 | `AIR` | AIS interrogation request | ✓ | 3.01<br>(2002) | 4.30<br>(2023) |
 | `LR1` | AIS long-range reply sentence 1 | ✓ | 3.01<br>(2002) | 4.30<br>(2023) |
 | `LR2` | AIS long-range reply sentence 2 | ✓ | 3.01<br>(2002) | 4.30<br>(2023) |
-| `LR3` | AIS long-range reply sentence 3 |   | 3.01<br>(2002) | 4.30<br>(2023) |
+| `LR3` | AIS long-range reply sentence 3 | ✓ | 3.01<br>(2002) | 4.30<br>(2023) |
 | `LRF` | AIS long-range function | ✓ | 3.01<br>(2002) | 4.30<br>(2023) |
 | `LRI` | AIS long-range interrogation | ✓ | 3.01<br>(2002) | 4.30<br>(2023) |
 | `SSD` | AIS ship static data | ✓ | 3.01<br>(2002) | 4.30<br>(2023) |
-| `TRL` | AIS transmitter non-functioning log |   | 4.10<br>(2012) | 4.30<br>(2023) |
+| `TRL` | AIS transmitter non-functioning log | ✓ | 4.10<br>(2012) | 4.30<br>(2023) |
 
 ### Targets
 
@@ -319,7 +320,7 @@ Feature Cargo : `communication`.
 | `RLM` | Return link message |   | 4.10<br>(2012) | 4.30<br>(2023) |
 | `SFI` | Scanning frequency information |   | 2.10<br>(1995) | 4.30<br>(2023) |
 | `SPW` | Security password sentence | ✓ | 4.10<br>(2012) | 4.30<br>(2023) |
-| `TUT` | Transmission of multi-language text |   | 3.01<br>(2002) | 4.30<br>(2023) |
+| `TUT` | Transmission of multi-language text | ✓ | 3.01<br>(2002) | 4.30<br>(2023) |
 | `UID` | User identification code transmission |   | 3.01<br>(2002) | 4.30<br>(2023) |
 | `VER` | Version | ✓ | 4.00<br>(2008) | 4.30<br>(2023) |
 | `LCD` | LORAN-C signal data | ✓ | 2.10<br>(1995) | 3.01<br>(2002) |

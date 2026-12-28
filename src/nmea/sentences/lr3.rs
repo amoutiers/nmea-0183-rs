@@ -50,11 +50,8 @@ impl Lr3 {
     }
 }
 
-impl NmeaEncodable for Lr3 {
-    const SENTENCE_TYPE: &str = "LR3";
-
-    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        let mut w = FieldWriter::new();
+impl Lr3 {
+    fn write_fields(&self, w: &mut FieldWriter<'_>) {
         w.string(self.sequence.as_deref());
         w.string(self.mmsi.as_deref());
         w.string(self.destination.as_deref());
@@ -66,6 +63,62 @@ impl NmeaEncodable for Lr3 {
         w.f32(self.ship_breadth);
         w.f32(self.ship_type);
         w.u16(self.persons);
+    }
+}
+
+impl NmeaEncodable for Lr3 {
+    const SENTENCE_TYPE: &str = "LR3";
+
+    fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
+        let mut w = FieldWriter::new();
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence_into(&self, talker: &str, out: &mut String) -> Result<(), crate::EncodeError> {
+        crate::nmea::field::encode_wire_into::<Self>(talker, out, |w| self.write_fields(w))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::parse_frame;
+
+    #[test]
+    fn lr3_empty() {
+        assert_eq!(Lr3::parse(&[]), Lr3::default());
+        assert_eq!(Lr3::parse(&[""; 11]), Lr3::default());
+        assert_eq!(Lr3::default().encode().expect("empty fields"), [""; 11]);
+    }
+
+    #[test]
+    fn lr3_encode_roundtrip() {
+        let original = Lr3 {
+            sequence: Some("5".into()),
+            ship_length: Some(12.5),
+            ship_breadth: Some(4.5),
+            ship_type: Some(31.0),
+            ..Default::default()
+        };
+        let encoded = original.to_sentence("AI").expect("encode");
+        let frame = parse_frame(&encoded).expect("encoded frame checksum");
+        assert_eq!(Lr3::parse(&frame.fields), original);
+    }
+
+    #[test]
+    fn lr3_fields_ocean_signal() {
+        let frame = parse_frame(
+            "$AILR3,6,777888999,SOUTHAMPTON,111219,140000.00,8.0,52,50.0,10.0,52.0,90*40",
+        )
+        .expect("fixture checksum");
+        let decoded = Lr3::parse(&frame.fields);
+        assert_eq!(decoded.persons, Some(90));
+        assert_eq!(
+            decoded.encode().expect("encode fields"),
+            "6,777888999,SOUTHAMPTON,111219,140000.00,8,52,50,10,52,90"
+                .split(',')
+                .collect::<Vec<_>>()
+        );
     }
 }

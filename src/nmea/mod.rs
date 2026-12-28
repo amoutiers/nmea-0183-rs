@@ -221,6 +221,7 @@ nmea_sentences![
         ["gga", Gga, "GGA"],
         ["gll", Gll, "GLL"],
         ["gns", Gns, "GNS"],
+        ["mla", Mla, "MLA"],
         // Wind
         ["mwd", Mwd, "MWD"],
         ["mwv", Mwv, "MWV"],
@@ -234,9 +235,11 @@ nmea_sentences![
         ["air", Air, "AIR"],
         ["lr1", Lr1, "LR1"],
         ["lr2", Lr2, "LR2"],
+        ["lr3", Lr3, "LR3"],
         ["lrf", Lrf, "LRF"],
         ["lri", Lri, "LRI"],
         ["ssd", Ssd, "SSD"],
+        ["trl", Trl, "TRL"],
         ["vsd", Vsd, "VSD"],
         // Heading
         ["hcr", Hcr, "HCR"],
@@ -332,6 +335,7 @@ nmea_sentences![
         ["msk", Msk, "MSK"],
         ["mss", Mss, "MSS"],
         ["spw", Spw, "SPW"],
+        ["tut", Tut, "TUT"],
         ["txt", Txt, "TXT"],
         ["ver", Ver, "VER"],
         // Heartbeat

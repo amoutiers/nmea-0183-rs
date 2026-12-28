@@ -138,12 +138,16 @@ mod lcd;
 mod lr1;
 #[cfg(feature = "lr2")]
 mod lr2;
+#[cfg(feature = "lr3")]
+mod lr3;
 #[cfg(feature = "lrf")]
 mod lrf;
 #[cfg(feature = "lri")]
 mod lri;
 #[cfg(feature = "mda")]
 mod mda;
+#[cfg(feature = "mla")]
+mod mla;
 #[cfg(feature = "msk")]
 mod msk;
 #[cfg(feature = "mss")]
@@ -224,6 +228,8 @@ mod ths;
 mod trc;
 #[cfg(feature = "trd")]
 mod trd;
+#[cfg(feature = "trl")]
+mod trl;
 #[cfg(feature = "tll")]
 mod tll;
 #[cfg(feature = "tlb")]
@@ -232,6 +238,8 @@ mod tlb;
 mod ttd;
 #[cfg(feature = "ttm")]
 mod ttm;
+#[cfg(feature = "tut")]
+mod tut;
 #[cfg(feature = "txt")]
 mod txt;
 #[cfg(feature = "vbw")]
@@ -413,12 +421,16 @@ pub use lcd::*;
 pub use lr1::*;
 #[cfg(feature = "lr2")]
 pub use lr2::*;
+#[cfg(feature = "lr3")]
+pub use lr3::*;
 #[cfg(feature = "lrf")]
 pub use lrf::*;
 #[cfg(feature = "lri")]
 pub use lri::*;
 #[cfg(feature = "mda")]
 pub use mda::*;
+#[cfg(feature = "mla")]
+pub use mla::*;
 #[cfg(feature = "msk")]
 pub use msk::*;
 #[cfg(feature = "mss")]
@@ -499,6 +511,8 @@ pub use ths::*;
 pub use trc::*;
 #[cfg(feature = "trd")]
 pub use trd::*;
+#[cfg(feature = "trl")]
+pub use trl::*;
 #[cfg(feature = "tll")]
 pub use tll::*;
 #[cfg(feature = "tlb")]
@@ -507,6 +521,8 @@ pub use tlb::*;
 pub use ttd::*;
 #[cfg(feature = "ttm")]
 pub use ttm::*;
+#[cfg(feature = "tut")]
+pub use tut::*;
 #[cfg(feature = "txt")]
 pub use txt::*;
 #[cfg(feature = "vbw")]
