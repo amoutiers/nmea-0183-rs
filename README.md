@@ -8,6 +8,7 @@
 Bidirectional NMEA 0183 parser/encoder with AIS decoding and transponder-message encoding, written in Rust.
 
 This repository is a continuation of [nmea-kit](https://github.com/amoutiers/nmea-kit).
+Version 0.9.15 adds support for LR3, MLA, TRL, and TUT and extends GFA with optional integrity fields.
 Version 0.9.14 adds support for GXA, HCR, HSS, and LCD.
 Version 0.9.13 adds support for LR1, LR2, LRF, and LRI.
 Version 0.9.12 adds support for ETL, GDC, GEN, and GLC and introduces APIs for reusing buffers when parsing or encoding frames.
@@ -24,7 +25,7 @@ Historical `nmea-kit` releases remain available in the original repository.
 | | |
 | --- | --- |
 | **Crate** | `nmea-0183-rs` |
-| **Version** | 0.9.14 |
+| **Version** | 0.9.15 |
 | **MSRV** | 1.85.0 |
 | **Edition** | 2024 |
 | **Dependencies** | 0 |
@@ -243,7 +244,7 @@ let sentence = abm.to_sentence("AI").expect("valid AIS sentence");
 methods check the frame envelope, not application-field semantics, and work with
 the individual `abm` or `bbm` feature without enabling `nmea`.
 
-## Migrating from 0.9.14 (unreleased)
+## Migrating from 0.9.14 to 0.9.15
 
 `Gfa` adds three optional fields, `gir_support`, `gir_sequence_number` and
 `protection_level_3d`. Update exhaustive struct literals by setting the fields
@@ -385,7 +386,7 @@ feature and is enabled by both `nmea` and `ais`.
 Version 0.9.14 adds GXA (`position`), HCR (`heading`), HSS (`vessel_systems`),
 and LCD (`communication`). Each has its own lowercase feature.
 
-The unreleased version adds LR3 and TRL (both `nmea` and `ais`), MLA
+Version 0.9.15 adds LR3 and TRL (both `nmea` and `ais`), MLA
 (`satellites`) and TUT (`communication`). TUT preserves the hexadecimal text
 of each fragment for the caller to reassemble and decode.
 

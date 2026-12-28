@@ -1,10 +1,10 @@
 # nmea-0183-rs
 
-## Release 0.9.14 snapshot
+## Release 0.9.15 snapshot
 
-- 137 NMEA formatters (121 standard and 16 proprietary), plus two AIS application sentences.
-- 1430 tests passed across the all-features unit, integration, and doctest targets.
-- GXA, HCR, HSS, and LCD were added in 0.9.14.
+- 141 NMEA formatters (125 standard and 16 proprietary), plus two AIS application sentences.
+- 1460 tests passed across the all-features unit, integration, and doctest targets.
+- LR3, MLA, TRL, and TUT were added in 0.9.15.
 
 ## Agent instructions
 
@@ -16,7 +16,7 @@
 
 ## References
 
-- [README.md](README.md): package overview, quick start, public examples, and unreleased migration guidance.
+- [README.md](README.md): package overview, quick start, public examples, and migration guidance.
 - [SENTENCES.md](SENTENCES.md): complete NMEA/AIS coverage matrix, feature categories, and protocol references.
 - [CONTRIBUTING.md](CONTRIBUTING.md): contribution procedure, tests, style, and API policy.
 - [Cargo.toml](Cargo.toml): effective package metadata and feature membership.

@@ -2,16 +2,20 @@
 
 All notable changes to nmea-0183-rs are documented here.
 
-## [Unreleased]
+## [0.9.15] - 2026-12-28
 
 ### Added
 
-- LR3 carries AIS long-range voyage replies and TRL records AIS transmitter outages. Both are available through `nmea` and `ais`.
-- MLA carries GLONASS almanac data under `satellites`. TUT carries multilingual text fragments under `communication` and preserves the hexadecimal payload.
+- LR3 (AIS long-range reply sentence 3) carries the destination, ETA, draught, ship and cargo details, and number of people on board.
+- MLA (GLONASS almanac data) preserves orbital parameters and time corrections as hexadecimal fields.
+- TRL (AIS transmitter non-functioning log) records when the transmitter switched off and back on, along with a reason code.
+- TUT (Transmission of multi-language text) preserves the fragment numbers, translation code and hexadecimal text for reassembly by the caller.
 
 ### Changed
 
 - GFA reads and writes the optional GIR support flag, GIR sequence number and 3D protection level. With all three absent, encoding retains the nine-field layout. Existing exhaustive `Gfa` literals need the new fields or `..Default::default()`.
+
+NMEA sentence coverage increases from 137 to 141 formatters.
 
 ## [0.9.14] - 2026-12-27
 
@@ -621,6 +625,7 @@ AIS coverage expanded from 9 to 16 message types.
 - Zero external dependencies
 - CI: tests, clippy, rustfmt, doc checks on stable + MSRV 1.85.0
 
+[0.9.15]: https://github.com/amoutiers/nmea-0183-rs/releases/tag/v0.9.15
 [0.9.14]: https://github.com/amoutiers/nmea-0183-rs/releases/tag/v0.9.14
 [0.9.13]: https://github.com/amoutiers/nmea-0183-rs/releases/tag/v0.9.13
 [0.9.12]: https://github.com/amoutiers/nmea-0183-rs/releases/tag/v0.9.12
