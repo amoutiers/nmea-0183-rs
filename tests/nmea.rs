@@ -160,6 +160,10 @@ mod mwd;
 mod mwv;
 #[path = "nmea/nak.rs"]
 mod nak;
+#[path = "nmea/nrm.rs"]
+mod nrm;
+#[path = "nmea/nrx.rs"]
+mod nrx;
 #[path = "nmea/osd.rs"]
 mod osd;
 #[path = "nmea/pashr.rs"]
@@ -214,6 +218,10 @@ mod rsa;
 mod rsd;
 #[path = "nmea/rte.rs"]
 mod rte;
+#[path = "nmea/smb.rs"]
+mod smb;
+#[path = "nmea/smv.rs"]
+mod smv;
 #[path = "nmea/spw.rs"]
 mod spw;
 #[path = "nmea/ssd.rs"]

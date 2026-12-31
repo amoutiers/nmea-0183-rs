@@ -320,6 +320,8 @@ nmea_sentences![
         ["eve", Eve, "EVE"],
         ["fir", Fir, "FIR"],
         ["nak", Nak, "NAK"],
+        ["smb", Smb, "SMB"],
+        ["smv", Smv, "SMV"],
         // Vessel systems
         ["ddc", Ddc, "DDC"],
         ["gen", Gen, "GEN"],
@@ -334,6 +336,8 @@ nmea_sentences![
         ["lcd", Lcd, "LCD"],
         ["msk", Msk, "MSK"],
         ["mss", Mss, "MSS"],
+        ["nrm", Nrm, "NRM"],
+        ["nrx", Nrx, "NRX"],
         ["spw", Spw, "SPW"],
         ["tut", Tut, "TUT"],
         ["txt", Txt, "TXT"],

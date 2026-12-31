@@ -160,6 +160,10 @@ mod mtw;
 mod mwd;
 #[cfg(feature = "mwv")]
 mod mwv;
+#[cfg(feature = "nrm")]
+mod nrm;
+#[cfg(feature = "nrx")]
+mod nrx;
 #[cfg(feature = "nak")]
 mod nak;
 #[cfg(feature = "osd")]
@@ -216,6 +220,10 @@ mod rpm;
 mod rsa;
 #[cfg(feature = "rte")]
 mod rte;
+#[cfg(feature = "smb")]
+mod smb;
+#[cfg(feature = "smv")]
+mod smv;
 #[cfg(feature = "spw")]
 mod spw;
 #[cfg(feature = "ssd")]
@@ -443,6 +451,10 @@ pub use mtw::*;
 pub use mwd::*;
 #[cfg(feature = "mwv")]
 pub use mwv::*;
+#[cfg(feature = "nrm")]
+pub use nrm::*;
+#[cfg(feature = "nrx")]
+pub use nrx::*;
 #[cfg(feature = "nak")]
 pub use nak::*;
 #[cfg(feature = "osd")]
@@ -499,6 +511,10 @@ pub use rsa::*;
 pub use rsd::*;
 #[cfg(feature = "rte")]
 pub use rte::*;
+#[cfg(feature = "smb")]
+pub use smb::*;
+#[cfg(feature = "smv")]
+pub use smv::*;
 #[cfg(feature = "spw")]
 pub use spw::*;
 #[cfg(feature = "ssd")]

@@ -2,6 +2,17 @@
 
 All notable changes to nmea-0183-rs are documented here.
 
+## [Unreleased]
+
+### Added
+
+- NRM reads and writes NAVTEX receiver masks, preserving both hexadecimal masks.
+- NRX carries received maritime safety information fragments and their reception metadata.
+- SMB carries SafetyNET message body fragments and preserves wire escapes.
+- SMV carries SafetyNET distress relay details, including vessel identification, position and status.
+
+NMEA sentence coverage increases from 141 to 145 formatters.
+
 ## [0.9.15] - 2026-12-28
 
 ### Added

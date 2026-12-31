@@ -14,12 +14,12 @@ Chronologie NMEA secondaire : 2.00 (1992), 2.01 (1994), 2.10 (1995), 2.20 (1997)
 - [IEC 61162-1:2024](https://webstore.iec.ch/en/publication/72729) est l’édition IEC courante citée pour la couverture des formatters.
 - Le document de travail local `docs/nmea-missing-sentences-research.md`, lorsqu’il est présent, sert uniquement d’inventaire de recherche. Ce n’est pas une source normative.
 
-La validation stricte de la crate porte sur l’enveloppe commune. Elle ne certifie pas la sémantique propre à chaque formatter, les caractéristiques électriques ou le débit série, la cadence, les délais d’expiration, ni le réassemblage multipart des formatters non AIS tels que RTE, TXT, AGL, ALC, ALF, EPM, TUT et SMV. Les tag blocks relèvent de l’IEC 61162-450 et conservent leur validation existante.
+La validation stricte de la crate porte sur l’enveloppe commune. Elle ne certifie pas la sémantique propre à chaque formatter, les caractéristiques électriques ou le débit série, la cadence, les délais d’expiration, ni le réassemblage multipart des formatters non AIS tels que RTE, TXT, AGL, ALC, ALF, EPM, TUT, NRX, SMB et SMV. Les tag blocks relèvent de l’IEC 61162-450 et conservent leur validation existante.
 
 ## Current status
 
-- **110** des **133** formatters IEC 61162-1:2024 de cette matrice sont supportés.
-- **23** formatters IEC 61162-1:2024 restent à intégrer.
+- **114** des **133** formatters IEC 61162-1:2024 de cette matrice sont supportés.
+- **19** formatters IEC 61162-1:2024 restent à intégrer.
 - **15** formatters supplémentaires sont supportés hors de la liste IEC 2024.
 - La version 0.9.3 comprenait 93 formatters NMEA, dont 77 standard et 16 propriétaires.
 - La version 0.9.4 ajoute DSI, DSR, HMR et HMS, soit 97 formatters NMEA, dont 81 standard et 16 propriétaires.
@@ -34,17 +34,18 @@ La validation stricte de la crate porte sur l’enveloppe commune. Elle ne certi
 - La version 0.9.13 ajoute LR1, LR2, LRF et LRI, soit 133 formatters NMEA, dont 117 standard et 16 propriétaires.
 - La version 0.9.14 ajoute GXA, HCR, HSS et LCD, soit 137 formatters NMEA, dont 121 standard et 16 propriétaires.
 - La version 0.9.15 ajoute LR3, MLA, TRL et TUT, soit 141 formatters NMEA, dont 125 standard et 16 propriétaires.
-- La suite all-features actuelle compte 1460 tests réussis, doctests inclus.
+- La version en préparation ajoute NRM, NRX, SMB et SMV, soit 145 formatters NMEA, dont 129 standard et 16 propriétaires.
+- La suite all-features actuelle compte 1491 tests réussis, doctests inclus.
 - Les features Cargo individuelles sont toutes représentées dans les tableaux ci-dessous.
 
 **Features Cargo**
 
 - `default` active `nmea`, `nmea_proprietary` et `ais`.
-- `nmea` regroupe les 125 formatters NMEA standard supportés.
+- `nmea` regroupe les 129 formatters NMEA standard supportés.
 - `nmea_proprietary` regroupe les 16 formatters propriétaires supportés.
 - `ais` active le décodage et l’encodage AIS, ainsi que `ABK`, `ABM`, `ACA`, `ACS`, `AIR`, `BBM`, `LR1`, `LR2`, `LR3`, `LRF`, `LRI`, `SSD`, `TRL` et `VSD`.
 
-Chaque feature de catégorie ci-dessous active uniquement les formatters marqués ✓. Les 141 formatters NMEA ainsi que `ABM` et `BBM` ont chacun une feature individuelle en minuscules. Le décodage et l’encodage des messages AIS transportés par `VDM` et `VDO` nécessitent `ais`.
+Chaque feature de catégorie ci-dessous active uniquement les formatters marqués ✓. Les 145 formatters NMEA ainsi que `ABM` et `BBM` ont chacun une feature individuelle en minuscules. Le décodage et l’encodage des messages AIS transportés par `VDM` et `VDO` nécessitent `ais`.
 
 `Cargo.toml` définit l'appartenance effective des features ; cette matrice en documente la couverture et les références protocolaires.
 
@@ -262,6 +263,9 @@ Feature Cargo : `targets`.
 
 Feature Cargo : `safety_alarms`.
 
+SMB et SMV suivent les §8.3.96 et §8.3.97 de l’IEC 61162-1:2024.
+Le rapprochement de SM3, SMB et SMV par numéro de message reste à vérifier sur un terminal EGC.
+
 | Formatter | Description | Support | Première version NMEA<br>(année) | Dernière version NMEA<br>(année) |
 | --- | --- | :---: | :---: | :---: |
 | `ACK` | Acknowledge alarm | ✓ | 2.30<br>(1998) | 4.30<br>(2023) |
@@ -286,8 +290,8 @@ Feature Cargo : `safety_alarms`.
 | `SM2` | SafetyNET message, coastal warning area |   | 4.10<br>(2012) | 4.30<br>(2023) |
 | `SM3` | SafetyNET message, circular area address |   | 4.10<br>(2012) | 4.30<br>(2023) |
 | `SM4` | SafetyNET message, rectangular area address |   | 4.10<br>(2012) | 4.30<br>(2023) |
-| `SMB` | IMO SafetyNET message body |   | 4.10<br>(2012) | 4.30<br>(2023) |
-| `SMV` | SafetyNET message, vessel in distress information |   | 4.30<br>(2023) | 4.30<br>(2023) |
+| `SMB` | IMO SafetyNET message body | ✓ | 4.10<br>(2012) | 4.30<br>(2023) |
+| `SMV` | SafetyNET message, vessel in distress information | ✓ | 4.30<br>(2023) | 4.30<br>(2023) |
 | `DSI` | DSC transponder initiate | ✓ | 2.30<br>(1998) | 3.01<br>(2002) |
 | `DSR` | DSC transponder response | ✓ | 2.30<br>(1998) | 3.01<br>(2002) |
 
@@ -309,14 +313,17 @@ Feature Cargo : `vessel_systems`.
 
 Feature Cargo : `communication`.
 
+NRM et NRX suivent les §8.3.72 et §8.3.73 de l’IEC 61162-1:2024.
+Les échanges de commande et de réponse NRM et la réception NRX en HF-MSI restent à vérifier sur matériel.
+
 | Formatter | Description | Support | Première version NMEA<br>(année) | Dernière version NMEA<br>(année) |
 | --- | --- | :---: | :---: | :---: |
 | `TXT` | Text transmission | ✓ | 2.30<br>(1998) | 4.30<br>(2023) |
 | `FSI` | Frequency set information | ✓ | 2.10<br>(1995) | 4.30<br>(2023) |
 | `MSK` | MSK receiver interface | ✓ | 2.10<br>(1995) | 4.30<br>(2023) |
 | `MSS` | MSK receiver signal status | ✓ | 2.10<br>(1995) | 4.30<br>(2023) |
-| `NRM` | NAVTEX receiver mask |   | 3.01<br>(2002) | 4.30<br>(2023) |
-| `NRX` | MSI received message |   | 3.01<br>(2002) | 4.30<br>(2023) |
+| `NRM` | NAVTEX receiver mask | ✓ | 3.01<br>(2002) | 4.30<br>(2023) |
+| `NRX` | MSI received message | ✓ | 3.01<br>(2002) | 4.30<br>(2023) |
 | `RLM` | Return link message |   | 4.10<br>(2012) | 4.30<br>(2023) |
 | `SFI` | Scanning frequency information |   | 2.10<br>(1995) | 4.30<br>(2023) |
 | `SPW` | Security password sentence | ✓ | 4.10<br>(2012) | 4.30<br>(2023) |
