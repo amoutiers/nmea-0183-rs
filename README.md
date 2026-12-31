@@ -8,6 +8,7 @@
 Bidirectional NMEA 0183 parser/encoder with AIS decoding and transponder-message encoding, written in Rust.
 
 This repository is a continuation of [nmea-kit](https://github.com/amoutiers/nmea-kit).
+Version 0.9.16 adds support for NRM, NRX, SMB, and SMV.
 Version 0.9.15 adds support for LR3, MLA, TRL, and TUT and extends GFA with optional integrity fields.
 Version 0.9.14 adds support for GXA, HCR, HSS, and LCD.
 Version 0.9.13 adds support for LR1, LR2, LRF, and LRI.
@@ -25,7 +26,7 @@ Historical `nmea-kit` releases remain available in the original repository.
 | | |
 | --- | --- |
 | **Crate** | `nmea-0183-rs` |
-| **Version** | 0.9.15 |
+| **Version** | 0.9.16 |
 | **MSRV** | 1.85.0 |
 | **Edition** | 2024 |
 | **Dependencies** | 0 |
@@ -390,7 +391,7 @@ Version 0.9.15 adds LR3 and TRL (both `nmea` and `ais`), MLA
 (`satellites`) and TUT (`communication`). TUT preserves the hexadecimal text
 of each fragment for the caller to reassemble and decode.
 
-Unreleased support adds NRM and NRX (`communication`) plus SMB and SMV
+Version 0.9.16 adds NRM and NRX (`communication`) plus SMB and SMV
 (`safety_alarms`). NRX, SMB, and SMV expose the fragment identifiers for
 applications that reassemble messages.
 

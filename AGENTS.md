@@ -1,10 +1,10 @@
 # nmea-0183-rs
 
-## Release 0.9.15 snapshot
+## Release 0.9.16 snapshot
 
-- 141 NMEA formatters (125 standard and 16 proprietary), plus two AIS application sentences.
-- 1460 tests passed across the all-features unit, integration, and doctest targets.
-- LR3, MLA, TRL, and TUT were added in 0.9.15.
+- 145 NMEA formatters (129 standard and 16 proprietary), plus two AIS application sentences.
+- 1491 tests passed across the all-features unit, integration, and doctest targets.
+- NRM, NRX, SMB, and SMV were added in 0.9.16.
 
 ## Agent instructions
 

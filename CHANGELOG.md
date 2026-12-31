@@ -2,7 +2,7 @@
 
 All notable changes to nmea-0183-rs are documented here.
 
-## [Unreleased]
+## [0.9.16] - 2026-12-31
 
 ### Added
 
@@ -636,6 +636,7 @@ AIS coverage expanded from 9 to 16 message types.
 - Zero external dependencies
 - CI: tests, clippy, rustfmt, doc checks on stable + MSRV 1.85.0
 
+[0.9.16]: https://github.com/amoutiers/nmea-0183-rs/releases/tag/v0.9.16
 [0.9.15]: https://github.com/amoutiers/nmea-0183-rs/releases/tag/v0.9.15
 [0.9.14]: https://github.com/amoutiers/nmea-0183-rs/releases/tag/v0.9.14
 [0.9.13]: https://github.com/amoutiers/nmea-0183-rs/releases/tag/v0.9.13

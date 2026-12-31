@@ -104,7 +104,7 @@
 //! - Release 0.9.15 adds LR3, MLA, TRL, and TUT, bringing coverage to 141 NMEA
 //!   formatters (125 standard, 16 proprietary) and 1460 passing all-features
 //!   tests, including doctests
-//! - Unreleased support adds NRM, NRX, SMB, and SMV, for 145 NMEA formatters
+//! - Release 0.9.16 adds NRM, NRX, SMB, and SMV, for 145 NMEA formatters
 //!   (129 standard, 16 proprietary) and 1491 passing all-features tests, including
 //!   doctests
 //! - `dbs`, `dbt`, `dpt`, … — individual sentence types
