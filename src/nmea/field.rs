@@ -103,6 +103,15 @@ impl<'a> FieldReader<'a> {
         val
     }
 
+    /// Read a DDMM or DDDMM coordinate restricted to whole degrees and advance.
+    /// Accepts decimal minutes such as `5600.00`. Nonzero minutes or a value above
+    /// `max_degrees` yield `None`.
+    pub(crate) fn whole_degrees(&mut self, max_degrees: u16) -> Option<u16> {
+        self.f64()
+            .filter(|v| (0.0..=f64::from(max_degrees) * 100.0).contains(v) && v % 100.0 == 0.0)
+            .map(|v| (v / 100.0) as u16)
+    }
+
     /// Read an optional i16 and advance.
     #[cfg_attr(not(feature = "lcd"), expect(dead_code, reason = "used by LCD"))]
     pub(crate) fn i16(&mut self) -> Option<i16> {

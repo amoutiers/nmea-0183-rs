@@ -77,6 +77,15 @@ fn sm4_coordinate_limits_synthetic() {
 }
 
 #[test]
+fn sm4_decimal_minutes_synthetic() {
+    // The Lars Thrane LT-3100S manual (95-102251 Rev. 1.03, p. 196) gives llll.ll and yyyyy.yy.
+    const SENTENCE: &str =
+        "$CSSM4,A,1234,010345,007,2,1,04,00,2024,03,02,07,05,6000.00,N,01000.00,W,30,025*7D";
+    let frame = parse_frame(SENTENCE).expect("fixture checksum");
+    assert_eq!(Sm4::parse(&frame.fields), expected());
+}
+
+#[test]
 fn sm4_nonzero_minutes_synthetic() {
     const SENTENCE: &str =
         "$CSSM4,A,1234,010345,007,2,1,04,00,2024,03,02,07,05,6030,N,01030,W,30,025*7D";

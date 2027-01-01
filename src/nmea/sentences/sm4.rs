@@ -63,15 +63,9 @@ impl Sm4 {
             day: r.u8(),
             hour: r.u8(),
             minute: r.u8(),
-            southwest_latitude_deg: r
-                .u16()
-                .filter(|value| value % 100 == 0 && *value <= 9000)
-                .map(|value| value / 100),
+            southwest_latitude_deg: r.whole_degrees(90),
             north_south: r.char(),
-            southwest_longitude_deg: r
-                .u16()
-                .filter(|value| value % 100 == 0 && *value <= 18000)
-                .map(|value| value / 100),
+            southwest_longitude_deg: r.whole_degrees(180),
             east_west: r.char(),
             north_extent_deg: r.u8(),
             east_extent_deg: r.u16(),
