@@ -4,7 +4,7 @@ use nmea_0183_rs::{NmeaEncodable, parse_frame};
 #[test]
 fn uid_iec_61162_1_2024_fixture_values_checksum_and_roundtrip() {
     // Public fixture: IEC 61162-1:2024, 8.3.111, page 139,
-    // https://previewnorm.com/iec/IEC%2061162-1-2024%20PDF.pdf
+    // https://webstore.iec.ch/en/publication/72729
     const FIXTURE: &str = "$GPUID,HEPSLGN02376,DB Los 23*63";
 
     let (body, checksum) = FIXTURE[1..].split_once('*').expect("fixture checksum");

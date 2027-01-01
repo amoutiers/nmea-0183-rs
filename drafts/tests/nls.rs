@@ -4,7 +4,7 @@ use nmea_0183_rs::{NmeaEncodable, parse_frame};
 #[test]
 fn nls_iec_61162_1_2024_fixture_values_and_checksum() {
     // Fixture published in IEC 61162-1:2024, 8.3.71, page 96:
-    // https://previewnorm.com/iec/IEC%2061162-1-2024%20PDF.pdf
+    // https://webstore.iec.ch/en/publication/72729
     const FIXTURE: &str = "$NLNLS,2,1,96,4,12,2,,3,1,,471,3,4,6,3,*68";
 
     let (body, checksum) = FIXTURE[1..].split_once('*').expect("fixture checksum");
