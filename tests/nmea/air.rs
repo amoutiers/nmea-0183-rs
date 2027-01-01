@@ -23,6 +23,15 @@ fn decode_encode() {
     assert_eq!(NmeaSentence::parse(&reparsed), decoded);
 }
 
+// Twelve-field layout: Furuno FA-170 installation manual, appendix 2.
+// https://www.manualslib.com/manual/1216545/Furuno-Fa-170.html?page=48
+#[test]
+fn keeps_channel_and_response_slots_furuno() {
+    let line = "$AIAIR,000005002,3,,5,,000007001,5,,A,10,20,30*21";
+    let air = NmeaSentence::parse(&parse_frame(line).expect("valid"));
+    assert_eq!(air.to_sentence("AI").expect("encode").trim(), line);
+}
+
 #[test]
 fn roundtrip() {
     let original = NmeaSentence::Air(Air {

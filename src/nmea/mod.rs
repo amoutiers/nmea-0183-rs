@@ -95,6 +95,17 @@ macro_rules! nmea_sentences {
                 // Proprietary table — full address in `sentence_type`, only for
                 // proprietary frames (talker is empty per the frame parser).
                 if frame.talker.is_empty() {
+                    // Ashtech receivers also send `$PASHR,POS,…`, `$PASHR,ATT,…` and others:
+                    // only the variant that starts with a time is the attitude sentence.
+                    #[cfg(feature = "pashr")]
+                    if frame.sentence_type == "PASHR"
+                        && frame
+                            .fields
+                            .first()
+                            .is_some_and(|f| f.starts_with(|c: char| c.is_ascii_alphabetic()))
+                    {
+                        return Self::from_frame_ref(frame);
+                    }
                     match frame.sentence_type {
                         $(
                             #[cfg(feature = $pfeat)]

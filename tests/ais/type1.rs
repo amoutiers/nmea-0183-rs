@@ -151,7 +151,20 @@ fn type1_trailing_bits_preserve_report() {
                 panic!("expected position report");
             }
         }
-        assert!(decode(&bits[..167]).is_err());
-        assert!(nmea_0183_rs::ais::PositionReport::decode_class_a(&bits[..167]).is_none());
+        assert!(decode(&bits[..162]).is_err());
+        assert!(nmea_0183_rs::ais::PositionReport::decode_class_a(&bits[..162]).is_none());
     }
+}
+
+// Real message with 163 bits, from the libais test suite.
+#[test]
+fn type1_without_communication_state_libais() {
+    let frame = parse_frame("!AIVDM,1,1,,B,1?M37A5P089@wEN7KD1Khb5PhpL0,5*07").expect("valid");
+    let message = super::expect_message(AisParser::new().decode(&frame).expect("decode"));
+    let AisMessage::Position(position) = message else {
+        panic!("expected a position report");
+    };
+    assert_eq!(position.msg_type, 1);
+    assert!(position.latitude.is_some());
+    assert_eq!(position.communication_state, None);
 }

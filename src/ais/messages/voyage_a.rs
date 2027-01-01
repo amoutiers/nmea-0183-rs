@@ -31,12 +31,16 @@ pub struct StaticVoyageData {
 
 impl StaticVoyageData {
     /// Decode a Type 5 static and voyage data message.
+    ///
+    /// The standard length is 424 bits. Some transmitters send 420 or 422: with 420 bits
+    /// the last destination character is missing, and without a DTE bit `dte` is `true`
+    /// (not available).
     pub fn decode(bits: &[u8]) -> Option<Self> {
         Self::decode_bits(bits)
     }
 
     pub(crate) fn decode_bits<B: BitSource + ?Sized>(bits: &B) -> Option<Self> {
-        if bits.bit_len() < 424 {
+        if bits.bit_len() < 420 {
             return None;
         }
 
@@ -57,8 +61,8 @@ impl StaticVoyageData {
         let eta_hour = optional_range(bits.u32(283, 5)? as u8, 0, 23);
         let eta_minute = optional_range(bits.u32(288, 6)? as u8, 0, 59);
         let draught_raw = bits.u32(294, 8)? as u8;
-        let destination = bits.string(302, 20)?;
-        let dte = bits.u32(422, 1)? == 1;
+        let destination = bits.string(302, ((bits.bit_len() - 302) / 6).min(20))?;
+        let dte = bits.u32(422, 1).is_none_or(|bit| bit == 1);
 
         Some(Self {
             repeat_indicator,

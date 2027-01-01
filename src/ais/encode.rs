@@ -116,8 +116,9 @@ pub(crate) fn encode_sog(value: Option<f32>) -> Result<u32, EncodeError> {
 pub(crate) fn encode_cog(value: Option<f32>) -> Result<u32, EncodeError> {
     match value {
         None => Ok(3600),
-        Some(value) if value.is_finite() && (0.0..=359.9).contains(&value) => {
-            Ok((value * 10.0).round() as u32)
+        Some(value) if value.is_finite() && (0.0..360.0).contains(&value) => {
+            // 359.95 and above round to 360.0, which is north: 3600 means unavailable.
+            Ok((value * 10.0).round() as u32 % 3600)
         }
         Some(_) => Err(EncodeError::InvalidAisField("cog")),
     }

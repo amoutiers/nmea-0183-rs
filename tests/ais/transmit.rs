@@ -639,6 +639,59 @@ fn class_b_position_encodes_to_a_decodable_vdm_sentence() {
 }
 
 #[test]
+fn class_b_static_part_b_mothership_synthetic() {
+    let part_b = ClassBStaticPartB {
+        repeat_indicator: 0,
+        mmsi: 982_350_001,
+        ship_type: 37,
+        manufacturer_id: "SIM".to_string(),
+        model_code: 1,
+        serial_number: 42,
+        callsign: "TENDER".to_string(),
+        dimension_to_bow: 0,
+        dimension_to_stern: 0,
+        dimension_to_port: 0,
+        dimension_to_starboard: 0,
+        mothership_mmsi: Some(235_009_217),
+        position_fixing_device: 1,
+        vdes_capabilities: 0,
+    };
+    let options = AisTransmitOptions::vdm(AisChannel::A);
+    let decode = |report: &ClassBStaticPartB| {
+        let lines = report.to_sentences(options).expect("encode type 24B");
+        let frame = parse_frame(&lines[0]).expect("frame");
+        match expect_message(AisParser::new().decode(&frame).expect("decode")) {
+            AisMessage::StaticReport(nmea_0183_rs::ais::StaticDataReport::PartB {
+                mothership_mmsi,
+                dimension_to_bow,
+                dimension_to_stern,
+                ..
+            }) => (mothership_mmsi, dimension_to_bow, dimension_to_stern),
+            other => panic!("expected StaticReport(PartB), got {other:?}"),
+        }
+    };
+    assert_eq!(decode(&part_b), (Some(235_009_217), 0, 0));
+
+    // An auxiliary craft that sends its own dimensions keeps them.
+    let mut dimensions = part_b.clone();
+    dimensions.mothership_mmsi = None;
+    dimensions.dimension_to_bow = 8;
+    dimensions.dimension_to_stern = 4;
+    assert_eq!(decode(&dimensions), (None, 8, 4));
+
+    let mut both = part_b.clone();
+    both.dimension_to_bow = 8;
+    let mut not_auxiliary = part_b.clone();
+    not_auxiliary.mmsi = 235_009_218;
+    for invalid in [both, not_auxiliary] {
+        assert_eq!(
+            invalid.to_sentences(options),
+            Err(EncodeError::InvalidAisField("mothership_mmsi"))
+        );
+    }
+}
+
+#[test]
 fn class_b_static_parts_encode_to_decodable_vdm_sentences() {
     let part_a = ClassBStaticPartA {
         repeat_indicator: 0,
@@ -657,6 +710,7 @@ fn class_b_static_parts_encode_to_decodable_vdm_sentences() {
         dimension_to_stern: 4,
         dimension_to_port: 2,
         dimension_to_starboard: 2,
+        mothership_mmsi: None,
         position_fixing_device: 1,
         vdes_capabilities: 0,
     };
@@ -712,6 +766,7 @@ fn class_b_static_parts_encode_to_decodable_vdm_sentences() {
             dimension_to_stern,
             dimension_to_port,
             dimension_to_starboard,
+            mothership_mmsi: None,
             position_fixing_device,
             vdes_capabilities,
         }) if repeat_indicator == part_b.repeat_indicator
@@ -1083,6 +1138,21 @@ fn classaposition_sog_boundaries() {
             "{value:?}"
         );
     }
+}
+
+#[test]
+fn classaposition_cog_just_below_north_encodes_as_zero() {
+    let mut report = boundary_classaposition();
+    report.cog = Some(359.97);
+    let lines = report
+        .to_sentences(AisTransmitOptions::vdm(AisChannel::A))
+        .expect("valid course");
+    let frame = parse_frame(&lines[0]).expect("frame");
+    let message = super::expect_message(AisParser::new().decode(&frame).expect("decode"));
+    let AisMessage::Position(position) = message else {
+        panic!("expected a position report");
+    };
+    assert_eq!(position.cog, Some(0.0));
 }
 
 #[test]

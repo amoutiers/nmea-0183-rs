@@ -1,8 +1,11 @@
 use crate::nmea::field::{FieldReader, FieldWriter, NmeaEncodable};
 
-/// AIR - AIS interrogation request (NMEA 0183 3.01).
+/// AIR - AIS interrogation request (NMEA 0183 3.01, with the later channel and response-slot fields).
 ///
-/// Wire: `station_1_mmsi,message_1_1,subsection_1_1,message_1_2,subsection_1_2,station_2_mmsi,message_2_1,subsection_2_1`
+/// Wire: `station_1_mmsi,message_1_1,subsection_1_1,message_1_2,subsection_1_2,station_2_mmsi,message_2_1,subsection_2_1[,channel,slot_1_1,slot_1_2,slot_2_1]`
+///
+/// Twelve-field layout: Furuno FA-170 installation manual, appendix 2,
+/// <https://www.manualslib.com/manual/1216545/Furuno-Fa-170.html?page=48>.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct Air {
     /// MMSI of the first interrogated station, retained as text to preserve leading zeroes.
@@ -21,6 +24,14 @@ pub struct Air {
     pub station_2_message_1: Option<String>,
     /// Optional sub-section of the requested message from station 2.
     pub station_2_message_1_subsection: Option<String>,
+    /// Channel used for the interrogation.
+    pub channel: Option<char>,
+    /// Response slot for the first message requested from station 1.
+    pub station_1_message_1_slot: Option<String>,
+    /// Response slot for the second message requested from station 1.
+    pub station_1_message_2_slot: Option<String>,
+    /// Response slot for the message requested from station 2.
+    pub station_2_message_1_slot: Option<String>,
 }
 
 impl Air {
@@ -37,6 +48,10 @@ impl Air {
             station_2_mmsi: r.string(),
             station_2_message_1: r.string(),
             station_2_message_1_subsection: r.string(),
+            channel: r.char(),
+            station_1_message_1_slot: r.string(),
+            station_1_message_2_slot: r.string(),
+            station_2_message_1_slot: r.string(),
         }
     }
 }
@@ -51,6 +66,16 @@ impl Air {
         w.string(self.station_2_mmsi.as_deref());
         w.string(self.station_2_message_1.as_deref());
         w.string(self.station_2_message_1_subsection.as_deref());
+        if self.channel.is_some()
+            || self.station_1_message_1_slot.is_some()
+            || self.station_1_message_2_slot.is_some()
+            || self.station_2_message_1_slot.is_some()
+        {
+            w.char(self.channel);
+            w.string(self.station_1_message_1_slot.as_deref());
+            w.string(self.station_1_message_2_slot.as_deref());
+            w.string(self.station_2_message_1_slot.as_deref());
+        }
     }
 }
 
@@ -90,6 +115,10 @@ mod tests {
             station_2_mmsi: Some("000007001".into()),
             station_2_message_1: Some("15".into()),
             station_2_message_1_subsection: Some("3".into()),
+            channel: Some('A'),
+            station_1_message_1_slot: Some("10".into()),
+            station_1_message_2_slot: Some("20".into()),
+            station_2_message_1_slot: Some("30".into()),
         };
         let sentence = original.to_sentence("AI").expect("encode AIR");
         let frame = parse_frame(&sentence).expect("re-parse AIR");

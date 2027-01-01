@@ -1,7 +1,7 @@
 #![cfg(feature = "pashr")]
 use nmea_0183_rs::nmea::NmeaEncodable;
 use nmea_0183_rs::nmea::sentences::Pashr;
-use nmea_0183_rs::parse_frame;
+use nmea_0183_rs::{NmeaSentence, parse_frame};
 
 #[test]
 fn decode_encode() {
@@ -33,6 +33,15 @@ fn roundtrip() {
     let frame = parse_frame(sentence.trim()).expect("re-parse");
     let parsed = Pashr::parse(&frame.fields);
     assert_eq!(original, parsed);
+}
+
+// Ashtech position sentence from the example in gpsd's NMEA.adoc.
+#[test]
+fn other_ashtech_sentences_stay_unknown_gpsd() {
+    let line = "$PASHR,POS,0,12,191512.00,3610.11157,N,11518.89941,W,00887.70,????,000.00,000.01,-00.00,00.0,00.8,00.0,00.0,0.46*21";
+    let sentence = NmeaSentence::parse(&parse_frame(line).expect("valid"));
+    assert!(matches!(sentence, NmeaSentence::Unknown { .. }));
+    assert_eq!(sentence.to_sentence("").expect("encode").trim(), line);
 }
 
 #[test]

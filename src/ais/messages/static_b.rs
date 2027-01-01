@@ -15,6 +15,8 @@ pub enum StaticDataReport {
         mmsi: u32,
         vessel_name: String,
     },
+    /// Auxiliary craft (MMSI `98XXXYYYY`) may send the MMSI of their mother ship in place
+    /// of the dimensions. It is then in `mothership_mmsi` and the four dimensions are 0.
     PartB {
         repeat_indicator: u8,
         mmsi: u32,
@@ -27,9 +29,18 @@ pub enum StaticDataReport {
         dimension_to_stern: u16,
         dimension_to_port: u8,
         dimension_to_starboard: u8,
+        mothership_mmsi: Option<u32>,
         position_fixing_device: u8,
         vdes_capabilities: u8,
     },
+}
+
+/// Whether the 30 dimension bits of an auxiliary craft hold the MMSI of its mother ship.
+///
+/// Some auxiliary craft send their real dimensions. The two cannot be confused: read as
+/// dimensions, a ship MMSI (first digit 2 to 7) is a distance to the bow of 95 m or more.
+pub(crate) fn is_mothership(mmsi: u32, dimensions: u32) -> bool {
+    (980_000_000..=989_999_999).contains(&mmsi) && (200_000_000..=799_999_999).contains(&dimensions)
 }
 
 impl StaticDataReport {
@@ -70,10 +81,17 @@ impl StaticDataReport {
                 let model_code = bits.u32(66, 4)? as u8;
                 let serial_number = bits.u32(70, 20)?;
                 let callsign = bits.string(90, 7)?;
-                let dimension_to_bow = bits.u32(132, 9)? as u16;
-                let dimension_to_stern = bits.u32(141, 9)? as u16;
-                let dimension_to_port = bits.u32(150, 6)? as u8;
-                let dimension_to_starboard = bits.u32(156, 6)? as u8;
+                let dimensions = bits.u32(132, 30)?;
+                let mothership_mmsi = is_mothership(mmsi, dimensions).then_some(dimensions);
+                let dimensions = if mothership_mmsi.is_some() {
+                    0
+                } else {
+                    dimensions
+                };
+                let dimension_to_bow = (dimensions >> 21) as u16;
+                let dimension_to_stern = ((dimensions >> 12) & 0x1ff) as u16;
+                let dimension_to_port = ((dimensions >> 6) & 0x3f) as u8;
+                let dimension_to_starboard = (dimensions & 0x3f) as u8;
                 let position_fixing_device = bits.u32(162, 4)? as u8;
                 let vdes_capabilities = bits.u32(166, 2)? as u8;
                 Some(Self::PartB {
@@ -88,6 +106,7 @@ impl StaticDataReport {
                     dimension_to_stern,
                     dimension_to_port,
                     dimension_to_starboard,
+                    mothership_mmsi,
                     position_fixing_device,
                     vdes_capabilities,
                 })
@@ -135,6 +154,7 @@ mod tests {
                 dimension_to_stern: 4,
                 dimension_to_port: 2,
                 dimension_to_starboard: 3,
+                mothership_mmsi: None,
                 position_fixing_device: 1,
                 vdes_capabilities: 2,
             })

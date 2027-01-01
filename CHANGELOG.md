@@ -11,6 +11,7 @@ All notable changes to nmea-0183-rs are documented here.
 - SM3 carries SafetyNET headers for a circular area, given by its centre and its radius in nautical miles.
 - SM4 carries SafetyNET headers for a rectangular area, given by its southwest corner and its extents in degrees.
 - GBS reads and writes the system and signal identifiers added by NMEA 4.10. With both absent, encoding retains the eight-field layout.
+- AIR reads and writes the interrogation channel and the three response slots. With all four absent, encoding retains the eight-field layout.
 
 NMEA sentence coverage increases from 145 to 149 formatters.
 
@@ -23,12 +24,18 @@ These changes break the public API:
 - `Gmp::northing` and `Gmp::easting` are `Option<f64>`: `f32` lost up to half a metre on UTM coordinates.
 - `Abm::mmsi` is `Option<String>`, which keeps leading zeros and ten-digit values.
 - `TlbTarget::number` is `Option<u16>` and accepts decimal notation such as `2.0`.
-- `Gbs` has two new fields, `system_id` and `signal_id`. Exhaustive literals need them or `..Default::default()`.
+- `Gbs` has two new fields, `system_id` and `signal_id`, and `Air` has four, `channel` and the response slots. Exhaustive literals need them or `..Default::default()`.
+- `StaticDataReport::PartB` and `ClassBStaticPartB` have a new field, `mothership_mmsi`.
 - TTD is encoded with a real talker, such as `RA`. The `**` talker is now rejected: it is a placeholder in manuals, not an address.
 
 ### Fixed
 
 - TTD sentences from any talker are decoded as `NmeaSentence::Ttd` instead of `Unknown`.
+- AIS Type 5 messages of 420 or 422 bits are decoded: many transmitters send them instead of the standard 424 bits.
+- AIS Type 1, 2 and 3 messages of 163 bits are decoded, without their communication state.
+- AIS Type 24 part B from an auxiliary craft (MMSI starting with 98) gives the MMSI of its mother ship instead of false dimensions.
+- A course between 359.95 and 360 degrees is encoded as 0 in AIS messages instead of being rejected.
+- Ashtech `$PASHR` sentences other than attitude, such as `$PASHR,POS`, are returned as `Unknown` instead of an attitude with wrong values.
 - TXT can be encoded again when its text contains commas.
 - `decimal_to_ddmm` carries minutes that round to 60 into the degrees, instead of returning a value the encoder rejects.
 - Fixed-width fields are padded with zeros when encoding ALC, GGA, GMP, GNS, GSA, GSV, HRM, TLL, TTM, TXT, VSD and ZDA.

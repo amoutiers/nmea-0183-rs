@@ -31,6 +31,7 @@ pub struct PositionReport {
     /// Receiver autonomous integrity monitoring flag.
     pub raim: bool,
     /// Raw 19-bit radio communication state, present in Types 1/2/3 and 18.
+    /// `None` when a Type 1/2/3 message is too short to hold it.
     pub communication_state: Option<u32>,
     /// Type 18 Class B capability metadata.
     pub class_b: Option<ClassBPositionMetadata>,
@@ -69,14 +70,15 @@ pub struct ClassBExtendedData {
 impl PositionReport {
     /// Decode a Type 1/2/3 Class A position report from AIS bits.
     ///
-    /// Requires at least 168 bits; trailing bits are ignored.
+    /// The standard length is 168 bits; trailing bits are ignored. Some transmitters
+    /// send 163 bits: the message is accepted without its communication state.
     /// Consumed elements must be canonical bits (0 or 1), MSB first.
     pub fn decode_class_a(bits: &[u8]) -> Option<Self> {
         Self::decode_class_a_bits(bits)
     }
 
     pub(crate) fn decode_class_a_bits<B: BitSource + ?Sized>(bits: &B) -> Option<Self> {
-        if bits.bit_len() < 168 {
+        if bits.bit_len() < 163 {
             return None;
         }
 
@@ -94,7 +96,7 @@ impl PositionReport {
         let ts_raw = bits.u32(137, 6)? as u8;
         let maneuver_indicator = bits.u32(143, 2)? as u8;
         let raim = bits.u32(148, 1)? == 1;
-        let communication_state = bits.u32(149, 19)?;
+        let communication_state = bits.u32(149, 19);
 
         Some(Self {
             msg_type,
@@ -111,7 +113,7 @@ impl PositionReport {
             timestamp: PositionTimestamp::from_six_bits(ts_raw),
             maneuver_indicator: Some(maneuver_indicator),
             raim,
-            communication_state: Some(communication_state),
+            communication_state,
             class_b: None,
             class_b_extended: None,
             ais_class: AisClass::A,

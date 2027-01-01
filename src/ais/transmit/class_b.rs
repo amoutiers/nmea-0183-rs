@@ -4,6 +4,7 @@ use crate::ais::encode::{
     encode_position_timestamp, encode_sog,
 };
 use crate::ais::messages::PositionTimestamp;
+use crate::ais::messages::static_b::is_mothership;
 
 use super::{AisEncodable, AisTransmitOptions, encode_payload};
 
@@ -97,6 +98,10 @@ pub struct ClassBStaticPartB {
     pub dimension_to_stern: u16,
     pub dimension_to_port: u8,
     pub dimension_to_starboard: u8,
+    /// MMSI of the mother ship, sent in place of the dimensions.
+    ///
+    /// Only for auxiliary craft (MMSI `98XXXYYYY`), with the four dimensions set to 0.
+    pub mothership_mmsi: Option<u32>,
     pub position_fixing_device: u8,
     /// VDES capability code from ITU-R M.1371-6 Table 77.
     pub vdes_capabilities: u8,
@@ -193,14 +198,25 @@ impl AisEncodable for ClassBStaticPartB {
         writer.push_u32(u32::from(self.model_code), 4, "model_code")?;
         writer.push_u32(self.serial_number, 20, "serial_number")?;
         writer.push_text(&self.callsign, 7, "callsign")?;
-        writer.push_u32(u32::from(self.dimension_to_bow), 9, "dimension_to_bow")?;
-        writer.push_u32(u32::from(self.dimension_to_stern), 9, "dimension_to_stern")?;
-        writer.push_u32(u32::from(self.dimension_to_port), 6, "dimension_to_port")?;
-        writer.push_u32(
-            u32::from(self.dimension_to_starboard),
-            6,
-            "dimension_to_starboard",
-        )?;
+        if let Some(mothership) = self.mothership_mmsi {
+            let has_dimensions = self.dimension_to_bow != 0
+                || self.dimension_to_stern != 0
+                || self.dimension_to_port != 0
+                || self.dimension_to_starboard != 0;
+            if has_dimensions || !is_mothership(self.mmsi, mothership) {
+                return Err(EncodeError::InvalidAisField("mothership_mmsi"));
+            }
+            writer.push_u32(mothership, 30, "mothership_mmsi")?;
+        } else {
+            writer.push_u32(u32::from(self.dimension_to_bow), 9, "dimension_to_bow")?;
+            writer.push_u32(u32::from(self.dimension_to_stern), 9, "dimension_to_stern")?;
+            writer.push_u32(u32::from(self.dimension_to_port), 6, "dimension_to_port")?;
+            writer.push_u32(
+                u32::from(self.dimension_to_starboard),
+                6,
+                "dimension_to_starboard",
+            )?;
+        }
         writer.push_u32(
             encode_epfd(self.position_fixing_device)?,
             4,

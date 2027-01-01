@@ -245,9 +245,12 @@ Several fields were too narrow for values seen on the wire:
 | `Abm::mmsi` | `Option<u32>` | `Option<String>` |
 | `TlbTarget::number` | `Option<u8>` | `Option<u16>` |
 
-`Gbs` adds `system_id` and `signal_id`: set them in exhaustive literals or use
-`..Default::default()`. Encode `Ttd` with a real talker such as `"RA"`, because
-`"**"` is now rejected.
+`Gbs` adds `system_id` and `signal_id`, and `Air` adds `channel` and three
+response slots: set them in exhaustive literals or use `..Default::default()`.
+`StaticDataReport::PartB` and `ClassBStaticPartB` add `mothership_mmsi`: set it to
+`None` except for an auxiliary craft that reports its mother ship.
+
+Encode `Ttd` with a real talker such as `"RA"`, because `"**"` is now rejected.
 
 ## Migrating from 0.9.14 to 0.9.15
 
