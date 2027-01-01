@@ -2,28 +2,6 @@
 
 The publication workflow uses the CHANGELOG to generate GitHub release notes.
 
-## First publication
-
-`nmea-0183-rs` is a new crates.io crate name. The first publication must be
-made manually because crates.io cannot configure Trusted Publishing for a crate
-that does not exist yet.
-
-1. Confirm that the crates.io account has a verified email address.
-2. Run `cargo publish --dry-run --locked` from the clean release commit.
-3. Publish `0.9.0` manually with a crates.io API token using `cargo login`, then
-   run `cargo publish --locked`.
-4. Revoke or remove the token after publication.
-5. In the crates.io crate settings, add GitHub Actions as a Trusted Publisher:
-   repository `amoutiers/nmea-0183-rs`, workflow `publish.yml`, with no
-   environment configured.
-6. Verify the published crate and docs.rs page.
-7. Ensure `main` and `v0.9.0` point to the release commit, then push both with
-   `git push --atomic origin main v0.9.0`. CI will run, skip the duplicate
-   crates.io upload for this first release, and create the GitHub Release.
-
-Publication is permanent. Never commit, paste into an issue, or store a crates.io
-token in the repository.
-
 ## Workflow
 
 1. While developing, add bullets under `## [Unreleased]` in `CHANGELOG.md`.
@@ -35,7 +13,7 @@ token in the repository.
    - Push both together with `git push --atomic origin main vX.Y.Z`.
    - If rejected, resolve the cause before retrying the atomic push. Never push the tag separately.
    - Verify that remote `main` and the dereferenced tag both point to the release commit.
-3. For versions after the first publication, do not run `cargo publish` locally.
+3. Publication is permanent. Do not run `cargo publish` locally.
    The tag validates its version and dated CHANGELOG section, then the workflow
    publishes to crates.io and creates the GitHub Release. Monitor the GitHub
    Actions workflow after pushing the tag. Recover manually only after

@@ -18,24 +18,10 @@ La validation stricte de la crate porte sur l’enveloppe commune. Elle ne certi
 
 ## Current status
 
-- **114** des **133** formatters IEC 61162-1:2024 de cette matrice sont supportés.
-- **19** formatters IEC 61162-1:2024 restent à intégrer.
-- **15** formatters supplémentaires sont supportés hors de la liste IEC 2024.
-- La version 0.9.3 comprenait 93 formatters NMEA, dont 77 standard et 16 propriétaires.
-- La version 0.9.4 ajoute DSI, DSR, HMR et HMS, soit 97 formatters NMEA, dont 81 standard et 16 propriétaires.
-- La version 0.9.5 ajoute STN, XTR, ZDL et ZFO, soit 101 formatters NMEA, dont 85 standard et 16 propriétaires.
-- La version 0.9.6 ajoute ALM, FSI, MSK et MSS, soit 105 formatters NMEA, dont 89 standard et 16 propriétaires.
-- La version 0.9.7 ajoute HRM, NAK, ROR et SPW et porte le total à 109 formatters NMEA, dont 93 standard et 16 propriétaires.
-- La version 0.9.8 ajoute HTC, HTD, PRC et TRC, soit 113 formatters NMEA, dont 97 standard et 16 propriétaires.
-- La version 0.9.9 ajoute ABK, ACS, AIR et SSD et porte le total à 117 formatters NMEA, dont 101 standard et 16 propriétaires.
-- La version 0.9.10 ajoute ACA, AGL, AKD et CUR, soit 121 formatters NMEA, dont 105 standard et 16 propriétaires.
-- La version 0.9.11 ajoute DCN, DDC, EPM et EPV, soit 125 formatters NMEA, dont 109 standard et 16 propriétaires.
-- La version 0.9.12 ajoute ETL, GDC, GEN et GLC, soit 129 formatters NMEA, dont 113 standard et 16 propriétaires.
-- La version 0.9.13 ajoute LR1, LR2, LRF et LRI, soit 133 formatters NMEA, dont 117 standard et 16 propriétaires.
-- La version 0.9.14 ajoute GXA, HCR, HSS et LCD, soit 137 formatters NMEA, dont 121 standard et 16 propriétaires.
-- La version 0.9.15 ajoute LR3, MLA, TRL et TUT, soit 141 formatters NMEA, dont 125 standard et 16 propriétaires.
-- La version 0.9.16 ajoute NRM, NRX, SMB et SMV, soit 145 formatters NMEA, dont 129 standard et 16 propriétaires.
-- La suite all-features actuelle compte 1491 tests réussis, doctests inclus.
+- **117** des **133** formatters IEC 61162-1:2024 de cette matrice sont supportés, dont `ABM`, `BBM`, `VDM` et `VDO`, comptés à part des 129 formatters NMEA standard.
+- **16** formatters IEC 61162-1:2024 restent à intégrer.
+- **16** formatters supplémentaires sont supportés hors de la liste IEC 2024.
+- La crate prend en charge 145 formatters NMEA, dont 129 standard et 16 propriétaires.
 - Les features Cargo individuelles sont toutes représentées dans les tableaux ci-dessous.
 
 **Features Cargo**

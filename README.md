@@ -8,20 +8,9 @@
 Bidirectional NMEA 0183 parser/encoder with AIS decoding and transponder-message encoding, written in Rust.
 
 This repository is a continuation of [nmea-kit](https://github.com/amoutiers/nmea-kit).
-Version 0.9.16 adds support for NRM, NRX, SMB, and SMV.
-Version 0.9.15 adds support for LR3, MLA, TRL, and TUT and extends GFA with optional integrity fields.
-Version 0.9.14 adds support for GXA, HCR, HSS, and LCD.
-Version 0.9.13 adds support for LR1, LR2, LRF, and LRI.
-Version 0.9.12 adds support for ETL, GDC, GEN, and GLC and introduces APIs for reusing buffers when parsing or encoding frames.
-Version 0.9.11 adds support for DCN, DDC, EPM, and EPV.
-Version 0.9.10 adds support for ACA, AGL, AKD, and CUR.
-Version 0.9.9 adds support for ABK, ACS, AIR, and SSD.
-Version 0.9.8 adds support for HTC, HTD, PRC, and TRC.
-Version 0.9.7 adds support for HRM, NAK, ROR, and SPW.
-Version 0.9.6 adds support for ALM, FSI, MSK, and MSS.
-Version 0.9.5 adds support for STN, XTR, ZDL, and ZFO.
 Version 0.9.0 was the first release under the `nmea-0183-rs` crate name.
 Historical `nmea-kit` releases remain available in the original repository.
+See [`CHANGELOG.md`](CHANGELOG.md) for the release history.
 
 | | |
 | --- | --- |
@@ -33,7 +22,6 @@ Historical `nmea-kit` releases remain available in the original repository.
 | **License** | MIT OR Apache-2.0 |
 | **NMEA sentences** | 145 (bidirectional: parse + encode) |
 | **AIS application sentences** | 2 (bidirectional: parse + encode) |
-| **All-features tests** | 1491 passed, including doctests |
 | **AIS message types** | All numeric Types 1-27 decoded; Types 1/2/3, 4, 5, 9, 11, 12, 14, 18, 19, 21, 24 and 27 also encoded |
 
 - **Shared frame layer** — handles `$` parametric and `!` encapsulated framing, IEC 61162-450 tag blocks
@@ -352,48 +340,6 @@ such as RTE, TXT, ALC, ALF, TUT, and SMV.
 ## Supported types
 
 ### NMEA 0183 sentences (bidirectional)
-
-The 0.9.2 release added WNC (distance between waypoints) and ZTG (UTC and time
-to the destination waypoint). The 0.9.3 release added GFA, GMP, TRD, and VER.
-The 0.9.4 release added DSI, DSR, HMR, and HMS. Each has an individual feature
-and is also available through its Cargo category.
-
-The 0.9.5 additions are STN (`stn`, `vessel_systems`), XTR (`xtr`),
-ZDL (`zdl`), and ZFO (`zfo`). The last three also belong to `waypoints_routes`.
-
-The 0.9.6 additions are ALM (`alm`, `satellites`), FSI (`fsi`), MSK (`msk`),
-and MSS (`mss`). The last three also belong to `communication`.
-
-The 0.9.7 additions are HRM (`heading`), NAK (`safety_alarms`), ROR (`steering`), and SPW (`communication`). SPW carries its password in plaintext.
-
-Version 0.9.8 adds HTC, HTD, PRC, and TRC. Each has its own lowercase feature and is enabled by `steering`.
-
-Version 0.9.9 adds ABK, ACS, AIR, and SSD with individual lowercase
-features. Both `nmea` and `ais` enable all four.
-
-Version 0.9.10 adds ACA (`ais` and `nmea`), AGL and AKD (`safety_alarms`),
-and CUR (`environment`). Each also has an individual lowercase feature.
-
-Version 0.9.11 adds DCN (`position`), DDC (`vessel_systems`), and EPM and EPV
-(`steering`). Each also has an individual lowercase feature.
-
-Version 0.9.12 adds ETL (`steering`), GDC (`satellites`), GEN
-(`vessel_systems`), and GLC (`position`). Each also has an individual lowercase
-feature.
-
-Version 0.9.13 adds LR1, LR2, LRF, and LRI. Each has an individual lowercase
-feature and is enabled by both `nmea` and `ais`.
-
-Version 0.9.14 adds GXA (`position`), HCR (`heading`), HSS (`vessel_systems`),
-and LCD (`communication`). Each has its own lowercase feature.
-
-Version 0.9.15 adds LR3 and TRL (both `nmea` and `ais`), MLA
-(`satellites`) and TUT (`communication`). TUT preserves the hexadecimal text
-of each fragment for the caller to reassemble and decode.
-
-Version 0.9.16 adds NRM and NRX (`communication`) plus SMB and SMV
-(`safety_alarms`). NRX, SMB, and SMV expose the fragment identifiers for
-applications that reassemble messages.
 
 The default feature set enables `nmea`, `nmea_proprietary`, and `ais`: 145
 bidirectional NMEA formatters, two AIS application sentences, and AIS message

@@ -3,8 +3,6 @@
 ## Release 0.9.16 snapshot
 
 - 145 NMEA formatters (129 standard and 16 proprietary), plus two AIS application sentences.
-- 1491 tests passed across the all-features unit, integration, and doctest targets.
-- NRM, NRX, SMB, and SMV were added in 0.9.16.
 
 ## Agent instructions
 

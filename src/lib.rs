@@ -71,42 +71,6 @@
 //! - `nmea` (default): all 129 standard NMEA sentence types
 //! - `nmea_proprietary` (default) — all 16 proprietary NMEA sentence types
 //! - `ais` (default) — decoding for all numeric AIS Types 1-27, encoder support for Types 1/2/3, 4, 5, 9, 11, 12, 14, 18, 19, 21, 24 and 27, plus ABK, ABM, ACA, ACS, AIR, BBM, LR1, LR2, LR3, LRF, LRI, SSD, TRL and VSD sentences
-//! - Release 0.9.5 adds STN, XTR, ZDL, and ZFO: 101 NMEA formatters
-//!   (85 standard, 16 proprietary) and 1076 passing all-features tests,
-//!   including doctests
-//! - Release 0.9.6 adds ALM, FSI, MSK, and MSS: 105 NMEA formatters
-//!   (89 standard, 16 proprietary) and 1113 passing all-features tests,
-//!   including doctests
-//! - Release 0.9.7 adds HRM, NAK, ROR, and SPW, bringing coverage to
-//!   109 NMEA formatters (93 standard, 16 proprietary) and 1242 passing
-//!   all-features tests, including doctests
-//! - Release 0.9.8 adds HTC, HTD, PRC, and TRC through `steering`,
-//!   bringing coverage to 113 NMEA formatters (97 standard, 16 proprietary)
-//!   and 1266 passing all-features tests, including doctests
-//! - Release 0.9.9 adds ABK, ACS, AIR, and SSD through `nmea` and `ais`,
-//!   bringing coverage to 117 NMEA formatters (101 standard, 16 proprietary)
-//!   and 1290 passing all-features tests, including doctests
-//! - Release 0.9.10 adds ACA, AGL, AKD, and CUR, bringing coverage to 121 NMEA
-//!   formatters (105 standard, 16 proprietary) and 1316 passing all-features
-//!   tests, including doctests
-//! - Release 0.9.11 adds DCN, DDC, EPM, and EPV, bringing coverage to 125 NMEA
-//!   formatters (109 standard, 16 proprietary) and 1343 passing all-features
-//!   tests, including doctests
-//! - Release 0.9.12 adds ETL, GDC, GEN, and GLC, bringing coverage to 129 NMEA
-//!   formatters (113 standard, 16 proprietary) and 1373 passing all-features
-//!   tests, including doctests
-//! - Release 0.9.13 adds LR1, LR2, LRF, and LRI, bringing coverage to 133 NMEA
-//!   formatters (117 standard, 16 proprietary) and 1403 passing all-features
-//!   tests, including doctests
-//! - Release 0.9.14 adds GXA, HCR, HSS, and LCD, bringing coverage to 137 NMEA
-//!   formatters (121 standard, 16 proprietary) and 1430 passing all-features
-//!   tests, including doctests
-//! - Release 0.9.15 adds LR3, MLA, TRL, and TUT, bringing coverage to 141 NMEA
-//!   formatters (125 standard, 16 proprietary) and 1460 passing all-features
-//!   tests, including doctests
-//! - Release 0.9.16 adds NRM, NRX, SMB, and SMV, for 145 NMEA formatters
-//!   (129 standard, 16 proprietary) and 1491 passing all-features tests, including
-//!   doctests
 //! - `dbs`, `dbt`, `dpt`, … — individual sentence types
 
 mod compliance;
