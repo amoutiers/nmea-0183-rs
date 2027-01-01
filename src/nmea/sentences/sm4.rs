@@ -31,14 +31,14 @@ pub struct Sm4 {
     pub hour: Option<u8>,
     /// UTC reception minute.
     pub minute: Option<u8>,
-    /// Southwest latitude magnitude in whole degrees. `None` when the received minutes are not zero.
-    pub southwest_latitude_deg: Option<u16>,
+    /// Southwest latitude in NMEA format (DDMM.MMMM).
+    pub southwest_latitude: Option<f64>,
     /// Southwest latitude hemisphere.
-    pub north_south: Option<char>,
-    /// Southwest longitude magnitude in whole degrees. `None` when the received minutes are not zero.
-    pub southwest_longitude_deg: Option<u16>,
+    pub ns: Option<char>,
+    /// Southwest longitude in NMEA format (DDDMM.MMMM).
+    pub southwest_longitude: Option<f64>,
     /// Southwest longitude hemisphere.
-    pub east_west: Option<char>,
+    pub ew: Option<char>,
     /// Northward extent of the rectangle in degrees.
     pub north_extent_deg: Option<u8>,
     /// Eastward extent of the rectangle in degrees.
@@ -63,10 +63,10 @@ impl Sm4 {
             day: r.u8(),
             hour: r.u8(),
             minute: r.u8(),
-            southwest_latitude_deg: r.whole_degrees(90),
-            north_south: r.char(),
-            southwest_longitude_deg: r.whole_degrees(180),
-            east_west: r.char(),
+            southwest_latitude: r.f64(),
+            ns: r.char(),
+            southwest_longitude: r.f64(),
+            ew: r.char(),
             north_extent_deg: r.u8(),
             east_extent_deg: r.u16(),
         }
@@ -86,10 +86,10 @@ impl Sm4 {
         w.u16_padded(self.day.map(u16::from), 2);
         w.u16_padded(self.hour.map(u16::from), 2);
         w.u16_padded(self.minute.map(u16::from), 2);
-        w.whole_degrees(self.southwest_latitude_deg, 2, 90);
-        w.char(self.north_south);
-        w.whole_degrees(self.southwest_longitude_deg, 3, 180);
-        w.char(self.east_west);
+        w.lat(self.southwest_latitude);
+        w.char(self.ns);
+        w.lon(self.southwest_longitude);
+        w.char(self.ew);
         w.u16_padded(self.north_extent_deg.map(u16::from), 2);
         w.u16_padded(self.east_extent_deg, 3);
     }
@@ -137,7 +137,7 @@ mod tests {
 
     #[test]
     fn sm4_fields_synthetic() {
-        let frame = parse_frame("$CSSM4,A,1234,010345,007,2,1,04,00,2024,03,02,07,05,6000,N,01000,W,30,025*7D").expect("fixture checksum");
+        let frame = parse_frame("$CSSM4,A,1234,010345,007,2,1,04,00,2024,03,02,07,05,6000.0,N,01000.0,W,30,025*7D").expect("fixture checksum");
         let decoded = Sm4::parse(&frame.fields);
         assert_eq!(decoded.encode().expect("encode fields"), frame.fields);
     }

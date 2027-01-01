@@ -31,14 +31,14 @@ pub struct Sm3 {
     pub hour: Option<u8>,
     /// UTC reception minute.
     pub minute: Option<u8>,
-    /// Centre latitude magnitude in whole degrees. `None` when the received minutes are not zero.
-    pub latitude_deg: Option<u16>,
+    /// Centre latitude in NMEA format (DDMM.MMMM).
+    pub latitude: Option<f64>,
     /// Centre latitude hemisphere.
-    pub north_south: Option<char>,
-    /// Centre longitude magnitude in whole degrees. `None` when the received minutes are not zero.
-    pub longitude_deg: Option<u16>,
+    pub ns: Option<char>,
+    /// Centre longitude in NMEA format (DDDMM.MMMM).
+    pub longitude: Option<f64>,
     /// Centre longitude hemisphere.
-    pub east_west: Option<char>,
+    pub ew: Option<char>,
     /// Radius in nautical miles.
     pub radius_nm: Option<u16>,
 }
@@ -61,10 +61,10 @@ impl Sm3 {
             day: r.u8(),
             hour: r.u8(),
             minute: r.u8(),
-            latitude_deg: r.whole_degrees(90),
-            north_south: r.char(),
-            longitude_deg: r.whole_degrees(180),
-            east_west: r.char(),
+            latitude: r.f64(),
+            ns: r.char(),
+            longitude: r.f64(),
+            ew: r.char(),
             radius_nm: r.u16(),
         }
     }
@@ -83,10 +83,10 @@ impl Sm3 {
         w.u16_padded(self.day.map(u16::from), 2);
         w.u16_padded(self.hour.map(u16::from), 2);
         w.u16_padded(self.minute.map(u16::from), 2);
-        w.whole_degrees(self.latitude_deg, 2, 90);
-        w.char(self.north_south);
-        w.whole_degrees(self.longitude_deg, 3, 180);
-        w.char(self.east_west);
+        w.lat(self.latitude);
+        w.char(self.ns);
+        w.lon(self.longitude);
+        w.char(self.ew);
         w.u16_padded(self.radius_nm, 3);
     }
 }
@@ -133,7 +133,7 @@ mod tests {
 
     #[test]
     fn sm3_fields_synthetic() {
-        let frame = parse_frame("$CSSM3,A,1234,010345,007,2,1,14,00,2024,03,02,07,05,5600,N,03400,W,035*56").expect("fixture checksum");
+        let frame = parse_frame("$CSSM3,A,1234,010345,007,2,1,14,00,2024,03,02,07,05,5600.0,N,03400.0,W,035*56").expect("fixture checksum");
         let decoded = Sm3::parse(&frame.fields);
         assert_eq!(decoded.encode().expect("encode fields"), frame.fields);
     }

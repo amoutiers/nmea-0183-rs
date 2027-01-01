@@ -103,15 +103,6 @@ impl<'a> FieldReader<'a> {
         val
     }
 
-    /// Read a DDMM or DDDMM coordinate restricted to whole degrees and advance.
-    /// Accepts decimal minutes such as `5600.00`. Nonzero minutes or a value above
-    /// `max_degrees` yield `None`.
-    pub(crate) fn whole_degrees(&mut self, max_degrees: u16) -> Option<u16> {
-        self.f64()
-            .filter(|v| (0.0..=f64::from(max_degrees) * 100.0).contains(v) && v % 100.0 == 0.0)
-            .map(|v| (v / 100.0) as u16)
-    }
-
     /// Read an optional i16 and advance.
     #[cfg_attr(not(feature = "lcd"), expect(dead_code, reason = "used by LCD"))]
     pub(crate) fn i16(&mut self) -> Option<i16> {
@@ -402,19 +393,6 @@ impl<'a> FieldWriter<'a> {
     pub(crate) fn u32_padded(&mut self, value: Option<u32>, width: usize) {
         match value {
             Some(v) => self.push_display(format_args!("{v:0width$}")),
-            None => self.push_empty(),
-        }
-    }
-
-    /// Write whole degrees padded to `width` digits, followed by zero minutes (`00`).
-    /// A value above `max_degrees` records `EncodeError::InvalidCoordinate`.
-    pub(crate) fn whole_degrees(&mut self, value: Option<u16>, width: usize, max_degrees: u16) {
-        match value {
-            Some(v) if v <= max_degrees => self.push_display(format_args!("{v:0width$}00")),
-            Some(_) => {
-                self.error.get_or_insert(EncodeError::InvalidCoordinate);
-                self.push_empty();
-            }
             None => self.push_empty(),
         }
     }

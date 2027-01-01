@@ -8,8 +8,8 @@ All notable changes to nmea-0183-rs are documented here.
 
 - SM1 carries SafetyNET headers addressed to all ships or to a NAVAREA/METAREA.
 - SM2 carries SafetyNET coastal warning headers, with the coastal area and subject letters.
-- SM3 carries SafetyNET headers for a circular area, given by its centre in whole degrees and its radius in nautical miles.
-- SM4 carries SafetyNET headers for a rectangular area, given by its southwest corner and its extents in whole degrees.
+- SM3 carries SafetyNET headers for a circular area, given by its centre and its radius in nautical miles.
+- SM4 carries SafetyNET headers for a rectangular area, given by its southwest corner and its extents in degrees.
 
 NMEA sentence coverage increases from 145 to 149 formatters.
 
