@@ -15,7 +15,7 @@ See [`CHANGELOG.md`](CHANGELOG.md) for the release history.
 | | |
 | --- | --- |
 | **Crate** | `nmea-0183-rs` |
-| **Version** | 0.9.16 |
+| **Version** | 0.10.0 |
 | **MSRV** | 1.85.0 |
 | **Edition** | 2024 |
 | **Dependencies** | 0 |
@@ -31,7 +31,7 @@ See [`CHANGELOG.md`](CHANGELOG.md) for the release history.
 
 ```toml
 [dependencies]
-nmea-0183-rs = "0.9"
+nmea-0183-rs = "0.10"
 ```
 
 ## Quick start
@@ -233,7 +233,7 @@ let sentence = abm.to_sentence("AI").expect("valid AIS sentence");
 methods check the frame envelope, not application-field semantics, and work with
 the individual `abm` or `bbm` feature without enabling `nmea`.
 
-## Migrating from 0.9.16
+## Migrating from 0.9.16 to 0.10.0
 
 Several fields were too narrow for values seen on the wire:
 
@@ -423,7 +423,7 @@ Coverage counts use typed sentence variants in [`nmea` 0.7.0](https://docs.rs/nm
 
 ```toml
 [dependencies]
-nmea-0183-rs = "0.9"
+nmea-0183-rs = "0.10"
 ```
 
 | Feature | Default | Enables |
@@ -441,25 +441,25 @@ Use a group feature for common use cases:
 
 ```toml
 # Only position sentences, no AIS or proprietary formatters
-nmea-0183-rs = { version = "0.9", default-features = false, features = ["position"] }
+nmea-0183-rs = { version = "0.10", default-features = false, features = ["position"] }
 ```
 
 Cherry-pick individual sentences you need:
 
 ```toml
-nmea-0183-rs = { version = "0.9", default-features = false, features = ["rmc", "mwd"] }
+nmea-0183-rs = { version = "0.10", default-features = false, features = ["rmc", "mwd"] }
 ```
 
 Standard NMEA only, without AIS or proprietary formatters:
 
 ```toml
-nmea-0183-rs = { version = "0.9", default-features = false, features = ["nmea"] }
+nmea-0183-rs = { version = "0.10", default-features = false, features = ["nmea"] }
 ```
 
 Add all proprietary NMEA formatters explicitly when needed:
 
 ```toml
-nmea-0183-rs = { version = "0.9", default-features = false, features = ["nmea", "nmea_proprietary"] }
+nmea-0183-rs = { version = "0.10", default-features = false, features = ["nmea", "nmea_proprietary"] }
 ```
 
 ## Coordinate conversion

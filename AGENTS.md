@@ -1,8 +1,8 @@
 # nmea-0183-rs
 
-## Release 0.9.16 snapshot
+## Release 0.10.0 snapshot
 
-- 145 NMEA formatters (129 standard and 16 proprietary), plus two AIS application sentences.
+- 149 NMEA formatters (133 standard and 16 proprietary), plus two AIS application sentences.
 
 ## Agent instructions
 
