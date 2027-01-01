@@ -18,20 +18,20 @@ La validation stricte de la crate porte sur l’enveloppe commune. Elle ne certi
 
 ## Current status
 
-- **117** des **133** formatters IEC 61162-1:2024 de cette matrice sont supportés, dont `ABM`, `BBM`, `VDM` et `VDO`, comptés à part des 129 formatters NMEA standard.
-- **16** formatters IEC 61162-1:2024 restent à intégrer.
+- **121** des **133** formatters IEC 61162-1:2024 de cette matrice sont supportés, dont `ABM`, `BBM`, `VDM` et `VDO`, comptés à part des 133 formatters NMEA standard.
+- **12** formatters IEC 61162-1:2024 restent à intégrer.
 - **16** formatters supplémentaires sont supportés hors de la liste IEC 2024.
-- La crate prend en charge 145 formatters NMEA, dont 129 standard et 16 propriétaires.
+- La crate prend en charge 149 formatters NMEA, dont 133 standard et 16 propriétaires.
 - Les features Cargo individuelles sont toutes représentées dans les tableaux ci-dessous.
 
 **Features Cargo**
 
 - `default` active `nmea`, `nmea_proprietary` et `ais`.
-- `nmea` regroupe les 129 formatters NMEA standard supportés.
+- `nmea` regroupe les 133 formatters NMEA standard supportés.
 - `nmea_proprietary` regroupe les 16 formatters propriétaires supportés.
 - `ais` active le décodage et l’encodage AIS, ainsi que `ABK`, `ABM`, `ACA`, `ACS`, `AIR`, `BBM`, `LR1`, `LR2`, `LR3`, `LRF`, `LRI`, `SSD`, `TRL` et `VSD`.
 
-Chaque feature de catégorie ci-dessous active uniquement les formatters marqués ✓. Les 145 formatters NMEA ainsi que `ABM` et `BBM` ont chacun une feature individuelle en minuscules. Le décodage et l’encodage des messages AIS transportés par `VDM` et `VDO` nécessitent `ais`.
+Chaque feature de catégorie ci-dessous active uniquement les formatters marqués ✓. Les 149 formatters NMEA ainsi que `ABM` et `BBM` ont chacun une feature individuelle en minuscules. Le décodage et l’encodage des messages AIS transportés par `VDM` et `VDO` nécessitent `ais`.
 
 `Cargo.toml` définit l'appartenance effective des features ; cette matrice en documente la couverture et les références protocolaires.
 
@@ -249,8 +249,9 @@ Feature Cargo : `targets`.
 
 Feature Cargo : `safety_alarms`.
 
-SMB et SMV suivent les §8.3.96 et §8.3.97 de l’IEC 61162-1:2024.
-Le rapprochement de SM3, SMB et SMV par numéro de message reste à vérifier sur un terminal EGC.
+SM1, SM2, SM3, SM4, SMB et SMV suivent les §8.3.92 à §8.3.97 de l’IEC 61162-1:2024.
+Le rapprochement de SM1, SM2, SM3, SM4, SMB et SMV par numéro de message reste à vérifier sur un terminal EGC.
+Restent aussi à vérifier sur ce matériel l’adresse « tous navires » de SM1 et les champs d’adresse incomplets, notamment ceux de SM4. SM3 et SM4 portent des coordonnées en degrés entiers : des minutes non nulles à la réception donnent un champ absent. L’interprétation des codes de zone et de sujet de SM2 relève des références GMDSS et SafetyNET.
 
 | Formatter | Description | Support | Première version NMEA<br>(année) | Dernière version NMEA<br>(année) |
 | --- | --- | :---: | :---: | :---: |
@@ -272,10 +273,10 @@ Le rapprochement de SM3, SMB et SMV par numéro de message reste à vérifier su
 | `MOB` | Man over board notification |   | 4.10<br>(2012) | 4.30<br>(2023) |
 | `NAK` | Negative acknowledgement | ✓ | 4.00<br>(2008) | 4.30<br>(2023) |
 | `NSR` | Navigation status report |   | 4.10<br>(2012) | 4.30<br>(2023) |
-| `SM1` | SafetyNET message, all ships/NavArea |   | 4.10<br>(2012) | 4.30<br>(2023) |
-| `SM2` | SafetyNET message, coastal warning area |   | 4.10<br>(2012) | 4.30<br>(2023) |
-| `SM3` | SafetyNET message, circular area address |   | 4.10<br>(2012) | 4.30<br>(2023) |
-| `SM4` | SafetyNET message, rectangular area address |   | 4.10<br>(2012) | 4.30<br>(2023) |
+| `SM1` | SafetyNET message, all ships/NavArea | ✓ | 4.10<br>(2012) | 4.30<br>(2023) |
+| `SM2` | SafetyNET message, coastal warning area | ✓ | 4.10<br>(2012) | 4.30<br>(2023) |
+| `SM3` | SafetyNET message, circular area address | ✓ | 4.10<br>(2012) | 4.30<br>(2023) |
+| `SM4` | SafetyNET message, rectangular area address | ✓ | 4.10<br>(2012) | 4.30<br>(2023) |
 | `SMB` | IMO SafetyNET message body | ✓ | 4.10<br>(2012) | 4.30<br>(2023) |
 | `SMV` | SafetyNET message, vessel in distress information | ✓ | 4.30<br>(2023) | 4.30<br>(2023) |
 | `DSI` | DSC transponder initiate | ✓ | 2.30<br>(1998) | 3.01<br>(2002) |

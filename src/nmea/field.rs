@@ -389,6 +389,27 @@ impl<'a> FieldWriter<'a> {
         }
     }
 
+    /// Write an optional u32 with at least `width` decimal digits.
+    pub(crate) fn u32_padded(&mut self, value: Option<u32>, width: usize) {
+        match value {
+            Some(v) => self.push_display(format_args!("{v:0width$}")),
+            None => self.push_empty(),
+        }
+    }
+
+    /// Write whole degrees padded to `width` digits, followed by zero minutes (`00`).
+    /// A value above `max_degrees` records `EncodeError::InvalidCoordinate`.
+    pub(crate) fn whole_degrees(&mut self, value: Option<u16>, width: usize, max_degrees: u16) {
+        match value {
+            Some(v) if v <= max_degrees => self.push_display(format_args!("{v:0width$}00")),
+            Some(_) => {
+                self.error.get_or_insert(EncodeError::InvalidCoordinate);
+                self.push_empty();
+            }
+            None => self.push_empty(),
+        }
+    }
+
     /// Write a signed integer with at least `digits` digits, excluding its sign.
     #[cfg(feature = "lcd")]
     pub(crate) fn i16_padded(&mut self, value: Option<i16>, digits: usize) {

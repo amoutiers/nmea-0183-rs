@@ -68,7 +68,7 @@
 //!
 //! ## Features
 //!
-//! - `nmea` (default): all 129 standard NMEA sentence types
+//! - `nmea` (default): all 133 standard NMEA sentence types
 //! - `nmea_proprietary` (default) — all 16 proprietary NMEA sentence types
 //! - `ais` (default) — decoding for all numeric AIS Types 1-27, encoder support for Types 1/2/3, 4, 5, 9, 11, 12, 14, 18, 19, 21, 24 and 27, plus ABK, ABM, ACA, ACS, AIR, BBM, LR1, LR2, LR3, LRF, LRI, SSD, TRL and VSD sentences
 //! - `dbs`, `dbt`, `dpt`, … — individual sentence types
@@ -193,6 +193,10 @@ macro_rules! nmea_item {
             feature = "rsa",
             feature = "rsd",
             feature = "rte",
+            feature = "sm1",
+            feature = "sm2",
+            feature = "sm3",
+            feature = "sm4",
             feature = "smb",
             feature = "smv",
             feature = "spw",

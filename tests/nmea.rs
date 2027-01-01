@@ -218,6 +218,14 @@ mod rsa;
 mod rsd;
 #[path = "nmea/rte.rs"]
 mod rte;
+#[path = "nmea/sm1.rs"]
+mod sm1;
+#[path = "nmea/sm2.rs"]
+mod sm2;
+#[path = "nmea/sm3.rs"]
+mod sm3;
+#[path = "nmea/sm4.rs"]
+mod sm4;
 #[path = "nmea/smb.rs"]
 mod smb;
 #[path = "nmea/smv.rs"]

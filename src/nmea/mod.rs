@@ -320,6 +320,10 @@ nmea_sentences![
         ["eve", Eve, "EVE"],
         ["fir", Fir, "FIR"],
         ["nak", Nak, "NAK"],
+        ["sm1", Sm1, "SM1"],
+        ["sm2", Sm2, "SM2"],
+        ["sm3", Sm3, "SM3"],
+        ["sm4", Sm4, "SM4"],
         ["smb", Smb, "SMB"],
         ["smv", Smv, "SMV"],
         // Vessel systems

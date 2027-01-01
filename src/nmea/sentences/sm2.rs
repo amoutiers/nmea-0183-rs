@@ -7,7 +7,7 @@ use crate::nmea::field::{FieldReader, FieldWriter, NmeaEncodable};
 pub struct Sm2 {
     /// Safety information completeness, A or V.
     pub status: Option<char>,
-    /// EGC receiver's message number shared with SMB.
+    /// EGC receiver's message number shared with the SMB body.
     pub message_number: Option<u32>,
     /// Sequence number of the originating land earth station.
     pub les_sequence: Option<u32>,
@@ -62,6 +62,25 @@ impl Sm2 {
             coastal_subject: r.char(),
         }
     }
+
+    fn write_fields(&self, w: &mut FieldWriter<'_>) {
+        w.char(self.status);
+        w.u32(self.message_number);
+        w.u32_padded(self.les_sequence, 6);
+        w.u16_padded(self.les_id, 3);
+        w.u8(self.ocean_region);
+        w.u8(self.priority);
+        w.u16_padded(self.service.map(u16::from), 2);
+        w.u16_padded(self.presentation.map(u16::from), 2);
+        w.u16_padded(self.year, 4);
+        w.u16_padded(self.month.map(u16::from), 2);
+        w.u16_padded(self.day.map(u16::from), 2);
+        w.u16_padded(self.hour.map(u16::from), 2);
+        w.u16_padded(self.minute.map(u16::from), 2);
+        w.u16_padded(self.area_code.map(u16::from), 2);
+        w.char(self.coastal_area);
+        w.char(self.coastal_subject);
+    }
 }
 
 impl NmeaEncodable for Sm2 {
@@ -69,30 +88,45 @@ impl NmeaEncodable for Sm2 {
 
     fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
         let mut w = FieldWriter::new();
-        w.char(self.status);
-        w.u32(self.message_number);
-        w.string(
-            self.les_sequence
-                .map(|value| format!("{value:06}"))
-                .as_deref(),
-        );
-        w.string(self.les_id.map(|value| format!("{value:03}")).as_deref());
-        w.u8(self.ocean_region);
-        w.u8(self.priority);
-        w.string(self.service.map(|value| format!("{value:02}")).as_deref());
-        w.string(
-            self.presentation
-                .map(|value| format!("{value:02}"))
-                .as_deref(),
-        );
-        w.string(self.year.map(|value| format!("{value:04}")).as_deref());
-        w.string(self.month.map(|value| format!("{value:02}")).as_deref());
-        w.string(self.day.map(|value| format!("{value:02}")).as_deref());
-        w.string(self.hour.map(|value| format!("{value:02}")).as_deref());
-        w.string(self.minute.map(|value| format!("{value:02}")).as_deref());
-        w.string(self.area_code.map(|value| format!("{value:02}")).as_deref());
-        w.char(self.coastal_area);
-        w.char(self.coastal_subject);
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence_into(&self, talker: &str, out: &mut String) -> Result<(), crate::EncodeError> {
+        crate::nmea::field::encode_wire_into::<Self>(talker, out, |w| self.write_fields(w))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::parse_frame;
+
+    #[test]
+    fn sm2_empty() {
+        assert_eq!(Sm2::parse(&[]), Sm2::default());
+        assert_eq!(Sm2::parse(&[""; 16]), Sm2::default());
+        assert_eq!(Sm2::default().encode().expect("empty fields"), [""; 16]);
+    }
+
+    #[test]
+    fn sm2_encode_roundtrip() {
+        let original = Sm2 {
+            status: Some('V'),
+            les_sequence: Some(42),
+            year: Some(2026),
+            coastal_subject: Some('B'),
+            ..Default::default()
+        };
+        let encoded = original.to_sentence("CS").expect("encode");
+        let frame = parse_frame(&encoded).expect("encoded frame checksum");
+        assert_eq!(Sm2::parse(&frame.fields), original);
+    }
+
+    #[test]
+    fn sm2_fields_synthetic() {
+        let frame = parse_frame("$CSSM2,A,1234,010345,007,2,1,13,00,2024,03,02,07,05,04,A,B*4C").expect("fixture checksum");
+        let decoded = Sm2::parse(&frame.fields);
+        assert_eq!(decoded.encode().expect("encode fields"), frame.fields);
     }
 }

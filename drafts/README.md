@@ -29,13 +29,8 @@ The drafts below use the crate's lenient field parsing and encode individual sen
 | RRT | [IEC 2024][iec24] §8.3.85 | Check the ECDIS exchange for alternate routes, file-transfer errors and application rejection. The tests include the published empty monitored-route response layout. |
 | SEL | [IEC 2024][iec24] §8.3.89 | Confirm the meaning of a null sensor SFI. Note 2 of the consulted copy uses alert terminology. |
 | SLM | [IEC 2024][iec24] §8.3.91 | Check equipment-provided submode text and the location description required for code O. |
-| SM1 | [IEC 2024][iec24] §8.3.92 | Verify link to SMB on a receiver and cover the all-ships address as well as NAVAREA/METAREA. |
-| SM2 | [IEC 2024][iec24] §8.3.93 | Verify link to SMB. The GMDSS and SafetyNET references govern interpretation of coastal area and subject codes. |
-| SM4 | [IEC 2024][iec24] §8.3.95 | Verify link to SMB and incomplete address fields on a receiver. Whole-degree coordinates encode with zero minutes and fixed width. |
 | TRF | [NMEA historical formats][legacy] p. 14 | Confirm ranges and null fields using a receiver capture, including how integral Doppler and iteration counts are written. |
 | WAT | [IEC 2024][iec24] §8.3.123 and annex E | Confirm both installation-defined location codes and the section, detector and fault variants against equipment output. |
-
-The historical SM3 draft follows [IEC 2024][iec24] §8.3.94. Its earlier fixture omitted the status field and used a longitude without the required zero-minute suffix. The current synthetic fixture uses the circular address from the clause.
 
 ASD remains open. [IEC 2000][iec00], introduction note 1, records its removal and refers to HTC and HTD. An ASD field layout is still needed.
 

@@ -220,6 +220,14 @@ mod rpm;
 mod rsa;
 #[cfg(feature = "rte")]
 mod rte;
+#[cfg(feature = "sm1")]
+mod sm1;
+#[cfg(feature = "sm2")]
+mod sm2;
+#[cfg(feature = "sm3")]
+mod sm3;
+#[cfg(feature = "sm4")]
+mod sm4;
 #[cfg(feature = "smb")]
 mod smb;
 #[cfg(feature = "smv")]
@@ -511,6 +519,14 @@ pub use rsa::*;
 pub use rsd::*;
 #[cfg(feature = "rte")]
 pub use rte::*;
+#[cfg(feature = "sm1")]
+pub use sm1::*;
+#[cfg(feature = "sm2")]
+pub use sm2::*;
+#[cfg(feature = "sm3")]
+pub use sm3::*;
+#[cfg(feature = "sm4")]
+pub use sm4::*;
 #[cfg(feature = "smb")]
 pub use smb::*;
 #[cfg(feature = "smv")]

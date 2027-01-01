@@ -7,7 +7,7 @@ use crate::nmea::field::{FieldReader, FieldWriter, NmeaEncodable};
 pub struct Sm4 {
     /// Safety information completeness, A or V.
     pub status: Option<char>,
-    /// EGC receiver's message number shared with SMB.
+    /// EGC receiver's message number shared with the SMB body.
     pub message_number: Option<u32>,
     /// Sequence number of the originating land earth station.
     pub les_sequence: Option<u32>,
@@ -31,11 +31,11 @@ pub struct Sm4 {
     pub hour: Option<u8>,
     /// UTC reception minute.
     pub minute: Option<u8>,
-    /// Southwest latitude magnitude in whole degrees.
+    /// Southwest latitude magnitude in whole degrees. `None` when the received minutes are not zero.
     pub southwest_latitude_deg: Option<u16>,
     /// Southwest latitude hemisphere.
     pub north_south: Option<char>,
-    /// Southwest longitude magnitude in whole degrees.
+    /// Southwest longitude magnitude in whole degrees. `None` when the received minutes are not zero.
     pub southwest_longitude_deg: Option<u16>,
     /// Southwest longitude hemisphere.
     pub east_west: Option<char>,
@@ -77,65 +77,74 @@ impl Sm4 {
             east_extent_deg: r.u16(),
         }
     }
+
+    fn write_fields(&self, w: &mut FieldWriter<'_>) {
+        w.char(self.status);
+        w.u32(self.message_number);
+        w.u32_padded(self.les_sequence, 6);
+        w.u16_padded(self.les_id, 3);
+        w.u8(self.ocean_region);
+        w.u8(self.priority);
+        w.u16_padded(self.service.map(u16::from), 2);
+        w.u16_padded(self.presentation.map(u16::from), 2);
+        w.u16_padded(self.year, 4);
+        w.u16_padded(self.month.map(u16::from), 2);
+        w.u16_padded(self.day.map(u16::from), 2);
+        w.u16_padded(self.hour.map(u16::from), 2);
+        w.u16_padded(self.minute.map(u16::from), 2);
+        w.whole_degrees(self.southwest_latitude_deg, 2, 90);
+        w.char(self.north_south);
+        w.whole_degrees(self.southwest_longitude_deg, 3, 180);
+        w.char(self.east_west);
+        w.u16_padded(self.north_extent_deg.map(u16::from), 2);
+        w.u16_padded(self.east_extent_deg, 3);
+    }
 }
 
 impl NmeaEncodable for Sm4 {
     const SENTENCE_TYPE: &str = "SM4";
 
     fn encode(&self) -> Result<Vec<String>, crate::EncodeError> {
-        if self
-            .southwest_latitude_deg
-            .is_some_and(|degrees| degrees > 90)
-            || self
-                .southwest_longitude_deg
-                .is_some_and(|degrees| degrees > 180)
-        {
-            return Err(crate::EncodeError::InvalidCoordinate);
-        }
         let mut w = FieldWriter::new();
-        w.char(self.status);
-        w.u32(self.message_number);
-        w.string(
-            self.les_sequence
-                .map(|value| format!("{value:06}"))
-                .as_deref(),
-        );
-        w.string(self.les_id.map(|value| format!("{value:03}")).as_deref());
-        w.u8(self.ocean_region);
-        w.u8(self.priority);
-        w.string(self.service.map(|value| format!("{value:02}")).as_deref());
-        w.string(
-            self.presentation
-                .map(|value| format!("{value:02}"))
-                .as_deref(),
-        );
-        w.string(self.year.map(|value| format!("{value:04}")).as_deref());
-        w.string(self.month.map(|value| format!("{value:02}")).as_deref());
-        w.string(self.day.map(|value| format!("{value:02}")).as_deref());
-        w.string(self.hour.map(|value| format!("{value:02}")).as_deref());
-        w.string(self.minute.map(|value| format!("{value:02}")).as_deref());
-        w.string(
-            self.southwest_latitude_deg
-                .map(|value| format!("{value:02}00"))
-                .as_deref(),
-        );
-        w.char(self.north_south);
-        w.string(
-            self.southwest_longitude_deg
-                .map(|value| format!("{value:03}00"))
-                .as_deref(),
-        );
-        w.char(self.east_west);
-        w.string(
-            self.north_extent_deg
-                .map(|value| format!("{value:02}"))
-                .as_deref(),
-        );
-        w.string(
-            self.east_extent_deg
-                .map(|value| format!("{value:03}"))
-                .as_deref(),
-        );
+        self.write_fields(&mut w);
         w.finish()
+    }
+
+    fn to_sentence_into(&self, talker: &str, out: &mut String) -> Result<(), crate::EncodeError> {
+        crate::nmea::field::encode_wire_into::<Self>(talker, out, |w| self.write_fields(w))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::parse_frame;
+
+    #[test]
+    fn sm4_empty() {
+        assert_eq!(Sm4::parse(&[]), Sm4::default());
+        assert_eq!(Sm4::parse(&[""; 19]), Sm4::default());
+        assert_eq!(Sm4::default().encode().expect("empty fields"), [""; 19]);
+    }
+
+    #[test]
+    fn sm4_encode_roundtrip() {
+        let original = Sm4 {
+            status: Some('V'),
+            les_sequence: Some(42),
+            year: Some(2026),
+            east_extent_deg: Some(25),
+            ..Default::default()
+        };
+        let encoded = original.to_sentence("CS").expect("encode");
+        let frame = parse_frame(&encoded).expect("encoded frame checksum");
+        assert_eq!(Sm4::parse(&frame.fields), original);
+    }
+
+    #[test]
+    fn sm4_fields_synthetic() {
+        let frame = parse_frame("$CSSM4,A,1234,010345,007,2,1,04,00,2024,03,02,07,05,6000,N,01000,W,30,025*7D").expect("fixture checksum");
+        let decoded = Sm4::parse(&frame.fields);
+        assert_eq!(decoded.encode().expect("encode fields"), frame.fields);
     }
 }
