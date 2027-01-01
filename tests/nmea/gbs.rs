@@ -30,6 +30,8 @@ fn roundtrip() {
         svid: Some(12),
         prob: Some(0.5),
         bias: Some(1.1),
+        system_id: None,
+        signal_id: None,
         stddev: Some(0.8),
     };
     let sentence = original.to_sentence("GP").expect("encode");

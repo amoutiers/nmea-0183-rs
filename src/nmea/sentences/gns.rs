@@ -64,7 +64,7 @@ impl Gns {
         w.lon(self.lon);
         w.char(self.ew);
         w.string(self.mode.as_deref());
-        w.u8(self.num_sats);
+        w.u8_padded(self.num_sats, 2);
         w.f32(self.hdop);
         w.f32(self.altitude);
         w.f32(self.geoid_sep);
@@ -103,6 +103,14 @@ mod tests {
         assert!(gns.mode.is_none());
         assert!(gns.num_sats.is_none());
         assert_eq!(gns.nav_status, Some('S'));
+    }
+
+    #[test]
+    fn gns_fixed_widths_synthetic() {
+        let line = "$GNGNS,120000.00,4807.038,N,01131.5,E,AA,08,0.9,545.4,46.9,,,V*2C";
+        let frame = parse_frame(line).expect("valid");
+        let parsed = Gns::parse(&frame.fields);
+        assert_eq!(parsed.to_sentence("GN").expect("encode").trim(), line);
     }
 
     #[test]

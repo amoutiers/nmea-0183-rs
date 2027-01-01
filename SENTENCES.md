@@ -344,7 +344,7 @@ Feature Cargo : `nmea_proprietary`.
 - [x] PCDIN — NMEA 2000 via SeaSmart bridge
 - [x] PGRME — Garmin Estimated Position Error
 - [x] PGRMT — Garmin Sensor Status
-- [x] PHTRO — Vessel Pitch and Roll (Xsens)
+- [x] PHTRO — Vessel Pitch and Roll
 - [x] PKLDS — Kenwood GPS Data (Long format)
 - [x] PKLID — Kenwood Unit Identification (Long format)
 - [x] PKLSH — Kenwood Short Position Report (Long format)

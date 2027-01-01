@@ -19,9 +19,9 @@ pub struct Dor {
     pub division2: Option<String>,
     /// Door number.
     pub door_number: Option<String>,
-    /// Door status (C=closed, O=open).
+    /// Door status (C=closed, O=open, X=fault).
     pub door_status: Option<char>,
-    /// Switch setting (C=closed, O=open).
+    /// Switch setting (O=harbour mode, C=sea mode).
     pub switch_setting: Option<char>,
     /// Message text.
     pub message: Option<String>,

@@ -34,8 +34,8 @@ fn gmp_values_nmea_301() {
     assert_eq!(gmp.time.as_deref(), Some("122310.2"));
     assert_eq!(gmp.map_projection.as_deref(), Some("UTM"));
     assert_eq!(gmp.map_zone.as_deref(), Some("M20"));
-    assert_close(gmp.northing, 12345.56);
-    assert_close(gmp.easting, 65543.21);
+    assert_eq!(gmp.northing, Some(12345.56));
+    assert_eq!(gmp.easting, Some(65543.21));
     assert_eq!(gmp.mode.as_deref(), Some("DA"));
     assert_eq!(gmp.num_sats, Some(14));
     assert_close(gmp.hdop, 0.9);

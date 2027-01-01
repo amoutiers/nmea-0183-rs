@@ -11,7 +11,7 @@ fn abm_values() {
     assert_eq!(abm.num_frags, Some(26));
     assert_eq!(abm.frag_num, Some(2));
     assert_eq!(abm.msg_id, Some(1));
-    assert_eq!(abm.mmsi, Some(3381581370));
+    assert_eq!(abm.mmsi.as_deref(), Some("3381581370"));
     assert_eq!(abm.channel, Some('3'));
     assert_eq!(abm.vdl_msg_num, Some(8));
     assert_eq!(abm.payload.as_deref(), Some("177KQJ5000G?tO`K>RA1wUbN0TKH"));
@@ -58,7 +58,7 @@ fn roundtrip() {
         num_frags: Some(1),
         frag_num: Some(1),
         msg_id: Some(0),
-        mmsi: Some(123456789),
+        mmsi: Some("123456789".to_string()),
         channel: Some('1'),
         vdl_msg_num: Some(6),
         payload: Some("testpayload".to_string()),

@@ -47,13 +47,13 @@ fn gga_values() {
     assert_eq!(gga.geoid_unit, Some('M'));
     assert!((gga.dgps_age.expect("dgps_age") - 2.0).abs() < 1e-4);
     assert_eq!(gga.dgps_station, Some("0031".to_string()));
-    // half (b): canonical re-encode — "2.0" dgps_age → "2"
+    // half (b): canonical re-encode — "2.0" dgps_age → "2", "6" num_sats → "06"
     let s = gga.to_sentence("GP").expect("encode");
     let body = s.trim().trim_start_matches('$');
     let body = &body[..body.rfind('*').expect("cksum")];
     assert_eq!(
         body,
-        "GPGGA,172814.0,3723.46587704,N,12202.26957864,W,2,6,1.2,18.893,M,-25.669,M,2,0031"
+        "GPGGA,172814.0,3723.46587704,N,12202.26957864,W,2,06,1.2,18.893,M,-25.669,M,2,0031"
     );
 }
 

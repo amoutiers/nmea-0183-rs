@@ -63,7 +63,7 @@ pub enum EncodeError {
     EmptySentenceType,
     /// The encoded address is too short for the frame parser.
     InvalidAddressLength { actual: usize },
-    /// Address contains a non-alphanumeric ASCII character (except the `!**TTD` address).
+    /// Address contains a non-alphanumeric ASCII character.
     InvalidAddressCharacter(char),
     /// A field contains `,`, `*`, `\r`, `\n`, or a non-ASCII character.
     InvalidFieldCharacter(char),

@@ -218,7 +218,7 @@ let abm = Abm {
     num_frags: Some(1),
     frag_num: Some(1),
     msg_id: Some(0),
-    mmsi: Some(123456789),
+    mmsi: Some("123456789".to_string()),
     channel: Some('1'),
     vdl_msg_num: Some(6),
     payload: Some("testpayload".to_string()),
@@ -232,6 +232,22 @@ let sentence = abm.to_sentence("AI").expect("valid AIS sentence");
 `Abm`, `Bbm` and `AisSentence` also expose `to_sentence_strict()`. Their strict
 methods check the frame envelope, not application-field semantics, and work with
 the individual `abm` or `bbm` feature without enabling `nmea`.
+
+## Migrating from 0.9.16
+
+Several fields were too narrow for values seen on the wire:
+
+| Field | Before | Now |
+|-------|--------|-----|
+| `Acn`, `Alf`, `Arc`, `AlcEntry`: `instance` | `Option<u8>` | `Option<u32>` |
+| `Gsa::prns` | `[Option<u8>; 12]` | `[Option<u32>; 12]` |
+| `Gmp::northing`, `Gmp::easting` | `Option<f32>` | `Option<f64>` |
+| `Abm::mmsi` | `Option<u32>` | `Option<String>` |
+| `TlbTarget::number` | `Option<u8>` | `Option<u16>` |
+
+`Gbs` adds `system_id` and `signal_id`: set them in exhaustive literals or use
+`..Default::default()`. Encode `Ttd` with a real talker such as `"RA"`, because
+`"**"` is now rejected.
 
 ## Migrating from 0.9.14 to 0.9.15
 

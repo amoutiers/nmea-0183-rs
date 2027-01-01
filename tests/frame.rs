@@ -79,7 +79,7 @@ fn encode_rejects_address_characters() {
         }
     }
     assert!(encode_frame('$', "**", "TTD", &[]).is_err());
-    assert!(encode_frame('!', "**", "VDM", &[]).is_err());
+    assert!(encode_frame('!', "**", "TTD", &[]).is_err());
 }
 
 #[test]
@@ -99,7 +99,7 @@ fn encode_supported_addresses_roundtrip() {
         ('$', "gp", "rmc"),
         ('$', "", "PMTK001"),
         ('$', "", "RMC"),
-        ('!', "**", "TTD"),
+        ('!', "RA", "TTD"),
     ] {
         let encoded = encode_frame(prefix, talker, sentence_type, &["1"]).expect("encode");
         let frame = parse_frame(&encoded).expect("valid checksum");
@@ -270,7 +270,7 @@ fn encode_rejects_unparseable_address_lengths() {
         ('$', "", "RMC"),
         ('$', "", "PASHR"),
         ('$', "GP", "RMC"),
-        ('!', "**", "TTD"),
+        ('!', "RA", "TTD"),
         ('$', "gp", "rmc"),
     ] {
         let line = encode_frame(prefix, talker, kind, &[]).expect("encode");
@@ -496,11 +496,11 @@ fn frame_keeps_permissive_envelope() {
             assert_eq!(frame.fields, ["A"]);
         }
     }
-    let wire = ascii_test_sentence("!**TTD,1,1,0,ABC,0");
+    let wire = ascii_test_sentence("!RATTD,1,1,0,ABC,0");
     let frame = parse_frame(&wire).expect("TTD address with trailing checksum");
     assert_eq!(
         (frame.prefix, frame.talker, frame.sentence_type),
-        ('!', "**", "TTD")
+        ('!', "RA", "TTD")
     );
     assert_eq!(
         parse_frame("$GPRMC,9*5e")

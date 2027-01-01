@@ -15,9 +15,10 @@ pub struct Ala {
     pub instance: Option<String>,
     /// Alarm type code.
     pub alarm_type: Option<String>,
-    /// Alarm condition (N=normal, A=alarm, W=warning).
+    /// Alarm condition (N=normal, H=alarm or fault; other codes exist).
     pub condition: Option<char>,
-    /// Acknowledgement state (A=acknowledged, V=not acknowledged).
+    /// Acknowledgement state (A=acknowledged, V=not acknowledged, H=harbour mode,
+    /// O=override).
     pub ack_state: Option<char>,
     /// Alarm message text.
     pub message: Option<String>,

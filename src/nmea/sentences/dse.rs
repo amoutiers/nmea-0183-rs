@@ -20,7 +20,7 @@ pub struct Dse {
     pub total: Option<u8>,
     /// Sentence number.
     pub number: Option<u8>,
-    /// Acknowledgement (A=acknowledged, B=not acknowledged).
+    /// Acknowledgement (R=request, B=acknowledgement, S=neither).
     pub ack: Option<char>,
     /// MMSI of sending station.
     pub mmsi: Option<String>,

@@ -301,19 +301,16 @@ fn validate_envelope(
     }
 
     let body = &sentence[1..star];
-    let (address, data, computed) = validate_address_and_data(body, prefix)?;
+    let (address, data, computed) = validate_address_and_data(body)?;
     Ok((prefix, computed, expected, address, data))
 }
 
-fn validate_address_and_data(
-    body: &str,
-    prefix: char,
-) -> Result<(&str, Option<&str>, u8), ComplianceError> {
+fn validate_address_and_data(body: &str) -> Result<(&str, Option<&str>, u8), ComplianceError> {
     let (address, data) = match body.split_once(',') {
         Some((address, data)) => (address, Some(data)),
         None => (body, None),
     };
-    let mut xor = validate_address(address, prefix)?;
+    let mut xor = validate_address(address)?;
     if let Some(data) = data {
         xor ^= b',';
         xor ^= validate_data(data, address.len() + 2)?;
@@ -321,10 +318,7 @@ fn validate_address_and_data(
     Ok((address, data, xor))
 }
 
-fn validate_address(address: &str, prefix: char) -> Result<u8, ComplianceError> {
-    if prefix == '!' && address == "**TTD" {
-        return Ok(b'D'); // XOR of "**TTD"
-    }
+fn validate_address(address: &str) -> Result<u8, ComplianceError> {
     if !address.is_ascii() {
         let character = address
             .chars()

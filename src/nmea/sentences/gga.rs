@@ -67,7 +67,7 @@ impl Gga {
         w.lon(self.lon);
         w.char(self.ew);
         w.u8(self.quality);
-        w.u8(self.num_sats);
+        w.u8_padded(self.num_sats, 2);
         w.f32(self.hdop);
         w.f32(self.altitude);
         w.char(self.alt_unit);
@@ -106,6 +106,14 @@ mod tests {
         assert!(gga.lat.is_none());
         assert!(gga.quality.is_none());
         assert!(gga.altitude.is_none());
+    }
+
+    #[test]
+    fn gga_fixed_widths_synthetic() {
+        let line = "$GPGGA,120000.00,4807.038,N,01131.5,E,1,08,0.9,545.4,M,46.9,M,,*62";
+        let frame = parse_frame(line).expect("valid");
+        let parsed = Gga::parse(&frame.fields);
+        assert_eq!(parsed.to_sentence("GP").expect("encode").trim(), line);
     }
 
     #[test]

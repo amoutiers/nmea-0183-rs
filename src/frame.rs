@@ -318,8 +318,7 @@ fn parse_frame_parts(line: &str) -> Result<ParsedFrameParts<'_>, FrameError> {
 /// the address contains non-alphanumeric ASCII characters, the sentence type is
 /// empty, the combined address is too short for [`parse_frame`], or a field
 /// contains `,`, `*`, `\r`, `\n`, or a non-ASCII character.
-/// Non-ASCII addresses are also rejected. An empty talker is allowed; the only
-/// non-alphanumeric address exception is the `**` talker in `!**TTD`.
+/// Non-ASCII addresses are also rejected. An empty talker is allowed.
 ///
 /// # Examples
 ///
@@ -374,14 +373,12 @@ pub(crate) fn validate_encode_address(
     if sentence_type.is_empty() {
         return Err(crate::EncodeError::EmptySentenceType);
     }
-    if !(prefix == '!' && talker == "**" && sentence_type == "TTD") {
-        if let Some(c) = talker
-            .bytes()
-            .chain(sentence_type.bytes())
-            .find(|b| !b.is_ascii_alphanumeric())
-        {
-            return Err(crate::EncodeError::InvalidAddressCharacter(char::from(c)));
-        }
+    if let Some(c) = talker
+        .bytes()
+        .chain(sentence_type.bytes())
+        .find(|b| !b.is_ascii_alphanumeric())
+    {
+        return Err(crate::EncodeError::InvalidAddressCharacter(char::from(c)));
     }
     let addr_len = talker.len() + sentence_type.len();
     let starts_with_p = talker

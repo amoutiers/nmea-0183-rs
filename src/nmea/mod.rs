@@ -65,7 +65,7 @@ macro_rules! nmea_sentences {
             pub fn parse_ref(frame: NmeaFrameRef<'_, '_>) -> Self {
                 if frame.prefix != '$' {
                     #[cfg(feature = "ttd")]
-                    if frame.prefix == '!' && frame.talker == "**" && frame.sentence_type == "TTD" {
+                    if frame.prefix == '!' && frame.sentence_type == "TTD" {
                         return Self::Ttd(sentences::Ttd::parse(frame.fields));
                     }
                     return Self::from_frame_ref(frame);
@@ -109,7 +109,7 @@ macro_rules! nmea_sentences {
 
             /// Encode a typed variant with the given talker.
             ///
-            /// Proprietary variants ignore the talker; TTD requires `"**"`.
+            /// Proprietary variants ignore the talker.
             /// `Unknown` preserves its captured envelope and ignores the given talker.
             /// Typed variants do not retain tags: keep the original [`NmeaFrame`]
             /// to re-emit their full envelope.

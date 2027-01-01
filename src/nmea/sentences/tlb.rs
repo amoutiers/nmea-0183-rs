@@ -3,8 +3,8 @@ use crate::nmea::field::{FieldReader, FieldWriter, NmeaEncodable};
 /// A single tracked target entry within a TLB sentence.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct TlbTarget {
-    /// Target number.
-    pub number: Option<u8>,
+    /// Target number (1 to 1023). The wire field is decimal: `2.0` reads as 2.
+    pub number: Option<u16>,
     /// Target label.
     pub label: Option<String>,
 }
@@ -27,7 +27,7 @@ impl Tlb {
             .map(|group| {
                 let mut r = FieldReader::new(group);
                 TlbTarget {
-                    number: r.u8(),
+                    number: r.u16_from_decimal(),
                     label: r.string(),
                 }
             })
@@ -39,7 +39,7 @@ impl Tlb {
 impl Tlb {
     fn write_fields(&self, w: &mut FieldWriter<'_>) {
         for t in &self.targets {
-            w.u8(t.number);
+            w.u16(t.number);
             w.string(t.label.as_deref());
         }
     }
@@ -63,6 +63,15 @@ impl NmeaEncodable for Tlb {
 mod tests {
     use super::*;
     use crate::parse_frame;
+
+    #[test]
+    fn tlb_decimal_number_gonmea() {
+        let line = "$CDTLB,1,XXX,2.0,YYY*41";
+        let frame = parse_frame(line).expect("valid");
+        let parsed = Tlb::parse(&frame.fields);
+        assert_eq!(parsed.targets[1].number, Some(2));
+        assert_eq!(parsed.to_sentence("CD").expect("encode").trim(), "$CDTLB,1,XXX,2,YYY*5F");
+    }
 
     #[test]
     fn tlb_empty() {
@@ -90,6 +99,15 @@ mod tests {
         let frame = parse_frame(sentence.trim()).expect("re-parse");
         let parsed = Tlb::parse(&frame.fields);
         assert_eq!(original, parsed);
+    }
+
+    #[test]
+    fn tlb_number_above_255_synthetic() {
+        let line = "$RATLB,1023,XXX*11";
+        let frame = parse_frame(line).expect("valid");
+        let parsed = Tlb::parse(&frame.fields);
+        assert_eq!(parsed.targets[0].number, Some(1023));
+        assert_eq!(parsed.to_sentence("RA").expect("encode").trim(), line);
     }
 
     #[test]

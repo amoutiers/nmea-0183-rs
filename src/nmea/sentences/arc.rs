@@ -1,6 +1,6 @@
 use crate::nmea::field::{FieldReader, FieldWriter, NmeaEncodable};
 
-/// ARC — Alert Response Command.
+/// ARC — Alert Command Refused.
 ///
 /// Wire: `time,manufacturer,alert_id,instance,command`
 ///
@@ -13,9 +13,10 @@ pub struct Arc {
     pub manufacturer: Option<String>,
     /// Alert identifier.
     pub alert_id: Option<String>,
-    /// Alert instance.
-    pub instance: Option<u8>,
-    /// Alert command ('A'=acknowledge, 'Q'=request, 'O'=responsibility transfer).
+    /// Alert instance (1 to 999999).
+    pub instance: Option<u32>,
+    /// Refused alert command ('A'=acknowledge, 'Q'=request, 'O'=responsibility transfer,
+    /// 'S'=silence).
     pub command: Option<char>,
 }
 
@@ -27,7 +28,7 @@ impl Arc {
         let time = r.string();
         let manufacturer = r.string();
         let alert_id = r.string();
-        let instance = r.u8();
+        let instance = r.u32();
         let command = r.char();
         Self {
             time,
@@ -44,7 +45,7 @@ impl Arc {
         w.string(self.time.as_deref());
         w.string(self.manufacturer.as_deref());
         w.string(self.alert_id.as_deref());
-        w.u8(self.instance);
+        w.u32(self.instance);
         w.char(self.command);
     }
 }
@@ -97,6 +98,15 @@ mod tests {
         let frame = parse_frame(sentence.trim()).expect("re-parse");
         let parsed = Arc::parse(&frame.fields);
         assert_eq!(original, parsed);
+    }
+
+    #[test]
+    fn arc_instance_above_255_synthetic() {
+        let line = "$RAARC,220516,TCK,002,999999,A*42";
+        let frame = parse_frame(line).expect("valid");
+        let a = Arc::parse(&frame.fields);
+        assert_eq!(a.instance, Some(999_999));
+        assert_eq!(a.to_sentence("RA").expect("encode").trim(), line);
     }
 
     #[test]

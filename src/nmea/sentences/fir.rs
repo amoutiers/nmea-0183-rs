@@ -5,7 +5,7 @@ use crate::nmea::field::{FieldReader, FieldWriter, NmeaEncodable};
 /// Wire: `fire_type,time,system,division1,division2,detector_number,condition,ack_state,message`
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct Fir {
-    /// Fire detector type identifier.
+    /// Message type (E=event or fire alarm, F=fault, D=disablement).
     pub fire_type: Option<char>,
     /// UTC time (hhmmss).
     pub time: Option<String>,
@@ -17,7 +17,7 @@ pub struct Fir {
     pub division2: Option<String>,
     /// Detector number.
     pub detector_number: Option<String>,
-    /// Alarm condition (A=alarm, N=normal).
+    /// Alarm condition (A=activation, V=non-activation, X=unknown).
     pub condition: Option<char>,
     /// Acknowledgement state (A=acknowledged, V=not acknowledged).
     pub ack_state: Option<char>,

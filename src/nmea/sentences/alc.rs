@@ -7,8 +7,8 @@ pub struct AlcEntry {
     pub manufacturer: Option<String>,
     /// Alert identifier.
     pub alert_id: Option<String>,
-    /// Alert instance number.
-    pub instance: Option<u8>,
+    /// Alert instance number (1 to 999999).
+    pub instance: Option<u32>,
     /// Alert revision counter.
     pub revision: Option<u8>,
 }
@@ -48,7 +48,7 @@ impl Alc {
                 AlcEntry {
                     manufacturer: r.string(),
                     alert_id: r.string(),
-                    instance: r.u8(),
+                    instance: r.u32(),
                     revision: r.u8(),
                 }
             })
@@ -65,14 +65,14 @@ impl Alc {
 
 impl Alc {
     fn write_fields(&self, w: &mut FieldWriter<'_>) {
-        w.u8(self.num_frags);
-        w.u8(self.frag_num);
-        w.u8(self.msg_id);
-        w.u8(self.entries_num);
+        w.u8_padded(self.num_frags, 2);
+        w.u8_padded(self.frag_num, 2);
+        w.u8_padded(self.msg_id, 2);
+        w.u8_padded(self.entries_num, 2);
         for entry in &self.entries {
             w.string(entry.manufacturer.as_deref());
             w.string(entry.alert_id.as_deref());
-            w.u8(entry.instance);
+            w.u32(entry.instance);
             w.u8(entry.revision);
         }
     }
@@ -146,6 +146,15 @@ mod tests {
         assert_eq!(a.entries[0].alert_id, Some("01".to_string()));
         assert_eq!(a.entries[0].instance, Some(2));
         assert_eq!(a.entries[0].revision, Some(3));
+    }
+
+    #[test]
+    fn alc_instance_above_255_synthetic() {
+        let line = "$FBALC,02,01,03,01,FEB,01,999999,3*38";
+        let frame = parse_frame(line).expect("valid");
+        let a = Alc::parse(&frame.fields);
+        assert_eq!(a.entries[0].instance, Some(999_999));
+        assert_eq!(a.to_sentence("FB").expect("encode").trim(), line);
     }
 
     #[test]

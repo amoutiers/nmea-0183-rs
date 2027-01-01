@@ -38,11 +38,11 @@ impl Zda {
 impl Zda {
     fn write_fields(&self, w: &mut FieldWriter<'_>) {
         w.string(self.time.as_deref());
-        w.u8(self.day);
-        w.u8(self.month);
-        w.u32(self.year);
-        w.i8(self.local_hour_offset);
-        w.u8(self.local_min_offset);
+        w.u8_padded(self.day, 2);
+        w.u8_padded(self.month, 2);
+        w.u32_padded(self.year, 4);
+        w.i8_padded(self.local_hour_offset, 2);
+        w.u8_padded(self.local_min_offset, 2);
     }
 }
 
@@ -95,6 +95,14 @@ mod tests {
         assert_eq!(zda.day, zda2.day);
         assert_eq!(zda.month, zda2.month);
         assert_eq!(zda.year, zda2.year);
+    }
+
+    #[test]
+    fn zda_fixed_widths_synthetic() {
+        let line = "$GPZDA,080509.00,05,03,2024,-03,00*4E";
+        let frame = parse_frame(line).expect("valid");
+        let parsed = Zda::parse(&frame.fields);
+        assert_eq!(parsed.to_sentence("GP").expect("encode").trim(), line);
     }
 
     #[test]

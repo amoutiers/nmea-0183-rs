@@ -25,7 +25,7 @@ fn strict_accepts_standard_query_proprietary_and_escaped_data() {
                 sentence("$PABC,VALUE^2CWITH^24ESCAPES"),
                 sentence("$PABCvendor,VALUE"),
                 sentence("!AIVDM,1,1,,A,15N:;R0P00PD;88MD5MTDwwP2<0l,0"),
-                sentence("!**TTD,1,1,0,ABC,0"),
+                sentence("!RATTD,1,1,0,ABC,0"),
             ] {
                 validate_sentence(&line).expect("strictly valid sentence");
                 parse_frame_strict(&line).expect("strict parse");

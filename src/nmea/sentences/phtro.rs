@@ -1,6 +1,6 @@
 use crate::nmea::field::{FieldReader, FieldWriter, NmeaEncodable};
 
-/// PHTRO — Vessel Pitch and Roll (Xsens).
+/// PHTRO — Vessel Pitch and Roll.
 ///
 /// Wire: `pitch,bow,roll,port`
 ///
@@ -10,11 +10,11 @@ use crate::nmea::field::{FieldReader, FieldWriter, NmeaEncodable};
 pub struct Phtro {
     /// Pitch angle in degrees.
     pub pitch: Option<f32>,
-    /// Bow direction ('P' = bow up, 'A' = bow down).
+    /// Bow direction ('M' = bow up, 'P' = bow down).
     pub bow: Option<char>,
     /// Roll angle in degrees.
     pub roll: Option<f32>,
-    /// Port direction ('P' = port down, 'S' = starboard down).
+    /// Port direction ('B' = port down, 'T' = port up).
     pub port: Option<char>,
 }
 

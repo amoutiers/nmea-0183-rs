@@ -66,9 +66,9 @@ impl Hrm {
         w.f32(self.roll_peak_hold_port);
         w.f32(self.roll_peak_hold_starboard);
         w.string(self.peak_hold_reset_time.as_deref());
-        w.u8(self.peak_hold_reset_day);
-        w.u8(self.peak_hold_reset_month);
-        w.u16(self.peak_hold_reset_year);
+        w.u8_padded(self.peak_hold_reset_day, 2);
+        w.u8_padded(self.peak_hold_reset_month, 2);
+        w.u16_padded(self.peak_hold_reset_year, 4);
         w.f32(self.heel_angle_alert_threshold);
         w.char(self.sentence_status);
     }

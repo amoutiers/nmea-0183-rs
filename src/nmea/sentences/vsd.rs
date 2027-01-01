@@ -51,8 +51,8 @@ impl Vsd {
         w.u16(self.persons);
         w.string(self.destination.as_deref());
         w.string(self.arrival_time.as_deref());
-        w.u8(self.arrival_day);
-        w.u8(self.arrival_month);
+        w.u8_padded(self.arrival_day, 2);
+        w.u8_padded(self.arrival_month, 2);
         w.u8(self.nav_status);
         w.u8(self.regional);
     }
@@ -134,6 +134,14 @@ mod tests {
         let frame = parse_frame(sentence.trim()).expect("re-parse");
         let parsed = Vsd::parse(&frame.fields);
         assert_eq!(original, parsed);
+    }
+
+    #[test]
+    fn vsd_fixed_widths_gonmea() {
+        let line = "$RAVSD,0,4.5,6,@@@@@@@@@@@@@@@@@@@@,220516,01,02,8,*6E";
+        let frame = parse_frame(line).expect("valid");
+        let parsed = Vsd::parse(&frame.fields);
+        assert_eq!(parsed.to_sentence("RA").expect("encode").trim(), line);
     }
 
     #[test]

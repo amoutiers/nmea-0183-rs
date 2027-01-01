@@ -61,6 +61,16 @@ fn decode_encode() {
     );
 }
 
+// Day and month are two-digit fields: Furuno GS-100 manual, appendix 6,
+// https://www.manualslib.com/manual/1887741/Furuno-Gs-100.html?page=128
+#[test]
+fn hrm_date_fixed_widths_synthetic() {
+    let line = "$IIHRM,1.5,8.2,3.5,4.5,A,5.5,6.5,010203,04,05,2024,10,R*66";
+    let frame = parse_frame(line).expect("valid");
+    let encoded = Hrm::parse(&frame.fields).to_sentence("II").expect("encode");
+    assert_eq!(encoded.trim(), line);
+}
+
 #[test]
 fn hrm_encode_roundtrip() {
     let frame = parse_frame("$ICHRM,-2.2,11.1,3.3,4.4,A,,,,,*00").expect("fixture");
@@ -75,7 +85,7 @@ fn hrm_encode_roundtrip() {
 #[test]
 fn hrm_extended_fields_roundtrip() {
     let fields = [
-        "1", "2", "3", "4", "A", "5", "6", "123456", "7", "8", "2024", "9", "R",
+        "1", "2", "3", "4", "A", "5", "6", "123456", "07", "08", "2024", "9", "R",
     ];
     let original = Hrm::parse(&fields);
     let line = original.to_sentence("IC").expect("encode HRM");

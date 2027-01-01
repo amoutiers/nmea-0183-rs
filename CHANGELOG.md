@@ -10,8 +10,29 @@ All notable changes to nmea-0183-rs are documented here.
 - SM2 carries SafetyNET coastal warning headers, with the coastal area and subject letters.
 - SM3 carries SafetyNET headers for a circular area, given by its centre and its radius in nautical miles.
 - SM4 carries SafetyNET headers for a rectangular area, given by its southwest corner and its extents in degrees.
+- GBS reads and writes the system and signal identifiers added by NMEA 4.10. With both absent, encoding retains the eight-field layout.
 
 NMEA sentence coverage increases from 145 to 149 formatters.
+
+### Changed
+
+These changes break the public API:
+
+- `Acn`, `Alf`, `Arc` and `AlcEntry` store `instance` as `Option<u32>`: alert instances go up to 999999.
+- `Gsa::prns` is `[Option<u32>; 12]`, so that extended Galileo and BeiDou identifiers are kept.
+- `Gmp::northing` and `Gmp::easting` are `Option<f64>`: `f32` lost up to half a metre on UTM coordinates.
+- `Abm::mmsi` is `Option<String>`, which keeps leading zeros and ten-digit values.
+- `TlbTarget::number` is `Option<u16>` and accepts decimal notation such as `2.0`.
+- `Gbs` has two new fields, `system_id` and `signal_id`. Exhaustive literals need them or `..Default::default()`.
+- TTD is encoded with a real talker, such as `RA`. The `**` talker is now rejected: it is a placeholder in manuals, not an address.
+
+### Fixed
+
+- TTD sentences from any talker are decoded as `NmeaSentence::Ttd` instead of `Unknown`.
+- TXT can be encoded again when its text contains commas.
+- `decimal_to_ddmm` carries minutes that round to 60 into the degrees, instead of returning a value the encoder rejects.
+- Fixed-width fields are padded with zeros when encoding ALC, GGA, GMP, GNS, GSA, GSV, HRM, TLL, TTM, TXT, VSD and ZDA.
+- The documented codes of ACN, ALA, ALF, ARC, DOR, DSE, FIR and PHTRO now match the values found on the wire.
 
 ## [0.9.16] - 2026-12-31
 

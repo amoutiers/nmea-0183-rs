@@ -55,7 +55,7 @@ impl Tll {
 
 impl Tll {
     fn write_fields(&self, w: &mut FieldWriter<'_>) {
-        w.u8(self.target_num);
+        w.u8_padded(self.target_num, 2);
         w.lat(self.lat);
         w.char(self.ns);
         w.lon(self.lon);
@@ -123,6 +123,14 @@ mod tests {
         let frame = parse_frame(sentence.trim()).expect("re-parse");
         let parsed = Tll::parse(&frame.fields);
         assert_eq!(original, parsed);
+    }
+
+    #[test]
+    fn tll_fixed_widths_synthetic() {
+        let line = "$RATLL,01,3647.422,N,01432.592,E,UMM,160015.00,T,R*27";
+        let frame = parse_frame(line).expect("valid");
+        let parsed = Tll::parse(&frame.fields);
+        assert_eq!(parsed.to_sentence("RA").expect("encode").trim(), line);
     }
 
     #[test]

@@ -103,6 +103,17 @@ impl<'a> FieldReader<'a> {
         val
     }
 
+    /// Read an integer carried by a decimal (`x.x`) field and advance.
+    /// A fractional or out-of-range value becomes `None`.
+    pub(crate) fn u16_from_decimal(&mut self) -> Option<u16> {
+        let val = self.fields.get(self.idx).and_then(|f| {
+            let (int, frac) = f.split_once('.').unwrap_or((f, ""));
+            if frac.bytes().all(|b| b == b'0') { int.parse::<u16>().ok() } else { None }
+        });
+        self.idx += 1;
+        val
+    }
+
     /// Read an optional i16 and advance.
     #[cfg_attr(not(feature = "lcd"), expect(dead_code, reason = "used by LCD"))]
     pub(crate) fn i16(&mut self) -> Option<i16> {
@@ -357,14 +368,6 @@ impl<'a> FieldWriter<'a> {
         }
     }
 
-    /// Write an optional i8. `None` → empty field.
-    pub(crate) fn i8(&mut self, value: Option<i8>) {
-        match value {
-            Some(v) => self.push_i32_val(i32::from(v)),
-            None => self.push_empty(),
-        }
-    }
-
     /// Write an optional u32. `None` → empty field.
     pub(crate) fn u32(&mut self, value: Option<u32>) {
         match value {
@@ -377,6 +380,22 @@ impl<'a> FieldWriter<'a> {
     pub(crate) fn u16(&mut self, value: Option<u16>) {
         match value {
             Some(v) => self.push_u32_val(u32::from(v)),
+            None => self.push_empty(),
+        }
+    }
+
+    /// Write an optional u8 with at least `width` decimal digits.
+    pub(crate) fn u8_padded(&mut self, value: Option<u8>, width: usize) {
+        self.u32_padded(value.map(u32::from), width);
+    }
+
+    /// Write an optional i8 with at least `digits` digits, excluding its sign.
+    pub(crate) fn i8_padded(&mut self, value: Option<i8>, digits: usize) {
+        match value {
+            Some(v) => {
+                let width = digits + usize::from(v.is_negative());
+                self.push_display(format_args!("{v:0width$}"));
+            }
             None => self.push_empty(),
         }
     }
@@ -732,7 +751,13 @@ pub fn ddmm_to_decimal(ddmm: f64) -> f64 {
 pub fn decimal_to_ddmm(decimal: f64) -> f64 {
     let degrees = decimal.floor();
     let minutes = (decimal - degrees) * 60.0;
-    degrees * 100.0 + minutes
+    let ddmm = degrees * 100.0 + minutes;
+    // Rounding can bring the minutes up to 60: carry them into the degrees.
+    if ddmm - degrees * 100.0 >= 60.0 {
+        (degrees + 1.0) * 100.0
+    } else {
+        ddmm
+    }
 }
 
 #[cfg(test)]
@@ -784,6 +809,18 @@ mod tests {
     }
 
     #[test]
+    #[cfg(feature = "tlb")]
+    fn reader_u16_from_decimal() {
+        let fields = &["2", "2.0", "1023", "2.5", "65536", "", ".0", "-1"];
+        let mut r = FieldReader::new(fields);
+        let values: Vec<_> = (0..9).map(|_| r.u16_from_decimal()).collect();
+        assert_eq!(
+            values,
+            [Some(2), Some(2), Some(1023), None, None, None, None, None, None]
+        );
+    }
+
+    #[test]
     fn writer_roundtrip() {
         let mut w = FieldWriter::new();
         w.f32(Some(270.0));
@@ -813,6 +850,13 @@ mod tests {
         // 48.1173° → 4807.038
         let result = decimal_to_ddmm(48.1173);
         assert!((result - 4807.038).abs() < 0.001);
+    }
+
+    #[test]
+    fn decimal_to_ddmm_carries_rounded_minutes() {
+        assert_eq!(decimal_to_ddmm(2.999_999_999_999_999_6), 300.0);
+        assert_eq!(decimal_to_ddmm(47.999_999_999_999_99), 4800.0);
+        assert_eq!(decimal_to_ddmm(-0.0), 0.0);
     }
 
     #[test]

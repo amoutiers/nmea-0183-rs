@@ -15,18 +15,19 @@ pub struct Alf {
     pub msg_id: Option<u8>,
     /// UTC time of alert (hhmmss).
     pub time: Option<String>,
-    /// Alert category (A=alarm, W=warning, C=caution).
+    /// Alert category ('A', 'B' or 'C').
     pub category: Option<char>,
-    /// Alert priority (B=bridge, N=navigation, S=safety).
+    /// Alert priority ('E'=emergency alarm, 'A'=alarm, 'W'=warning, 'C'=caution).
     pub priority: Option<char>,
-    /// Alert state (A=active, S=silenced, U=unacknowledged, N=normal).
+    /// Alert state ('V'=not acknowledged, 'S'=silenced, 'A'=acknowledged,
+    /// 'O'=responsibility transferred, 'U'=rectified but not acknowledged, 'N'=normal).
     pub state: Option<char>,
     /// Manufacturer mnemonic code.
     pub manufacturer: Option<String>,
     /// Alert identifier.
     pub alert_id: Option<String>,
-    /// Alert instance number.
-    pub instance: Option<u8>,
+    /// Alert instance number (1 to 999999).
+    pub instance: Option<u32>,
     /// Alert revision counter.
     pub revision: Option<u8>,
     /// Escalation counter.
@@ -49,7 +50,7 @@ impl Alf {
         let state = r.char();
         let manufacturer = r.string();
         let alert_id = r.string();
-        let instance = r.u8();
+        let instance = r.u32();
         let revision = r.u8();
         let escalation = r.u8();
         let text = r.string();
@@ -82,7 +83,7 @@ impl Alf {
         w.char(self.state);
         w.string(self.manufacturer.as_deref());
         w.string(self.alert_id.as_deref());
-        w.u8(self.instance);
+        w.u32(self.instance);
         w.u8(self.revision);
         w.u8(self.escalation);
         w.string(self.text.as_deref());
@@ -154,6 +155,15 @@ mod tests {
         let frame = parse_frame(sentence.trim()).expect("re-parse");
         let parsed = Alf::parse(&frame.fields);
         assert_eq!(original, parsed);
+    }
+
+    #[test]
+    fn alf_instance_above_255_synthetic() {
+        let line = "$VDALF,1,0,1,220516,B,A,S,SAL,001,999999,2,0,My alarm*1D";
+        let frame = parse_frame(line).expect("valid");
+        let a = Alf::parse(&frame.fields);
+        assert_eq!(a.instance, Some(999_999));
+        assert_eq!(a.to_sentence("VD").expect("encode").trim(), line);
     }
 
     #[test]

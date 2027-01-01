@@ -9,8 +9,9 @@ pub struct Gsa {
     pub mode: Option<char>,
     /// Fix type (1 = no fix, 2 = 2D fix, 3 = 3D fix).
     pub fix_type: Option<u8>,
-    /// PRN numbers of satellites used in solution (up to 12).
-    pub prns: [Option<u8>; 12],
+    /// Identifiers of satellites used in solution (up to 12). Extended numbering
+    /// goes past 255: 301 to 336 for Galileo, 401 to 463 for BeiDou.
+    pub prns: [Option<u32>; 12],
     /// Position dilution of precision.
     pub pdop: Option<f32>,
     /// Horizontal dilution of precision.
@@ -31,18 +32,18 @@ impl Gsa {
         let mode = r.char();
         let fix_type = r.u8();
         let prns = [
-            r.u8(),
-            r.u8(),
-            r.u8(),
-            r.u8(),
-            r.u8(),
-            r.u8(),
-            r.u8(),
-            r.u8(),
-            r.u8(),
-            r.u8(),
-            r.u8(),
-            r.u8(),
+            r.u32(),
+            r.u32(),
+            r.u32(),
+            r.u32(),
+            r.u32(),
+            r.u32(),
+            r.u32(),
+            r.u32(),
+            r.u32(),
+            r.u32(),
+            r.u32(),
+            r.u32(),
         ];
         let pdop = r.f32();
         let hdop = r.f32();
@@ -65,7 +66,7 @@ impl Gsa {
         w.char(self.mode);
         w.u8(self.fix_type);
         for prn in &self.prns {
-            w.u8(*prn);
+            w.u32_padded(*prn, 2);
         }
         w.f32(self.pdop);
         w.f32(self.hdop);
@@ -144,6 +145,16 @@ mod tests {
     }
 
     #[test]
+    fn gsa_extended_satellite_ids_synthetic() {
+        let line = "$GNGSA,A,3,301,336,401,463,05,,,,,,,,1.5,0.5,0.8,3*3F";
+        let frame = parse_frame(line).expect("valid");
+        let parsed = Gsa::parse(&frame.fields);
+        assert_eq!(parsed.prns[0], Some(301));
+        assert_eq!(parsed.prns[3], Some(463));
+        assert_eq!(parsed.to_sentence("GN").expect("encode").trim(), line);
+    }
+
+    #[test]
     fn gsa_signalk() {
         let frame = parse_frame("$GPGSA,A,3,04,05,,09,12,,,24,,,,,2.5,1.3,2.1*39")
             .expect("valid signalk GSA frame");
@@ -177,7 +188,7 @@ mod tests {
 
     #[test]
     fn gsa_system_id_gonmea() {
-        // NMEA 4.11 adds system_id after vdop; struct silently ignores it
+        // NMEA 4.11 adds system_id after vdop; struct keeps it
         let frame = parse_frame("$GNGSA,A,3,13,12,22,19,08,21,,,,,,,1.05,0.64,0.83,4*0B")
             .expect("valid go-nmea GSA frame");
         let gsa = Gsa::parse(&frame.fields);

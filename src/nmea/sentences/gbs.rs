@@ -2,7 +2,7 @@ use crate::nmea::field::{FieldReader, FieldWriter, NmeaEncodable};
 
 /// GBS — GNSS Satellite Fault Detection.
 ///
-/// Wire: `time,err_lat,err_lon,err_alt,svid,prob,bias,stddev`
+/// Wire: `time,err_lat,err_lon,err_alt,svid,prob,bias,stddev[,system_id,signal_id]`
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct Gbs {
     /// UTC time of observation (hhmmss.ss format).
@@ -21,6 +21,10 @@ pub struct Gbs {
     pub bias: Option<f32>,
     /// Standard deviation of bias estimate in meters.
     pub stddev: Option<f32>,
+    /// GNSS system ID (NMEA 4.10+): one hex digit.
+    pub system_id: Option<char>,
+    /// GNSS signal ID (NMEA 4.10+): one hex digit.
+    pub signal_id: Option<char>,
 }
 
 impl Gbs {
@@ -37,6 +41,8 @@ impl Gbs {
             prob: r.f32(),
             bias: r.f32(),
             stddev: r.f32(),
+            system_id: r.char(),
+            signal_id: r.char(),
         }
     }
 }
@@ -51,6 +57,10 @@ impl Gbs {
         w.f32(self.prob);
         w.f32(self.bias);
         w.f32(self.stddev);
+        if self.system_id.is_some() || self.signal_id.is_some() {
+            w.char(self.system_id);
+            w.char(self.signal_id);
+        }
     }
 }
 
@@ -114,6 +124,16 @@ mod tests {
     }
 
     #[test]
+    fn gbs_system_and_signal_id_pynmeagps() {
+        let line = "$GPGBS,235458.00,1.4,1.3,3.1,03,,-21.4,3.8,1,0*5A";
+        let frame = parse_frame(line).expect("valid");
+        let parsed = Gbs::parse(&frame.fields);
+        assert_eq!(parsed.system_id, Some('1'));
+        assert_eq!(parsed.signal_id, Some('0'));
+        assert_eq!(parsed.to_sentence("GP").expect("encode").trim(), "$GPGBS,235458.00,1.4,1.3,3.1,3,,-21.4,3.8,1,0*6A");
+    }
+
+    #[test]
     fn gbs_partial_gpsd() {
         let frame = parse_frame("$GPGBS,194907.00,3.0,1.9,4.2,,,,*4E").expect("valid");
         let gbs = Gbs::parse(&frame.fields);
@@ -144,6 +164,8 @@ mod tests {
             prob: Some(0.5),
             bias: Some(1.1),
             stddev: Some(0.8),
+            system_id: None,
+            signal_id: None,
         };
         let sentence = gbs.to_sentence("GP").expect("encode");
         assert!(sentence.starts_with("$GPGBS,"));

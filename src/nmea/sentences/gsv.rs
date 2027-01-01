@@ -75,12 +75,12 @@ impl Gsv {
     fn write_fields(&self, w: &mut FieldWriter<'_>) {
         w.u8(self.total_msgs);
         w.u8(self.msg_num);
-        w.u8(self.sats_in_view);
+        w.u8_padded(self.sats_in_view, 2);
         for sat in &self.sats {
-            w.u32(sat.prn);
-            w.i8(sat.elevation);
-            w.u32(sat.azimuth);
-            w.u8(sat.snr);
+            w.u32_padded(sat.prn, 2);
+            w.i8_padded(sat.elevation, 2);
+            w.u32_padded(sat.azimuth, 3);
+            w.u8_padded(sat.snr, 2);
         }
         if self.signal_id.is_some() {
             w.char(self.signal_id);
@@ -212,6 +212,14 @@ mod tests {
         assert_eq!(gsv.sats[0].elevation, Some(73));
         assert_eq!(gsv.sats[0].azimuth, Some(246));
         assert_eq!(gsv.sats[0].snr, Some(35));
+    }
+
+    #[test]
+    fn gsv_fixed_widths_synthetic() {
+        let line = "$GPGSV,1,1,03,01,40,083,46,02,05,007,09,03,-05,120,*67";
+        let frame = parse_frame(line).expect("valid");
+        let parsed = Gsv::parse(&frame.fields);
+        assert_eq!(parsed.to_sentence("GP").expect("encode").trim(), line);
     }
 
     #[test]

@@ -12,9 +12,9 @@ pub struct Gmp {
     /// Variable-length map projection zone, such as `M20`.
     pub map_zone: Option<String>,
     /// Northern component of the grid or local coordinates.
-    pub northing: Option<f32>,
+    pub northing: Option<f64>,
     /// Eastern component of the grid or local coordinates.
-    pub easting: Option<f32>,
+    pub easting: Option<f64>,
     /// Variable-length constellation mode indicator, such as `DA`.
     pub mode: Option<String>,
     /// Total number of satellites in use.
@@ -40,8 +40,8 @@ impl Gmp {
             time: r.string(),
             map_projection: r.string(),
             map_zone: r.string(),
-            northing: r.f32(),
-            easting: r.f32(),
+            northing: r.f64(),
+            easting: r.f64(),
             mode: r.string(),
             num_sats: r.u8(),
             hdop: r.f32(),
@@ -58,10 +58,10 @@ impl Gmp {
         w.string(self.time.as_deref());
         w.string(self.map_projection.as_deref());
         w.string(self.map_zone.as_deref());
-        w.f32(self.northing);
-        w.f32(self.easting);
+        w.f64(self.northing);
+        w.f64(self.easting);
         w.string(self.mode.as_deref());
-        w.u8(self.num_sats);
+        w.u8_padded(self.num_sats, 2);
         w.f32(self.hdop);
         w.f32(self.altitude);
         w.f32(self.geoid_sep);
@@ -137,6 +137,14 @@ mod tests {
     }
 
     #[test]
+    fn gmp_keeps_millimetres_synthetic() {
+        let line = "$GNGMP,122310.2,UTM,31N,5426723.457,452345.678,DA,08,0.9,105.5,6.5,5.2,23*71";
+        let frame = parse_frame(line).expect("valid");
+        let parsed = Gmp::parse(&frame.fields);
+        assert_eq!(parsed.to_sentence("GN").expect("encode").trim(), line);
+    }
+
+    #[test]
     fn gmp_values_nmea_301() {
         let frame = parse_frame(
             "$GNGMP,122310.2,UTM,M20,12345.56,65543.21,DA,14,0.9,1005.543,6.5,5.2,23*75",
@@ -146,8 +154,8 @@ mod tests {
         assert_eq!(gmp.time.as_deref(), Some("122310.2"));
         assert_eq!(gmp.map_projection.as_deref(), Some("UTM"));
         assert_eq!(gmp.map_zone.as_deref(), Some("M20"));
-        assert_close(gmp.northing, 12345.56);
-        assert_close(gmp.easting, 65543.21);
+        assert_eq!(gmp.northing, Some(12345.56));
+        assert_eq!(gmp.easting, Some(65543.21));
         assert_eq!(gmp.mode.as_deref(), Some("DA"));
         assert_eq!(gmp.num_sats, Some(14));
         assert_close(gmp.hdop, 0.9);

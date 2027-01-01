@@ -80,7 +80,7 @@ fn enum_encoding_preserves_ttd_and_proprietary_addresses() {
         "api::enum_encoding_preserves_ttd_and_proprietary_addresses",
         || {
             for (value, talker, prefix) in [
-                (NmeaSentence::Ttd(Ttd::default()), "**", "!**TTD,"),
+                (NmeaSentence::Ttd(Ttd::default()), "RA", "!RATTD,"),
                 #[cfg(feature = "pashr")]
                 (NmeaSentence::Pashr(Pashr::default()), "ignored", "$PASHR,"),
             ] {

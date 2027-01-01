@@ -79,7 +79,7 @@ impl Ttm {
 
 impl Ttm {
     fn write_fields(&self, w: &mut FieldWriter<'_>) {
-        w.u8(self.target_num);
+        w.u8_padded(self.target_num, 2);
         w.f32(self.dist);
         w.f32(self.bearing);
         w.char(self.bearing_type);
@@ -166,6 +166,14 @@ mod tests {
         let frame = parse_frame(sentence.trim()).expect("re-parse");
         let parsed = Ttm::parse(&frame.fields);
         assert_eq!(original, parsed);
+    }
+
+    #[test]
+    fn ttm_fixed_widths_synthetic() {
+        let line = "$RATTM,02,1.43,170.5,T,0.16,264.4,T,1.42,36.9,N,,T,,,A*26";
+        let frame = parse_frame(line).expect("valid");
+        let parsed = Ttm::parse(&frame.fields);
+        assert_eq!(parsed.to_sentence("RA").expect("encode").trim(), line);
     }
 
     #[test]

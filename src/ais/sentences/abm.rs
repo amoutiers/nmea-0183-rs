@@ -1,4 +1,4 @@
-use super::field::{encode_char, encode_u8, encode_u32, read_char, read_string, read_u8, read_u32};
+use super::field::{encode_char, encode_u8, read_char, read_string, read_u8};
 
 /// ABM — AIS addressed binary and safety-related message.
 ///
@@ -16,8 +16,9 @@ pub struct Abm {
     pub frag_num: Option<u8>,
     /// Sequential message identifier.
     pub msg_id: Option<u8>,
-    /// Destination MMSI.
-    pub mmsi: Option<u32>,
+    /// Destination MMSI, kept as text: leading zeros are significant (coast stations
+    /// and groups) and the field can hold 10 digits.
+    pub mmsi: Option<String>,
     /// AIS channel selection (0=no broadcast, 1=A, 2=B, 3=both).
     pub channel: Option<char>,
     /// VDL message number.
@@ -38,7 +39,7 @@ impl Abm {
         let num_frags = read_u8(fields, &mut idx);
         let frag_num = read_u8(fields, &mut idx);
         let msg_id = read_u8(fields, &mut idx);
-        let mmsi = read_u32(fields, &mut idx);
+        let mmsi = read_string(fields, &mut idx);
         let channel = read_char(fields, &mut idx);
         let vdl_msg_num = read_u8(fields, &mut idx);
         let payload = read_string(fields, &mut idx);
@@ -60,7 +61,7 @@ impl Abm {
             encode_u8(self.num_frags),
             encode_u8(self.frag_num),
             encode_u8(self.msg_id),
-            encode_u32(self.mmsi),
+            self.mmsi.clone().unwrap_or_default(),
             encode_char(self.channel),
             encode_u8(self.vdl_msg_num),
             self.payload.clone().unwrap_or_default(),
@@ -118,7 +119,7 @@ mod tests {
             num_frags: Some(1),
             frag_num: Some(1),
             msg_id: Some(0),
-            mmsi: Some(123456789),
+            mmsi: Some("123456789".to_string()),
             channel: Some('1'),
             vdl_msg_num: Some(6),
             payload: Some("test".to_string()),
@@ -136,7 +137,7 @@ mod tests {
             num_frags: Some(1),
             frag_num: Some(1),
             msg_id: Some(0),
-            mmsi: Some(123456789),
+            mmsi: Some("123456789".to_string()),
             channel: Some('1'),
             vdl_msg_num: Some(6),
             payload: Some("invalid,payload".to_string()),
@@ -157,7 +158,7 @@ mod tests {
         assert_eq!(a.num_frags, Some(26));
         assert_eq!(a.frag_num, Some(2));
         assert_eq!(a.msg_id, Some(1));
-        assert_eq!(a.mmsi, Some(3381581370));
+        assert_eq!(a.mmsi.as_deref(), Some("3381581370"));
         assert_eq!(a.channel, Some('3'));
         assert_eq!(a.vdl_msg_num, Some(8));
         assert_eq!(a.payload.as_deref(), Some("177KQJ5000G?tO`K>RA1wUbN0TKH"));

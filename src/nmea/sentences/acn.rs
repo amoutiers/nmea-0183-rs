@@ -11,11 +11,12 @@ pub struct Acn {
     pub manufacturer: Option<String>,
     /// Alert identifier.
     pub alert_id: Option<String>,
-    /// Alert instance.
-    pub instance: Option<u8>,
-    /// Alert command ('A'=acknowledge, 'Q'=request, 'O'=responsibility transfer).
+    /// Alert instance (1 to 999999).
+    pub instance: Option<u32>,
+    /// Alert command ('A'=acknowledge, 'Q'=request, 'O'=responsibility transfer,
+    /// 'S'=silence).
     pub command: Option<char>,
-    /// Alert state ('A'=active, 'S'=silenced, 'U'=unacknowledged, 'R'=rectified).
+    /// Sentence status flag: always 'C' (command).
     pub state: Option<char>,
 }
 
@@ -27,7 +28,7 @@ impl Acn {
         let time = r.string();
         let manufacturer = r.string();
         let alert_id = r.string();
-        let instance = r.u8();
+        let instance = r.u32();
         let command = r.char();
         let state = r.char();
         Self {
@@ -46,7 +47,7 @@ impl Acn {
         w.string(self.time.as_deref());
         w.string(self.manufacturer.as_deref());
         w.string(self.alert_id.as_deref());
-        w.u8(self.instance);
+        w.u32(self.instance);
         w.char(self.command);
         w.char(self.state);
     }
@@ -102,6 +103,15 @@ mod tests {
         let frame = parse_frame(sentence.trim()).expect("re-parse");
         let parsed = Acn::parse(&frame.fields);
         assert_eq!(original, parsed);
+    }
+
+    #[test]
+    fn acn_instance_above_255_synthetic() {
+        let line = "$RAACN,220516,TCK,002,999999,A,C*31";
+        let frame = parse_frame(line).expect("valid");
+        let a = Acn::parse(&frame.fields);
+        assert_eq!(a.instance, Some(999_999));
+        assert_eq!(a.to_sentence("RA").expect("encode").trim(), line);
     }
 
     #[test]

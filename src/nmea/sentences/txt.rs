@@ -11,7 +11,7 @@ pub struct Txt {
     pub msg_num: Option<u8>,
     /// Message type identifier.
     pub msg_type: Option<u8>,
-    /// Text message content.
+    /// Text message content. Commas are written as received, as field separators.
     pub text: Option<String>,
 }
 
@@ -37,10 +37,13 @@ impl Txt {
 
 impl Txt {
     fn write_fields(&self, w: &mut FieldWriter<'_>) {
-        w.u8(self.num_msg);
-        w.u8(self.msg_num);
-        w.u8(self.msg_type);
-        w.string(self.text.as_deref());
+        w.u8_padded(self.num_msg, 2);
+        w.u8_padded(self.msg_num, 2);
+        w.u8_padded(self.msg_type, 2);
+        match self.text.as_deref() {
+            Some(text) => text.split(',').for_each(|part| w.string(Some(part))),
+            None => w.string(None),
+        }
     }
 }
 
@@ -92,6 +95,14 @@ mod tests {
         let frame = parse_frame(sentence.trim()).expect("re-parse");
         let parsed = Txt::parse(&frame.fields);
         assert_eq!(original, parsed);
+    }
+
+    #[test]
+    fn txt_encode_keeps_commas_synthetic() {
+        let line = "$GPTXT,01,01,02,Hello, World,*6D";
+        let frame = parse_frame(line).expect("valid");
+        let parsed = Txt::parse(&frame.fields);
+        assert_eq!(parsed.to_sentence("GP").expect("encode").trim(), line);
     }
 
     #[test]
