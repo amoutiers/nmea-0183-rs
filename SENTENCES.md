@@ -250,6 +250,7 @@ Feature Cargo : `targets`.
 Feature Cargo : `safety_alarms`.
 
 SM1, SM2, SM3, SM4, SMB et SMV suivent les §8.3.92 à §8.3.97 de l’IEC 61162-1:2024.
+L’ordre et le format des champs de SM1 à SM4 ont été comparés au [manuel du terminal Lars Thrane LT-3100S](https://globalsatellite.us/wp-content/uploads/2024/06/LT-3100S-GMDSS_User-and-Installation-Manual.pdf), Rev. 1.03, p. 196. Les codes et les adresses SafetyNET l’ont été au [manuel SafetyNET de l’OMI](https://wwwcdn.imo.org/localresources/en/OurWork/Safety/Documents/Documents%20relevant%20to%20GMDSS/MSC.1-Circ.1364-Rev.2.pdf), MSC.1/Circ.1364/Rev.2.
 Le rapprochement de SM1, SM2, SM3, SM4, SMB et SMV par numéro de message reste à vérifier sur un terminal EGC.
 Restent aussi à vérifier sur ce matériel l’adresse « tous navires » de SM1 et les champs d’adresse incomplets, notamment ceux de SM4. SM3 et SM4 portent des coordonnées en degrés entiers : des minutes non nulles à la réception donnent un champ absent. L’interprétation des codes de zone et de sujet de SM2 relève des références GMDSS et SafetyNET.
 

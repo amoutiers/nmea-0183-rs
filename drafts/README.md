@@ -18,7 +18,7 @@ Run `python3 drafts/check.py --mutations` from the repository root with Python 3
 
 ## Format sources and checks before integration
 
-The drafts below use the crate's lenient field parsing and encode individual sentences. They preserve the fragment and correlation fields so callers can assemble messages. Exact wire tests cover checksums, field order and padding, and a separate parse of the encoded sentence. Test comments identify published examples and synthetic fixtures. Hardware interoperability remains to be checked.
+The drafts below use the crate's lenient field parsing and encode individual sentences. They preserve the fragment and correlation fields so callers can assemble messages. Exact wire tests cover checksums, field order and padding, and a separate parse of the encoded sentence. Test comments identify published examples and synthetic fixtures. Hardware interoperability remains to be checked. The IEC 2024 link identifies the edition; its clauses require a purchased copy.
 
 | Formatter | Definition used | Checks to carry forward |
 | --- | --- | --- |
@@ -34,7 +34,7 @@ The drafts below use the crate's lenient field parsing and encode individual sen
 
 ASD remains open. [IEC 2000][iec00], introduction note 1, records its removal and refers to HTC and HTD. An ASD field layout is still needed.
 
-[iec24]: https://previewnorm.com/iec/IEC%2061162-1-2024%20PDF.pdf
+[iec24]: https://webstore.iec.ch/en/publication/72729
 [iec07]: https://law.resource.org/pub/us/cfr/ibr/inc/iec/iec.61162-1.2007.pdf
 [iec00]: https://cdn.standards.iteh.ai/samples/9743/629ff5de76d84273b12d1b1dbb7525e6/IEC-61162-1-2000.pdf
 [legacy]: https://larsi.org/electronics/GPS/download/NMEAobsolete.pdf
